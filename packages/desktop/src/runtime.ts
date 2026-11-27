@@ -57,6 +57,7 @@ export class DesktopRuntime {
   private executor: ExecutorControl | undefined;
   private executorConnection: Promise<string> | undefined;
   private executorConnectionMessage: string | null = null;
+  private executorConnectionFailed = false;
   private apiUrl = `http://127.0.0.1:${DEFAULT_PORT}`;
 
   constructor(private readonly paths: DesktopPaths) {}
@@ -205,6 +206,11 @@ export class DesktopRuntime {
         needsPairing: true,
       })),
     ]);
+    if (executorStatus.connected && this.executorConnectionFailed) {
+      this.executorConnectionFailed = false;
+      this.executorConnectionMessage =
+        'Executor conectado e pronto para receber os pedidos autorizados.';
+    }
     return {
       apiUrl: this.apiUrl,
       activeProfile: profiles.activeProfile,
@@ -246,12 +252,14 @@ export class DesktopRuntime {
   private connectExecutor(): Promise<string> {
     if (this.executorConnection) return this.executorConnection;
     this.executorConnectionMessage = null;
+    this.executorConnectionFailed = false;
     this.executorConnection = this.connectAuthorizedExecutor()
       .then((message) => {
         this.executorConnectionMessage = message;
         return message;
       })
       .catch((error: unknown) => {
+        this.executorConnectionFailed = true;
         this.executorConnectionMessage =
           error instanceof Error
             ? error.message

@@ -76,6 +76,11 @@ O pacote gerado fica em `packages/desktop/release/win-unpacked/Flow Batch.exe`
 4. Use **Perfil Chrome** / **+ Novo perfil** sempre que quiser alternar ou isolar contas mantendo o pareamento local.
 5. Opere a fila pelo chat. Nas próximas sessões, **Conectar Flow** também conecta o worker já autorizado. A barra oferece **Conectar executor** quando ele estiver desconectado.
 
+A conexão aguarda até 30 segundos pela confirmação do executor. Solicitações
+simultâneas compartilham a inicialização. Se o prazo terminar com o processo ainda
+vivo, outra solicitação aguarda esse mesmo processo. Uma confirmação posterior
+atualiza o aviso no app; a consulta de status não inicia outro worker.
+
 Os containers de criação e de pedidos salvos têm a mesma altura, com rolagem
 interna em cada um. **Limpar pedidos** remove da lista os pedidos elegíveis,
 preservando materiais e histórico. Pedidos em preparação ou com trabalho

@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, type ChildProcess } from 'node:child_process';
 import { access, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +20,11 @@ const identityStatusSchema = z.strictObject({
   authorized: z.boolean(),
   connected: z.boolean(),
 });
+const WORKER_CONNECT_TIMEOUT_MS = 30_000;
 export class ExecutorControl {
+  private starting: Promise<ExecutorStatus> | undefined;
+  private startedWorker: ChildProcess | undefined;
+
   constructor(
     private readonly config: BrowserConfig,
     private readonly base?: string,
@@ -73,7 +77,15 @@ export class ExecutorControl {
     }
   }
 
-  async start(): Promise<ExecutorStatus> {
+  start(): Promise<ExecutorStatus> {
+    if (this.starting) return this.starting;
+    this.starting = this.connectWorker().finally(() => {
+      this.starting = undefined;
+    });
+    return this.starting;
+  }
+
+  private async connectWorker(): Promise<ExecutorStatus> {
     const status = await this.status();
     if (status.connected) return status;
     if (!status.authorized)
@@ -81,6 +93,16 @@ export class ExecutorControl {
         'executor_not_authorized',
         'Use flow_browser_pair e confirme o código em /connect antes de iniciar o executor.',
       );
+    if (!this.startedWorker || this.workerExited(this.startedWorker))
+      this.startedWorker = await this.launchWorker();
+    return this.waitForConnection(this.startedWorker);
+  }
+
+  private workerExited(worker: ChildProcess): boolean {
+    return worker.exitCode !== null || worker.signalCode !== null;
+  }
+
+  private async requireUnlockedWorker(): Promise<void> {
     try {
       await readFile(join(this.config.home, 'worker.lock'));
       throw new FlowBrowserError(
@@ -90,24 +112,32 @@ export class ExecutorControl {
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
+  }
+
+  private workerEnvironment(): NodeJS.ProcessEnv {
+    return {
+      ...process.env,
+      FLOW_BROWSER_HOME: this.config.home,
+      ...(this.config.activeProfile
+        ? { FLOW_BROWSER_PROFILE: this.config.activeProfile }
+        : {}),
+      ...(this.config.executable
+        ? { FLOW_BROWSER_CHROME: this.config.executable }
+        : {}),
+      ...(this.base ? { FLOW_API_URL: this.base } : {}),
+      ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
+    };
+  }
+
+  private async launchWorker(): Promise<ChildProcess> {
+    await this.requireUnlockedWorker();
     const child = spawn(
       process.execPath,
       [fileURLToPath(new URL('../main.js', import.meta.url)), '--worker'],
       {
         detached: true,
         stdio: 'ignore',
-        env: {
-          ...process.env,
-          FLOW_BROWSER_HOME: this.config.home,
-          ...(this.config.activeProfile
-            ? { FLOW_BROWSER_PROFILE: this.config.activeProfile }
-            : {}),
-          ...(this.config.executable
-            ? { FLOW_BROWSER_CHROME: this.config.executable }
-            : {}),
-          ...(this.base ? { FLOW_API_URL: this.base } : {}),
-          ...(process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
-        },
+        env: this.workerEnvironment(),
       },
     );
     await new Promise<void>((resolve, reject) => {
@@ -122,10 +152,27 @@ export class ExecutorControl {
       );
     });
     child.unref();
-    for (let round = 0; round < 30; round++) {
+    return child;
+  }
+
+  private async waitForConnection(
+    worker: ChildProcess,
+  ): Promise<ExecutorStatus> {
+    const deadline = Date.now() + WORKER_CONNECT_TIMEOUT_MS;
+    while (Date.now() < deadline) {
       await delay(200);
       const current = await this.status();
       if (current.connected) return current;
+      if (!current.authorized)
+        throw new FlowBrowserError(
+          'executor_not_authorized',
+          'A autorização do executor não está mais disponível. Confira a conexão em /connect.',
+        );
+      if (this.workerExited(worker))
+        throw new FlowBrowserError(
+          'worker_start_failed',
+          'O processo do executor encerrou antes de confirmar a conexão. Confira o estado antes de iniciar outro.',
+        );
     }
     throw new FlowBrowserError(
       'worker_start_unknown',

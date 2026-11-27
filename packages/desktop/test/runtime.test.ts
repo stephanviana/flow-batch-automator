@@ -7,7 +7,11 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { resolveDesktopPaths } from '../src/paths.js';
 import { DesktopRuntime } from '../src/runtime.js';
-import { ExecutorControl, FlowBrowserService } from '@flow-batch/flow-mcp';
+import {
+  ExecutorControl,
+  FlowBrowserService,
+  FlowBrowserError,
+} from '@flow-batch/flow-mcp';
 import { setTimeout as delay } from 'node:timers/promises';
 
 async function freePort(): Promise<number> {
@@ -152,6 +156,41 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
     1,
     'status refresh must not retry a failed startup',
   );
+  failedStart.mock.restore();
+  const unconfirmed = t.mock.method(
+    ExecutorControl.prototype,
+    'start',
+    async () => {
+      throw new FlowBrowserError(
+        'worker_start_unknown',
+        'Conexão ainda não confirmada.',
+      );
+    },
+  );
+  await assert.rejects(runtime.connectBrowser(), {
+    code: 'worker_start_unknown',
+  });
+  const connectedStatus = t.mock.method(
+    ExecutorControl.prototype,
+    'status',
+    async () => ({
+      ...afterApproval.executor,
+      connected: true,
+    }),
+  );
+  const lateConnection = await runtime.snapshot();
+  assert.equal(lateConnection.executor.connected, true);
+  assert.match(
+    lateConnection.executorConnectionMessage ?? '',
+    /Executor conectado/,
+  );
+  assert.equal(
+    unconfirmed.mock.callCount(),
+    1,
+    'late confirmation must not start another worker',
+  );
+  connectedStatus.mock.restore();
+  unconfirmed.mock.restore();
 
   await writeFile(
     join(home, 'antigravity.json'),
