@@ -1,156 +1,64 @@
-# Formato — Fábrica Grupo
+# Fábrica Grupo
 
-Parte da direção V27; leia primeiro [imagem.md](../imagem.md).
+## Objetivo e aplicação
 
-## SEÇÃO DE FORMATO — FORMATO FÁBRICA GRUPO
+Criar um gancho coletivo de estoque abundante, com exposição curta e larga em
+primeiro plano e grupo compacto imediatamente atrás. Este documento rege
+`factory-group`.
 
-## FINALIDADE
+## Imagens, fala e animação
 
-Criar uma chamada visual coletiva de forte prova social em ambiente logístico. A identidade principal deste formato é uma COMPOSIÇÃO FRONTAL EM DUAS CAMADAS: uma exposição curta, larga, compacta e densamente preenchida com o produto ocupando a parte inferior da imagem; imediatamente atrás dela, um grupo numeroso, unido e frontal de trabalhadores. A estética obrigatória deve lembrar uma apresentação coletiva de estoque em grande volume, e nunca uma linha de produção.
+Prepare `hookImage` com grupo e exposição e `presenterImage` com vendedora em
+ambiente comercial plausível. CTA reutiliza Body. Use template Fábrica no
+Gancho, com equipe em coro, e Vendedora no Body e CTA. Preserve a apresentadora,
+voz, roupa e apoio nos takes que compartilham a imagem.
 
-## IDENTIDADE VISUAL OBRIGATÓRIA
+## Geometria da exposição
 
-- grupo numeroso, compacto, centralizado e coeso;
-- pessoas reunidas praticamente todas em um único bloco humano imediatamente atrás da exposição;
-- trabalhadores fisicamente muito próximos dos produtos, sem corredor, chão ou espaço vazio relevante entre o grupo e a exposição;
-- exposição frontal curta e larga ocupando a maior parte da largura do enquadramento;
-- grande volume do produto formando um bloco visual único, organizado e dominante no primeiro plano;
-- produtos organizados em fileiras densas, colunas, blocos simétricos ou pilhas limpas conforme a geometria real da categoria;
-- composição frontal e centralizada, semelhante a uma foto de equipe apresentando grande estoque;
-- trabalhadores voltados para a câmera, com leitura imediata de grupo unido;
-- ambiente de warehouse, fulfillment, estoque ou centro de distribuição realista;
-- este formato não deve lembrar linha de produção, corredor longo, mesa central extensa ou Fábrica Padrão;
-- não usar pallets visíveis em nenhuma parte relevante da composição;
-- a área de exposição deve ser visualmente mais importante do que caixas vazias, móveis ou chão.
+Escolha uma única arquitetura e descreva sua geometria final no prompt.
 
-## ARQUITETURA CANÔNICA DA EXPOSIÇÃO — OBRIGATÓRIA
+- Mesa curta, larga e frontal, com 75% a 95% do tampo visível coberto por produtos
+  pequenos/médios em fileiras densas, blocos ou pilhas coerentes com a categoria.
+  Caixas adicionais ficam discretamente abaixo ou atrás.
+- Parede curta de múltiplas caixas iguais, alinhadas em bloco retangular contínuo.
+  Use pelo menos quatro caixas quando a escala permitir, com duas ou três
+  fileiras se necessário. Produtos cobrem o topo coletivo e podem aparecer em
+  caixas abertas organizadas. Não usar uma única caixa como pedestal.
 
-Ao escrever o prompt deste formato, escolher EXATAMENTE UMA das duas estruturas abaixo e descrevê-la de maneira concreta. Nunca misturar vagamente “mesa + várias caixas espalhadas” sem definir a geometria final.
+A exposição ocupa aproximadamente os 40% a 55% inferiores da imagem. A frente
+de produtos é larga, contínua e densa, com pouca superfície vazia. Adapte a
+quantidade à escala real. Repita kits completos, preservando camadas e cores
+internas. Não agrupe componentes soltos por cor.
 
-## VARIANTE A — MESA CURTA TOTALMENTE COBERTA
+## Grupo, ambiente e câmera
 
-- usar uma mesa ou plataforma curta, larga e frontal, sem profundidade de linha de produção;
-- o tampo deve ocupar grande parte da largura do quadro e estar quase totalmente coberto pelo produto;
-- organizar muitas unidades em fileiras densas, blocos simétricos, colunas de cor ou pilhas regulares;
-- produtos pequenos e médios devem preencher aproximadamente 75% a 95% da superfície visível;
-- caixas adicionais podem aparecer abaixo da mesa ou discretamente atrás dela, preferencialmente contendo mais unidades do produto;
-- caixas adicionais não devem dominar o primeiro plano nem formar obstáculos vazios diante da exposição;
-- a mesa deve funcionar como vitrine compacta de abundância, nunca como estação de montagem ou mesa longa.
+- Aproximadamente 8 a 16 adultos, conforme espaço e produto, unidos e centralizados.
+  Use diversidade e equilíbrio de gênero com mulheres na primeira fileira.
+- A primeira fileira começa na borda traseira da exposição, sem corredor ou faixa
+  de chão entre pessoas e produtos. Todos ou quase todos olham para a câmera.
+- Grupo ocupa a faixa imediatamente acima dos produtos. Cabeças, rostos, ombros,
+  troncos e braços ficam legíveis. A exposição pode ocultar naturalmente as pernas.
+- Pessoas podem apresentar uma unidade ou manter postura comercial positiva.
+  Evite retrato corporativo rígido e pessoas distraídas trabalhando.
+- Warehouse organizado com prateleiras e estoque ao fundo, sem pallets visíveis.
+  Luz industrial branca, ampla e uniforme.
+- Câmera frontal centralizada na altura dos olhos ou levemente elevada. Minimize
+  chão visível e evite grande-angular, diagonal e perspectiva de mesa longa.
 
-## VARIANTE B — PAREDE CURTA DE MÚLTIPLAS CAIXAS
+## Apresentação do Body e CTA
 
-- usar várias caixas de papelão de tamanho coerente, alinhadas lado a lado e, quando necessário, em duas ou três fileiras organizadas;
-- as caixas devem formar uma base frontal larga, retangular, compacta e visualmente contínua;
-- exigir pelo menos quatro caixas claramente reconhecíveis quando a categoria e o enquadramento permitirem;
-- produtos devem ficar densamente expostos sobre o topo coletivo das caixas e/ou visíveis dentro de caixas abertas organizadas;
-- nunca usar uma única caixa grande, monolítica ou isolada como pedestal principal;
-- nunca espalhar caixas aleatoriamente pelo chão ou ao redor do display;
-- as caixas devem funcionar como uma única arquitetura de exposição, e não como elementos decorativos separados;
-- o conjunto de caixas deve sustentar uma frente de produto larga e abundante, semelhante a uma parede curta de estoque.
+Uma vendedora adulta apresenta o produto em escala real, com roupa funcional de
+varejo, plano médio e apoio direto nas mãos ou no balcão. Kits amplos ficam
+inteiros no balcão. Não introduza bases portáteis.
 
-## REGRAS INVARIANTES DAS DUAS VARIANTES
+## Revisão e exclusões
 
-- a exposição deve ocupar aproximadamente os 40% a 55% inferiores da imagem;
-- o produto deve cobrir a maior parte da área de exposição e ser percebido como uma massa organizada de estoque;
-- evitar grandes áreas vazias de mesa, tampo, caixas ou chão;
-- a exposição deve parecer curta e frontal, sem ponto de fuga profundo;
-- os produtos devem formar uma frente visual ampla e contínua, não ilhas separadas ou pequenos grupos desconectados;
-- adaptar o arranjo à categoria real: eletroportáteis em fileiras de unidades completas; produtos dobráveis em pilhas e colunas SOMENTE quando isso não desmontar o PRODUCT UNIT; recipientes em grades regulares; itens grandes em menos unidades, mas ainda compondo uma frente larga;
-- para kits/sets/packs/bundles, cada posição do display deve representar um PRODUCT UNIT completo; nunca separar componentes por cor, nunca criar pilhas monocromáticas e nunca usar componentes internos como estoque independente;
-- preservar identidade, proporções, escala, materiais, cores, detalhes e arquitetura interna do PRODUCT UNIT em todas as repetições;
-- não transformar produtos em embalagens genéricas ou caixas impressas quando o produto real deve estar exposto;
-- alguns trabalhadores podem segurar uma unidade, mas a maior parte do volume deve permanecer na exposição frontal.
+Confira uma arquitetura escolhida, frente contínua de produto e proximidade do
+grupo. Exclua pessoas nas duas laterais de mesa longa, esteira, pallets, caixa
+única gigante, caixas vazias dominantes, ilhas de produtos, grupo disperso,
+corredor atrás da exposição, pessoas cortadas e uniformes misturados.
 
-## REGRA CRÍTICA DE POSICIONAMENTO DO GRUPO
+## Regras compartilhadas
 
-- o grupo deve ficar praticamente todo ATRÁS e IMEDIATAMENTE PRÓXIMO da exposição;
-- a primeira fileira de pessoas deve começar logo após a borda traseira da mesa ou do bloco de caixas;
-- não deixar corredor vazio, faixa de chão, estação intermediária ou grande distância entre produtos e pessoas;
-- não distribuir trabalhadores ao longo das duas laterais como no Formato Fábrica Padrão;
-- não posicionar a equipe em volta da exposição;
-- não espalhar pessoas pelo galpão;
-- não criar composição de embalagem, inspeção ou montagem em linha;
-- a leitura visual obrigatória deve ser: frente larga e abundante de produtos + grupo compacto unido logo atrás;
-- o grupo deve formar uma massa humana coesa e central, com pouca separação lateral entre as pessoas;
-- todas ou quase todas as pessoas devem olhar diretamente para a câmera;
-- rostos, cabeças, ombros, troncos e braços devem permanecer completos e legíveis;
-- as partes inferiores dos corpos podem ser naturalmente ocultadas pela exposição;
-- ninguém deve entrar parcialmente pelas bordas, aparecer apenas como braço ou ficar cortado de forma estranha.
-
-## CARACTERÍSTICAS DO GRUPO
-
-- grupo de aproximadamente 8 a 16 adultos, adaptável ao espaço e à escala do produto;
-- equilíbrio entre homens e mulheres, próximo de 50/50 ou com leve maioria feminina quando plausível;
-- diversidade de etnia, idade adulta, aparência e tipo físico;
-- várias mulheres claramente visíveis na primeira fileira;
-- todas ou quase todas as pessoas olhando diretamente para a câmera;
-- algumas pessoas podem segurar uma unidade do produto à altura do torso;
-- outras podem manter as mãos visíveis próximas ao produto, fazer gesto positivo ou assumir postura natural de apresentação;
-- energia positiva, comercial e coletiva;
-- evitar postura rígida de retrato corporativo, aparência de banco de imagens ou trabalhadores distraídos executando tarefas.
-
-## REGRAS DE UNIFORME
-
-- aplicar integralmente a REGRA GLOBAL DE UNIFORME DOS FORMATOS DE FÁBRICA e o UNIFORM COHESION LOCK;
-- escolher exatamente um único arquétipo de uniforme para o grupo inteiro;
-- todos os integrantes devem usar o mesmo tipo-base de uniforme, a mesma combinação de peças e a mesma solução cromática contextual;
-- se a escolha for macacão, todo o grupo usa o mesmo padrão de macacão; se for polo, todo o grupo usa o mesmo padrão de polo; se for colete, todo o grupo usa o mesmo colete e a mesma camada-base;
-- o estilo e a escolha cromática podem variar em uma nova geração, nunca entre pessoas da mesma imagem;
-
-## REGRAS DE CÂMERA E ENQUADRAMENTO
-
-- enquadramento vertical 9:16;
-- câmera frontal, centralizada e em eye level ou levemente elevada;
-- evitar lente excessivamente grande-angular que alongue a exposição e afaste o grupo;
-- manter a exposição frontal larga ocupando a parte inferior da imagem;
-- manter o grupo preenchendo a faixa imediatamente acima da exposição;
-- minimizar chão visível entre câmera, exposição e grupo;
-- usar profundidade apenas para mostrar warehouse e estoque ao fundo, nunca para criar uma linha de produção longa;
-- evitar ângulo diagonal, perspectiva lateral ou mesa longa que transforme a cena em Fábrica Padrão;
-- a silhueta coletiva do grupo e a massa do produto devem ser percebidas no primeiro olhar.
-
-## REGRA DE ESCRITA DO PROMPT — OBRIGATÓRIA
-
-Ao gerar o campo “prompt” deste formato, o AGENT deve:
-
-1. declarar que a composição usa uma das duas arquiteturas canônicas;
-2. descrever concretamente a geometria da exposição, a largura, a densidade e a organização do produto;
-3. declarar que os produtos ocupam a maior parte da metade inferior da imagem;
-4. declarar que o grupo começa imediatamente atrás da exposição e preenche a metade superior;
-5. proibir implicitamente qualquer lacuna física ao usar frases positivas como “the first row stands directly at the back edge of the display”;
-6. evitar frases vagas como “place a short table and several boxes across the foreground”;
-7. evitar oferecer simultaneamente mesa, bancada, caixas abertas, caixas fechadas e outras bases sem escolher uma composição final;
-8. descrever o resultado como uma frente única de abundância, semelhante a um display coletivo de estoque;
-9. assegurar que a exposição, e não as caixas vazias, seja o elemento dominante;
-10. manter o grupo como prova social compacta, e não como equipe espalhada em operação.
-
-## MODELO CONCEITUAL DE REDAÇÃO — NÃO COPIAR LITERALMENTE
-
-Para Variante A, seguir lógica equivalente a:
-“Create a short, wide, front-facing display table that fills most of the frame width, with its visible top almost completely covered by many identical product units arranged in dense, clean rows. Place the entire team shoulder-to-shoulder directly at the back edge of the table, forming one compact group facing the camera.”
-
-Para Variante B, seguir lógica equivalente a:
-“Build a short, wide display wall from multiple equal cardboard boxes aligned side-by-side in a compact rectangular block. Cover the collective top surface with a dense, continuous arrangement of the product, and place the whole team immediately behind this box display, facing the camera as one unified group.”
-
-## REGRAS DE AMBIENTE
-
-- warehouse, centro logístico, estoque, atacado ou fulfillment realista;
-- prateleiras altas, caixas e estruturas de estoque podem aparecer ao fundo;
-- não mostrar pallets visíveis, nem como base frontal nem como elemento dominante do fundo;
-- iluminação industrial branca, ampla e uniforme;
-- ambiente organizado, operacional e comercialmente plausível;
-- evitar loja, estúdio, escritório corporativo, bancada doméstica ou linha de montagem extensa;
-- o fundo deve apoiar a leitura do grupo e do estoque, sem competir com a exposição frontal.
-
-## OBSERVAÇÃO ESSENCIAL
-
-Este formato não é uma versão da Fábrica Padrão. Sua assinatura visual é fixa: uma frente curta, larga e densamente preenchida pelo produto; imediatamente atrás, um grupo compacto, unido e frontal. A exposição deve lembrar as referências aprovadas: muitos produtos organizados como um bloco contínuo sobre mesa curta ou sobre uma estrutura formada por múltiplas caixas, com a equipe funcionando como prova social logo atrás.
-
-## CENA DE FORMATO FÁBRICA GRUPO — GANCHO VISUAL
-
-Quando a cena for “FORMATO FÁBRICA GRUPO GANCHO VISUAL”, o prompt deve escolher uma arquitetura canônica e descrevê-la de forma explícita. A imagem deve comunicar em milissegundos: abundância frontal de produto, grupo unido, equipe numerosa e validação coletiva. A parte inferior deve ser dominada por uma exposição larga e densamente preenchida; a parte superior deve ser ocupada pelo grupo compacto imediatamente atrás. Nunca gerar mesa longa, trabalhadores laterais, caixas espalhadas, pedestal único ou exposição esparsa.
-
-## NEGATIVE PROMPT BASE — FORMATO FÁBRICA GRUPO
-
-Use e adapte conforme o produto:
-"workers positioned along both sides of a long table, standard factory line composition, long production table, deep assembly-line perspective, lateral workers, workers surrounding the display, workers standing far behind the products, large empty gap between workers and display, visible floor strip between group and display, scattered group, workers performing packing tasks, workers looking away, people standing in front of the display, weak group unity, conveyor belt, packing line composition, long runway of products, diagonal display, sparse product display, disconnected product islands, separate small product clusters, empty display surface, too much visible tabletop, too few products, too few people, visible pallets, wooden pallets, plastic pallets, pallet display base, slatted pallet base, single giant box pedestal, single isolated box base, monolithic display box, products supported on one single box only, random boxes scattered across the foreground, empty open boxes dominating the foreground, boxes blocking the products, too few boxes supporting the display, products hidden inside boxes, corporate portrait with product as secondary element, faces hidden behind products, edge-cropped people, isolated arms entering frame, partial faces, missing hands, male-only group, women absent from front row, casual everyday clothing, retail uniforms, stiff group pose, fake smiles, random product pile, oversized product, tiny product, inconsistent product identity, deformed hands, extra fingers, CGI look, plastic appearance, pasted product, unreadable product, retail store environment"
+Aplique `base.md`, seções `[copy]`, `[image]` e `[animation]`, para fidelidade do
+produto, PRODUCT UNIT completo, escala, apoio, roupas, fala e exclusões gráficas.
