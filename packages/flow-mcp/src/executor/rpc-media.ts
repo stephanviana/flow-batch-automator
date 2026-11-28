@@ -5,12 +5,17 @@ import { readBrowserRpc } from './rpc.js';
 import type { ReadRpcRequest } from './rpc-page.js';
 import { ExecutionError } from './errors.js';
 
-export async function confirmRpcImage(
+export interface RpcImage {
+  mediaId: string;
+  imageUrl?: string;
+}
+
+export async function readRpcImage(
   page: Page,
   projectId: string,
   mediaId: string,
   signal: AbortSignal,
-): Promise<boolean> {
+): Promise<RpcImage | undefined> {
   const found = await readBrowserRpc(
     page,
     {
@@ -27,7 +32,7 @@ export async function confirmRpcImage(
     found.mediaId?.toLowerCase() !== mediaId.toLowerCase() ||
     !found.operationId
   )
-    return false;
+    return;
   const image = await readBrowserRpc(
     page,
     {
@@ -40,10 +45,26 @@ export async function confirmRpcImage(
     },
     signal,
   );
-  return (
+  // The listing supplies the selector's proxy thumbnail. The media read can
+  // supply a different original-file URL for this same confirmed image.
+  const imageUrl = found.imageUrl ?? image.imageUrl;
+  if (
     image.imageAvailable === true &&
     image.mediaId?.toLowerCase() === mediaId.toLowerCase()
-  );
+  )
+    return {
+      mediaId,
+      ...(imageUrl ? { imageUrl } : {}),
+    };
+}
+
+export async function confirmRpcImage(
+  page: Page,
+  projectId: string,
+  mediaId: string,
+  signal: AbortSignal,
+): Promise<boolean> {
+  return Boolean(await readRpcImage(page, projectId, mediaId, signal));
 }
 
 function readyVideo(

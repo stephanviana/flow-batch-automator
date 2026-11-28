@@ -269,9 +269,16 @@ do vídeo tem limite de 15 minutos, com consultas de leitura a cada 15 segundos.
 
 A preparação depende dos controles de upload, editor, configurações, seletor de
 imagem e botão de geração. Os seletores priorizam papéis e nomes acessíveis, e o
-editor aceita elementos editáveis e textarea. A seleção da imagem confere o ID,
-com correspondência de miniatura quando disponível. Imagens novas ainda exigem
-confirmação na grade. O andamento do vídeo usa os IDs e respostas de rede, e o
+editor aceita elementos editáveis e textarea. Referências enviadas, imagens novas
+e imagens reutilizadas são confirmadas por ID e projeto pelas consultas RPC.
+A URL da listagem do projeto identifica a opção no seletor mesmo sem miniatura na
+grade, inclusive quando o seletor usa outro domínio ou tamanho de miniatura ASB.
+A consulta individual confirma a disponibilidade; sua URL pode apontar ao arquivo
+original e não à miniatura do seletor.
+A URL fica apenas na tentativa em memória. A imagem nova tem limite de confirmação
+de 4 minutos; a reutilizada, de 30 segundos, com consultas a cada 3 segundos.
+Sessões antigas sem metadados RPC mantêm a confirmação pela grade.
+O andamento do vídeo usa os IDs e respostas de rede, e o
 download usa os eventos do Chrome. Mudanças nos controles do Flow ou no formato
 das respostas RPC podem exigir ajustes no executor.
 
@@ -427,8 +434,9 @@ receber o ID da operação, também consulta o status existente a cada 15 segund
 sem reenviar a geração ou recarregar a aba. A janela de confirmação é de 15 minutos.
 A identificação do prompt aceita editor rico e textarea, prioriza o campo com nome
 acessível de prompt e interrompe a etapa se houver ambiguidade. O seletor de mídia
-aceita o ID exato mesmo quando a miniatura está fora da grade visível. A reutilização
-consulta a imagem no projeto por RPC de leitura. Sessões antigas sem metadados RPC
+aceita o ID exato ou a URL retornada pela leitura da imagem, mesmo sem miniatura
+na grade visível. Referências, imagens geradas e reutilizadas são consultadas
+no projeto por RPC de leitura. Sessões antigas sem metadados RPC
 continuam usando a consulta da grade. A confirmação
 do frame e as opções de geração continuam dependendo dos controles do Flow.
 

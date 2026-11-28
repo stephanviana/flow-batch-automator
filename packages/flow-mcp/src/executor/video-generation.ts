@@ -15,12 +15,13 @@ import { observeVideo } from './video.js';
 import { downloadClip } from './download.js';
 import type { Checkpoint } from './take-events.js';
 import { FLOW_ACTION_TIMEOUT_MS } from './timing.js';
+import type { RpcImage } from './rpc-media.js';
 
 export async function executeVideo(
   page: Page,
   home: string,
   command: FlowExecute,
-  frame: string,
+  frame: RpcImage,
   signal: AbortSignal,
   submitted: () => void,
   progress: (state: 'download_pending') => void,
@@ -36,7 +37,7 @@ export async function executeVideo(
       'O custo mostrado excedeu o limite registrado para este take. Nenhum vídeo foi enviado.',
       true,
     );
-  await attachImage(page, frame, true);
+  await attachImage(page, frame.mediaId, true, frame.imageUrl);
   await exactPrompt(page, command.original.videoPrompt);
   const { operationId, video } = await observeVideo(
     page,
@@ -79,7 +80,7 @@ export async function executeVideo(
   return flowResultSchema.parse({
     simulated: false,
     ...download,
-    imageMediaId: frame,
+    imageMediaId: frame.mediaId,
     videoMediaId: video.mediaId,
     operationId,
     description:

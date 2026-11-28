@@ -129,7 +129,11 @@ test('UI reuse confirms the saved image by read-only RPC while the grid is empty
     () => {},
     () => {},
   );
-  assert.equal(frame, command.sourceImage!.mediaId);
+  assert.equal(frame.mediaId, command.sourceImage!.mediaId);
+  assert.equal(
+    frame.imageUrl,
+    `https://flow-content.google/image/${frame.mediaId}`,
+  );
   assert.ok(
     fixture.requests.every(({ rpcId }) => ['Zzl0ze', 'as29s'].includes(rpcId)),
   );

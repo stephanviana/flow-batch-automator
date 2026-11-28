@@ -22,6 +22,7 @@ export interface FlowRpcValue {
   outcomeCode?: number | undefined;
   complaint?: 'media_not_found' | 'unsafe_generation' | 'other' | undefined;
   imageAvailable?: boolean | undefined;
+  imageUrl?: string;
 }
 export type FlowRpcReply =
   | { ok: true; value: FlowRpcValue }

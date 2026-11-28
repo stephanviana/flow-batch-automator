@@ -1,22 +1,22 @@
 import { createHash } from 'node:crypto';
 import type { Page } from 'playwright-core';
 import { flowIdSchema, type FlowExecute } from '@flow-batch/protocol';
-import { findExistingImage, listProjectAssets } from '../media.js';
 import { requireProject } from '../contracts.js';
 import { AttemptReceipts } from './receipts.js';
 import { applyGenerationSettings, imageModelName } from './settings.js';
 import { ExecutionError } from './errors.js';
 import { observeAction } from './response.js';
-import { attachImage, waitForMedia } from './tiles.js';
+import { attachImage } from './tiles.js';
 import { exactPrompt } from './prompt.js';
 import type { Checkpoint } from './take-events.js';
-import { confirmRpcImage } from './rpc-media.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   FLOW_ACTION_TIMEOUT_MS,
   FLOW_UPLOAD_TIMEOUT_MS,
   FLOW_STAGE_SETTLE_MS,
 } from './timing.js';
+import type { RpcImage } from './rpc-media.js';
+import { confirmImage } from './image-readiness.js';
 
 interface FrameContext {
   page: Page;
@@ -35,7 +35,7 @@ export async function prepareFrame(
   submitted: () => void,
   progress: FrameContext['progress'],
   checkpoint: FrameContext['checkpoint'],
-): Promise<string> {
+): Promise<RpcImage> {
   const context: FrameContext = {
     page,
     command,
@@ -50,8 +50,13 @@ export async function prepareFrame(
   progress('submitted');
   checkpoint({ stage: 'reference_uploaded', mediaId: referenceId });
   progress('generating');
-  await waitForMedia(page, referenceId, 'image', signal);
-  await attachImage(page, referenceId, false);
+  const reference = await confirmImage(
+    page,
+    command.flow.projectId,
+    referenceId,
+    signal,
+  );
+  await attachImage(page, referenceId, false, reference.imageUrl);
   await delay(FLOW_STAGE_SETTLE_MS, undefined, { signal });
   return generateFrame(context);
 }
@@ -59,35 +64,14 @@ export async function prepareFrame(
 async function reuseFrame(
   { page, command, signal, progress, checkpoint }: FrameContext,
   source: NonNullable<FlowExecute['sourceImage']>,
-): Promise<string> {
-  let confirmed: boolean;
-  try {
-    confirmed = await confirmRpcImage(
-      page,
-      command.flow.projectId,
-      source.mediaId,
-      signal,
-    );
-  } catch (error) {
-    signal.throwIfAborted();
-    if (
-      !(error instanceof ExecutionError) ||
-      error.code !== 'flow_session_missing'
-    )
-      throw error;
-    const listing = await listProjectAssets(page, {
-      projectId: command.flow.projectId,
-      limit: 200,
-      maxScrolls: 40,
-    });
-    confirmed = Boolean(findExistingImage(listing, source.mediaId));
-  }
-  if (!confirmed)
-    throw new ExecutionError(
-      'source_image_unavailable',
-      'A imagem autorizada não foi confirmada no projeto. Nenhuma imagem substituta será gerada.',
-      true,
-    );
+): Promise<RpcImage> {
+  const image = await confirmImage(
+    page,
+    command.flow.projectId,
+    source.mediaId,
+    signal,
+    true,
+  );
   progress('submitted');
   progress('generating');
   checkpoint({
@@ -95,7 +79,7 @@ async function reuseFrame(
     mediaId: source.mediaId,
     sourceTaskId: source.taskId,
   });
-  return source.mediaId;
+  return image;
 }
 
 async function validateReference(
@@ -174,7 +158,7 @@ async function generateFrame({
   signal,
   submitted,
   checkpoint,
-}: FrameContext): Promise<string> {
+}: FrameContext): Promise<RpcImage> {
   await exactPrompt(page, command.original.imagePrompt);
   const image = await observeAction(
     page,
@@ -190,7 +174,12 @@ async function generateFrame({
     signal,
   );
   const mediaId = flowIdSchema.parse(image.mediaId);
-  await waitForMedia(page, mediaId, 'image', signal);
+  const frame = await confirmImage(
+    page,
+    command.flow.projectId,
+    mediaId,
+    signal,
+  );
   checkpoint({ stage: 'image_generated', mediaId });
-  return mediaId;
+  return frame;
 }

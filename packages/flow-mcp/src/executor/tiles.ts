@@ -53,12 +53,14 @@ export async function attachImage(
   page: Page,
   mediaId: string,
   frame: boolean,
+  imageUrl?: string,
 ): Promise<void> {
   const tile = mediaTile(page, mediaId);
   const thumbnail =
-    (await tile.count()) === 1
+    imageUrl ??
+    ((await tile.count()) === 1
       ? await tile.locator('img[data-media-id]').getAttribute('src')
-      : null;
+      : null);
   await page
     .getByRole('button', {
       name: frame ? 'Start' : 'Add ingredients to the prompt box',

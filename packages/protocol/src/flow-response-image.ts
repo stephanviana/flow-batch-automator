@@ -1,10 +1,12 @@
 import type { FlowRpcRequest, FlowRpcValue } from './flow-response-types.js';
 import { cdnUrl, sameId, validId } from './flow-response-id.js';
+import { videoRecord } from './flow-response-generation.js';
 
 interface ImageIdentity {
   mediaId: string;
   operationId: string;
   fileId?: string;
+  imageUrl?: string | undefined;
 }
 
 function matches(image: ImageIdentity, id: unknown): boolean {
@@ -15,10 +17,15 @@ function matches(image: ImageIdentity, id: unknown): boolean {
 
 function imageAsset(record: unknown[]): ImageIdentity | undefined {
   const container: unknown = record[6];
-  if (!Array.isArray(container)) return;
+  if (!Array.isArray(container) || videoRecord(record)) return;
   const dimensions: unknown = container[2];
   const detail: unknown = container[0];
-  const url = Array.isArray(detail) ? cdnUrl(detail[13], 'image') : null;
+  const imported: unknown = container[1];
+  const url = Array.isArray(detail)
+    ? cdnUrl(detail[13], 'image')
+    : detail == null && Array.isArray(imported) && imported[4] === 0
+      ? cdnUrl(imported[3], 'image')
+      : null;
   if (
     !url ||
     !validId(record[0]) ||
@@ -37,6 +44,7 @@ function imageAsset(record: unknown[]): ImageIdentity | undefined {
   return {
     mediaId: record[0],
     operationId: record[2],
+    imageUrl: url,
     ...(path.startsWith('/image/')
       ? { fileId: path.slice('/image/'.length) }
       : {}),
@@ -54,7 +62,8 @@ function unique(images: ImageIdentity[]): ImageIdentity | undefined {
     images.every(
       (entry) =>
         sameId(first.mediaId, entry.mediaId) &&
-        sameId(first.operationId, entry.operationId),
+        sameId(first.operationId, entry.operationId) &&
+        first.imageUrl === entry.imageUrl,
     )
   )
     return first;
@@ -206,6 +215,7 @@ export function locateProjectImage(
         sourceFound: true,
         mediaId: image.mediaId,
         operationId: image.operationId,
+        ...(image.imageUrl ? { imageUrl: image.imageUrl } : {}),
       }
     : { sourceFound: false };
 }
@@ -221,10 +231,20 @@ export function readProjectImage(
       matches(asset, request.operationId) && matches(asset, request.mediaId),
   );
   const asset = unique(candidates);
-  if (asset) return { mediaId: asset.mediaId, imageAvailable: true };
+  if (asset)
+    return {
+      mediaId: asset.mediaId,
+      imageAvailable: true,
+      ...(asset.imageUrl ? { imageUrl: asset.imageUrl } : {}),
+    };
   // A structured reply is evidence for this exact image only. A video poster
   // or an unrelated image elsewhere in that reply cannot identify the frame.
-  if (records.some((r) => imageAsset(r))) return unavailable;
+  if (
+    records.some(
+      (r) => validId(r[0]) && (Array.isArray(r[6]) || videoRecord(r)),
+    )
+  )
+    return unavailable;
   const generations = records.filter(
     (r) =>
       validId(r[0]) && validId(r[1]) && validId(r[2]) && Array.isArray(r[5]),
@@ -242,10 +262,18 @@ export function readProjectImage(
           Array.isArray(r[5]) &&
           r[5].some((value: unknown) => cdnUrl(value, 'image')),
       )
-      .map((r) => ({ operationId: String(r[0]), mediaId: String(r[2]) }));
+      .map((r) => ({
+        operationId: String(r[0]),
+        mediaId: String(r[2]),
+        imageUrl: uniqueImageUrl(r[5] as unknown[]),
+      }));
     const image = unique(images);
     return image
-      ? { mediaId: image.mediaId, imageAvailable: true }
+      ? {
+          mediaId: image.mediaId,
+          imageAvailable: true,
+          ...(image.imageUrl ? { imageUrl: image.imageUrl } : {}),
+        }
       : unavailable;
   }
   // Legacy asset reads can contain only the URL. Bind its file ID to the
@@ -254,18 +282,29 @@ export function readProjectImage(
     records.some((r) => validId(r[0]) && Array.isArray(r[3]) && validId(r[4]))
   )
     return unavailable;
-  const fileMatches = records.some((r) =>
-    r.some((value) => {
+  const urls = records.flatMap((r) =>
+    r.flatMap((value) => {
       const url = cdnUrl(value, 'image');
-      if (!url) return false;
+      if (!url) return [];
       const path = new URL(url).pathname;
-      return (
-        path.startsWith('/image/') &&
+      return path.startsWith('/image/') &&
         sameId(path.slice('/image/'.length), request.mediaId)
-      );
+        ? [url]
+        : [];
     }),
   );
-  return fileMatches && request.mediaId
-    ? { mediaId: request.mediaId, imageAvailable: true }
+  const imageUrl = uniqueImageUrl(urls);
+  return imageUrl && request.mediaId
+    ? { mediaId: request.mediaId, imageAvailable: true, imageUrl }
     : unavailable;
+}
+
+function uniqueImageUrl(values: unknown[]): string | undefined {
+  const urls = new Set(
+    values.flatMap((value) => {
+      const url = cdnUrl(value, 'image');
+      return url ? [url] : [];
+    }),
+  );
+  return urls.size === 1 ? [...urls][0] : undefined;
 }

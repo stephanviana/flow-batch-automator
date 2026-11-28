@@ -33,9 +33,11 @@ export interface RpcFixture {
   executor: BrowserTakeExecutor;
 }
 
-function imageRecord(mediaId: string): unknown[] {
+function imageRecord(mediaId: string, asb = false): unknown[] {
   const details = Array<unknown>(14).fill(null);
-  details[13] = `https://flow-content.google/image/${mediaId}`;
+  details[13] = asb
+    ? `https://flow.google.com/asb/${mediaId}-file`
+    : `https://flow-content.google/image/${mediaId}`;
   return [
     mediaId,
     PROJECT,
@@ -43,17 +45,23 @@ function imageRecord(mediaId: string): unknown[] {
     null,
     null,
     null,
-    [details, null, [768, 1376]],
+    mediaId === 'reference-image'
+      ? [null, [null, null, null, details[13], 0], [768, 1376]]
+      : [details, null, [768, 1376]],
   ];
 }
-export function rpcImageEnvelope(rpcId: string, ids: string[]): string {
-  return `)]}'
-${JSON.stringify([['wrb.fr', rpcId, JSON.stringify(ids.map(imageRecord))]])}`;
+export function rpcImageEnvelope(
+  rpcId: string,
+  ids: string[],
+  asb = false,
+): string {
+  return `)]}'\n${JSON.stringify([['wrb.fr', rpcId, JSON.stringify(ids.map((id) => imageRecord(id, asb)))]])}`;
 }
 
 export async function rpcFixture(
   t: TestContext,
   credits = 12,
+  withoutGrid = false,
 ): Promise<RpcFixture> {
   const home = await mkdtemp(join(tmpdir(), 'flow-rpc-browser-'));
   const destination = join(home, 'output');
@@ -100,11 +108,15 @@ export async function rpcFixture(
     if (rpcId === 'ogiZ0b') generated = true;
     if (rpcId === 'maseQ') uploaded = true;
     if (rpcId === 'Zzl0ze')
-      body = rpcImageEnvelope(rpcId, [
-        SOURCE,
-        ...(uploaded ? ['reference-image'] : []),
-        ...(generated ? [GENERATED] : []),
-      ]);
+      body = rpcImageEnvelope(
+        rpcId,
+        [
+          SOURCE,
+          ...(uploaded ? ['reference-image'] : []),
+          ...(generated ? [GENERATED] : []),
+        ],
+        withoutGrid,
+      );
     if (rpcId === 'as29s')
       body =
         payload[0] === OPERATION
@@ -115,6 +127,7 @@ export async function rpcFixture(
   const page = context.pages()[0]!;
   await page.goto(`https://flow.google.com/project/${PROJECT}`);
   await page.evaluate(installRpcSession);
+  if (withoutGrid) await installIndependentPicker(page);
   const browser = new ProfileBrowser({
     home,
     profile: join(home, 'chrome-profile'),
@@ -136,6 +149,26 @@ export async function rpcFixture(
     requests,
     executor: new BrowserTakeExecutor(browser, home),
   };
+}
+
+async function installIndependentPicker(page: Page): Promise<void> {
+  await page.locator('#grid').evaluate((grid) => grid.replaceChildren());
+  await page.addScriptTag({
+    content: `
+    window.selectedImages=[];
+    window.assetIds=['${SOURCE}'];
+    window.image=id=>window.assetIds.push(id);
+    window.showPicker=()=>{
+      const picker=document.querySelector('#picker');picker.replaceChildren();
+      for(const id of window.assetIds){
+        const option=document.createElement('button');option.setAttribute('role','option');
+        option.innerHTML='<img src="https://lh3.googleusercontent.com/asb/'+id+'-file=w200">Repeated title';
+        option.onclick=()=>{window.selectedImages.push(id);picker.hidden=true;};picker.append(option);
+      }
+      picker.hidden=false;
+    };
+  `,
+  });
 }
 
 export function installRpcSession(): void {

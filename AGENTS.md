@@ -186,7 +186,11 @@ Qualquer geração paga exige autorização específica no chat.
   contratos existentes de interface. A chave local é própria da
   aplicação, protegida por permissão 0600 em POSIX; não é credencial do Google.
   O transporte de execução é o modo híbrido `browser-ui`: envios pela interface,
-  acompanhamento por respostas de rede e RPCs de leitura. A configuração por FLOW_BROWSER_DRIVER foi retirada.
+  acompanhamento por respostas de rede e RPCs de leitura. O tratamento de
+  imagens confirma ID e projeto e obtém a URL por leitura RPC para o seletor,
+  sem exigir miniatura na grade. A URL permanece apenas em memória na tentativa.
+  Sessões antigas sem metadados RPC preservam a consulta da grade.
+  A configuração por FLOW_BROWSER_DRIVER foi retirada.
   Novos takes usam seed=null e maxVideoCredits=25.
   Dados, seeds e recibos históricos são preservados; transportes retirados exigem
   substituição autorizada por novos registros antes da execução. RPCs diretas
