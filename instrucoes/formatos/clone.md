@@ -298,3 +298,13 @@ a reutilização direta, os fatos do produto e as limitações observadas.
 Em `preserve-copy`, confira igualdade literal com a transcrição em todos os
 takes e variações. Em `adapt-format`, confira redação própria e estrutura
 reconhecível, conforme o método acima.
+
+## Continuidade em cenas POV
+
+Quando a composição for primeira pessoa com mãos, aplique a
+[continuidade das mãos](../base.md#continuidade-das-mãos-em-pov) tanto à imagem
+quanto a `cloneVideo.directions`. Identifique uma única demonstradora, a mão
+esquerda e a direita, seus atributos visíveis e uma ação principal. Preserve
+esse par e sua voz nos takes da mesma pessoa. Não reproduza mãos de ajudante,
+passagens entre pessoas ou cortes da referência que introduzam outro par na
+mesma cena. Registre na análise a simplificação necessária ao plano contínuo.

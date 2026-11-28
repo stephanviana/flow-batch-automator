@@ -15,16 +15,21 @@ vendedora apresentando o mesmo produto. Este documento rege o formato `pov`.
 
 ## Composição POV do gancho
 
-Aplique as regras de mãos e anatomia da base. Use POV estrito, apenas mãos
-femininas adultas, unhas naturais e discretas e pegada compatível com o produto.
+Aplique a [continuidade das mãos](../base.md#continuidade-das-mãos-em-pov).
+A câmera é o olhar da demonstradora. Sua única mão esquerda e sua única mão
+direita entram pelo lado da câmera, sem ajudante ou pessoa oposta. Descreva
+atributos concretos e constantes de pele, dedos, unhas naturais e punhos visíveis.
+Mantenha anatomia adulta feminina, dedos proporcionais e pegada natural.
 
 Produto fica central ou levemente deslocado, em escala humana e com fundo
 comercial discretamente desfocado. Uma mão sustenta e outra aponta ou toca um
 detalhe conhecido; se o produto exigir duas mãos, ambas sustentam. Kit amplo
 permanece no balcão. Escolha a configuração final e não misture apoios.
 
-A animação usa movimentos pequenos e voz fora de câmera, sem rosto, boca,
-reflexo facial, coro ou lip-sync visível.
+A animação preserva esse par de mãos durante todo o take, inclusive após oclusão.
+Uma única voz feminina vem da própria demonstradora fora do enquadramento.
+Não acrescentar rosto, boca, reflexo facial, lip-sync visível ou outro par de mãos.
+Use gesto mínimo, sem passar o produto para alguém ou mudar a pegada repetidamente.
 
 ## Composição da vendedora
 
@@ -39,7 +44,7 @@ apoio. Preserve apresentadora, roupa, produto e cenário entre Body e CTA.
 
 ## Revisão
 
-Confira anatomia das mãos no gancho, apoio real,
+Confira a origem dos dois braços, o mesmo par de mãos no gancho, apoio real,
 produto completo e escala. Em Body e CTA, confira uma única apresentadora e sua
 continuidade. Às exclusões da base, acrescente riscos de mãos adicionais,
 anatomia incorreta, apresentadora duplicada e produto inflado conforme a cena.

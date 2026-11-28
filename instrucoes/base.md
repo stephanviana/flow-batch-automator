@@ -195,10 +195,33 @@ plano. Preserve rostos e corpos legíveis conforme o enquadramento do formato.
 
 ## Continuidade das mãos em POV
 
-Em cenas POV, apenas duas mãos femininas adultas apresentam o produto, com
-anatomia proporcional, unhas naturais e pegada realista. Preserve mãos, roupa,
-produto, apoio e ambiente nos takes que compartilham a imagem. A voz vem de
-fora do enquadramento, sem rosto ou boca visíveis, inclusive em reflexos.
+Cada cena POV pertence a uma única mulher adulta que demonstra o produto e fala
+fora de câmera. Defina concretamente tom de pele, proporções dos dedos, formato
+e acabamento das unhas e, se visíveis, punhos das mangas e acessórios. Use esses
+mesmos atributos no prompt inteiro e nos takes que compartilham a imagem.
+Unhas naturais e discretas são o padrão. Não acrescente acessórios para servir
+de marcador de identidade.
+
+A câmera ocupa o ponto de vista dessa mulher. Mostre apenas sua mão esquerda e
+sua mão direita, ligadas a antebraços que entram naturalmente pelas bordas
+inferiores esquerda e direita, do lado da câmera. Defina qual mão sustenta e
+qual aponta ou toca. Cada mão tem cinco dedos anatomicamente corretos. O produto
+apoiado no balcão pode ser apresentado com contato leve desse mesmo par.
+
+Não coloque outra pessoa do lado oposto apresentando, segurando ou recebendo o
+produto. Não use braços entrando do fundo ou das laterais como se pertencessem
+a outra demonstradora. Evite reflexos que revelem rosto, boca, pessoa ou mãos
+adicionais. Partes ocultas continuam pertencendo às mesmas mãos quando reaparecem.
+
+Descreva positivamente uma composição equivalente a “Strict first-person view
+from one adult woman's eyes. Her single left hand and single right hand enter
+from the lower camera-side edges, with matching skin tone, natural nails and
+consistent sleeve cuffs. Her left hand supports the product while her right
+hand points at one visible detail.” Adapte a pegada e os atributos à cena.
+Acrescente a `negative_prompt` os riscos específicos, como “third hand, extra
+pair of hands, duplicate arms, different demonstrator hands, hands entering from
+opposite side, product handoff, mismatched skin tones, changing nails, detached
+hands, extra fingers, visible face, reflected face, background demonstrator”.
 
 ## Redação e revisão do prompt
 
@@ -257,8 +280,10 @@ um detalhe conhecido. Quando o plano de cenas permitir, uma imagem já no estado
 demonstrativo comprovado pode receber um gesto mínimo. Deformação natural do
 material não autoriza derretimento, mudança de estampa ou fusão com as mãos.
 
-Nos takes POV, preserve as mãos da imagem inicial, com movimentos pequenos e
-contato estável. Full POV mantém mãos e voz fora de câmera nos três takes.
+Em POV, mantenha a mesma mão esquerda e direita, com identidade constante mesmo
+após oclusão. Não faça troca de produto entre pessoas, substituição de mãos ou
+entrada de ajudante. Preserve tom de pele, unhas, punhos, acessórios existentes e
+posição da câmera. Full POV mantém a mesma demonstradora e voz nos três takes.
 
 A fala pertence à pessoa identificada na cena. Em POV, é a única demonstradora
 fora de câmera; em vendedora, a apresentadora visível; em fábrica, a equipe em
@@ -358,13 +383,15 @@ identidade das mãos e dos punhos, conforme [continuidade POV](#continuidade-das
 ```text
 Animate the reference image as one continuous {{duracao_segundos}}-second live-action shot in strict first-person POV, preserving the exact product identity, internal kit structure, true-to-life scale, framing and environment.
 
-Only the same two adult feminine hands remain visible, subtly presenting the complete product. Preserve its original support: products resting directly on the fixed counter stay on that counter, with the hands gently touching or pointing at visible details; handheld products remain naturally held near their original position. Keep realistic contact, stable proportions and gentle movements. Do not lift a large supported kit, separate its components, introduce a tray, basket or portable base, or invent a function or demonstration absent from the initial image. Do not add a face, mouth, presenter, extra person, additional hands or visible face in reflections. No scene cuts, product transformation, exaggerated demonstration or artificial camera movement.
+The camera is the viewpoint of one adult woman demonstrating the product herself. Exactly one left hand and one right hand belong to this single woman, with forearms entering naturally from the lower left and lower right edges on the camera side of the product. Preserve each hand's identity from the initial frame: skin tone, finger proportions, nail shape and color, sleeve cuffs and any existing accessories remain unchanged. Keep the same left and right hands continuously identifiable throughout the shot, with five anatomically correct fingers per hand. A briefly occluded hand remains the same hand when revealed. No other person handles or receives the product; there is no handoff, replacement hand, duplicated limb or third hand. Only these hands subtly present the complete product.
+
+Preserve its original support: products resting directly on the fixed counter stay on that counter, with the hands gently touching or pointing at visible details; handheld products remain naturally held near their original position. Keep realistic contact, stable proportions and gentle movements. Do not lift a large supported kit, separate its components, introduce a tray, basket or portable base, or invent a function or demonstration absent from the initial image. Do not add a face, mouth, presenter, extra person, additional hands or visible face in reflections. No scene cuts, product transformation, exaggerated demonstration or artificial camera movement.
 
 The person interacting with the product speaks naturally off-camera in Brazilian Portuguese, saying exactly:
 
 {{fala}}
 
-Use one natural voice at a clear conversational pace, starting promptly and covering most of the shot with only a brief natural pause at the end. No chorus and no visible lip-sync. Do not add, omit or repeat words, stretch syllables, rush the narration or substitute silent hand movements for the spoken line. Preserve the first-person viewpoint and subtle handheld UGC realism throughout the shot.
+Use one natural voice at a clear conversational pace, starting promptly and covering most of the shot with only a brief natural pause at the end. No chorus and no visible lip-sync. Do not add, omit or repeat words, stretch syllables, rush the narration or substitute silent hand movements for the spoken line. Keep the camera at the same first-person viewpoint, with only minimal natural sway and stable framing during contact. Preserve the same woman's voice, apparent distance and conversational delivery throughout; no additional speaker or background conversation.
 
 Treat the spoken line as audio direction only. Mentions of publishing platforms, shopping carts, clicking, offers, prices, discounts, urgency, notifications or any CTA remain spoken audio only. Preserve physical scene elements, labels and markings from the reference and introduce no screen-layer graphics or symbolic elements. Raw live-action footage only.
 
@@ -392,7 +419,7 @@ The speaker identified in the direction begins promptly and says exactly this li
 
 {{fala}}
 
-Use only the people and physical objects already visible in the initial frame. Preserve the product on its counter or in the same hands; do not lift a large supported kit or invent trays, baskets or portable bases. When only hands are visible, use off-camera voice with no visible lip-sync or added face. Do not add a chorus unless the visible group and the adapted direction explicitly require it.
+Use only the people and physical objects already visible in the initial frame. Preserve the product on its counter or in the same hands; do not lift a large supported kit or invent trays, baskets or portable bases. For a first-person hands-only scene, the camera is the viewpoint of one demonstrator. Only that person's single left hand and single right hand interact with the product, entering from the camera side. Preserve their skin tone, finger proportions, nails, sleeve cuffs and existing accessories from the initial frame throughout, including after occlusion. Keep the same demonstrator and off-camera voice, with no handoff, replacement hands, extra limbs, visible lip-sync or added face. Do not add a chorus unless the visible group and the adapted direction explicitly require it.
 
 Treat the dialogue as audio direction only. Do not visualize spoken references to shopping carts, prices, promotions, clicking or platform interfaces. Keep all action physically plausible and preserve the generated initial image as the complete visual world. Do not reproduce the reference video's overlays, captions, logos added in editing, graphic effects or transitions.
 
