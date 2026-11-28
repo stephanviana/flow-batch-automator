@@ -4,20 +4,38 @@
   "productName": "Flow Batch",
   "electronVersion": "45.4.1",
   "asar": false,
-  "directories": { "app": ".cache/win-stage", "output": "release" },
+  "directories": {
+    "app": ".cache/win-stage",
+    "output": "release"
+  },
   "files": ["**/*"],
   "extraResources": [
-    { "from": "../../THIRD_PARTY_NOTICES.md", "to": "THIRD_PARTY_NOTICES.md" },
-    { "from": "../../instrucoes", "to": "instrucoes" },
+    {
+      "from": "../../THIRD_PARTY_NOTICES.md",
+      "to": "THIRD_PARTY_NOTICES.md"
+    },
+    {
+      "from": "../../instrucoes",
+      "to": "instrucoes"
+    },
     {
       "from": "../orchestrator/dist/public/flow-batch-mcp.mjs",
       "to": "mcp/flow-batch-mcp.mjs"
     }
   ],
   "win": {
-    "target": ["dir", "zip"],
+    "target": ["nsis", "zip"],
     "icon": "../../shared/branding/app-icon.ico",
     "signAndEditExecutable": true,
     "signExecutable": false
+  },
+  "nsis": {
+    "artifactName": "Flow-Batch-Setup-${version}.${ext}",
+    "oneClick": false,
+    "perMachine": false,
+    "allowElevation": false,
+    "allowToChangeInstallationDirectory": true,
+    "deleteAppDataOnUninstall": false,
+    "runAfterFinish": false
   }
 }

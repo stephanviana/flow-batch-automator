@@ -70,8 +70,12 @@ pnpm install --frozen-lockfile
 pnpm desktop:dist:win
 ```
 
-O pacote gerado fica em `packages/desktop/release/win-unpacked/Flow Batch.exe`
-(e `packages/desktop/release/Flow Batch-0.1.0-win.zip`). Ao abrir o aplicativo:
+O comando gera o instalador `packages/desktop/release/Flow-Batch-Setup-0.1.0.exe`,
+o ZIP `packages/desktop/release/Flow Batch-0.1.0-win.zip` e a pasta
+`packages/desktop/release/win-unpacked/` com `Flow Batch.exe`.
+O instalador seleciona o usuário atual por padrão, permite escolher a pasta e
+preserva os dados locais na desinstalação. A geração não instala nem inicia o app.
+Ao abrir o aplicativo:
 
 1. Use **MCP Antigravity** ou **MCP Codex** na barra superior para registrar `flow-batch` e `flow-browser`.
 2. Use **Login / Trocar conta** para autenticar no Google Flow sem automação e feche o Chrome ao concluir.
@@ -114,6 +118,13 @@ O ícone do app e do painel usa o mesmo símbolo F, mantido em `shared/branding/
 O build inclui o PNG na janela e o ICO no executável Windows, sem assinatura de
 código. `pnpm icons:generate` recria PNG e ICO a partir do SVG usando o Chromium
 isolado já instalado para os testes; não instala ferramentas no sistema.
+
+O pacote desktop distribui somente os arquivos compilados e as dependências de
+produção, sem incluir fontes, testes, caches ou pacotes de versões anteriores.
+O instalador é gerado no Windows nativo ou no WSL com interoperabilidade Windows.
+No WSL, o comando usa o runtime Node do próprio aplicativo Windows recém-empacotado
+para concluir o instalador, sem instalar ferramentas globais. As dependências do
+empacotador ficam em cache local com um layout compatível com o Windows.
 
 ### Biblioteca e dados locais
 
