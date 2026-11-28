@@ -1,3 +1,4 @@
+import { CURRENT_QUEUE_TASK } from '../queue/task-links.js';
 import { createHash, randomUUID } from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import {
@@ -159,7 +160,7 @@ export class OrderRepository {
     const counts: Record<string, number> = {};
     for (const entry of this.database
       .prepare(
-        'SELECT q.state,COUNT(*) AS count FROM queue_tasks q JOIN order_dispatches d ON d.batch_id=q.batch_id WHERE d.order_id=? GROUP BY q.state',
+        `SELECT q.state,COUNT(*) AS count FROM queue_tasks q JOIN order_dispatches d ON d.batch_id=q.batch_id WHERE d.order_id=? AND ${CURRENT_QUEUE_TASK} GROUP BY q.state`,
       )
       .all(draft.id))
       counts[String(entry.state)] = Number(entry.count);
@@ -230,7 +231,7 @@ export class OrderRepository {
   private closedTakeCount(orderId: string): number {
     const rows = this.database
       .prepare(
-        "SELECT json_array_length(c.body,'$.manifest.tasks') AS planned,(SELECT COUNT(*) FROM queue_tasks q WHERE q.batch_id=d.batch_id) AS registered FROM order_dispatches d JOIN dispatch_commands c ON c.id=d.dispatch_id JOIN dispatch_closures x ON x.dispatch_id=c.id WHERE d.order_id=?",
+        `SELECT json_array_length(c.body,'$.manifest.tasks') AS planned,(SELECT COUNT(*) FROM queue_tasks q WHERE q.batch_id=d.batch_id AND ${CURRENT_QUEUE_TASK}) AS registered FROM order_dispatches d JOIN dispatch_commands c ON c.id=d.dispatch_id JOIN dispatch_closures x ON x.dispatch_id=c.id WHERE d.order_id=?`,
       )
       .all(orderId);
     return rows.reduce(

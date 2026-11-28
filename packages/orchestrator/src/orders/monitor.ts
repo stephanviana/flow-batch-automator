@@ -1,3 +1,4 @@
+import { CURRENT_QUEUE_TASK } from '../queue/task-links.js';
 import {
   ACTIVE_TASK_STATES,
   flowResultSchema,
@@ -50,7 +51,7 @@ function confirmedDownloads(
     .prepare(
       `SELECT q.result, json_extract(q.input, '$.take') AS take FROM queue_tasks q
      JOIN order_dispatches d ON d.batch_id=q.batch_id
-     WHERE d.order_id=? AND q.state='completed' AND json_extract(q.input, '$.executor')='google-flow'
+     WHERE d.order_id=? AND ${CURRENT_QUEUE_TASK} AND q.state='completed' AND json_extract(q.input, '$.executor')='google-flow'
      ORDER BY q.sequence`,
     )
     .all(orderId);

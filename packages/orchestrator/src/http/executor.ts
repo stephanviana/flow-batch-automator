@@ -1,3 +1,4 @@
+import { CURRENT_QUEUE_TASK } from '../queue/task-links.js';
 import { BROWSER_EXECUTOR_ID } from '@flow-batch/protocol';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -59,7 +60,9 @@ function queueCounts(repository: QueueRepository): {
     cancelled: 0,
   };
   const rows = repository.database.connection
-    .prepare('SELECT state, COUNT(*) AS count FROM queue_tasks GROUP BY state')
+    .prepare(
+      `SELECT q.state, COUNT(*) AS count FROM queue_tasks q WHERE ${CURRENT_QUEUE_TASK} GROUP BY q.state`,
+    )
     .all();
   for (const row of rows) {
     const state = String(row.state);

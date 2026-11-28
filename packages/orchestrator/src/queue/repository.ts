@@ -11,6 +11,7 @@ import type { QueueDatabase, TaskRecord } from './database.js';
 import { HttpError } from '../security/errors.js';
 import { BatchStore } from '../persistence/batches.js';
 import { VISIBLE_QUEUE_TASK } from './visibility.js';
+import { CURRENT_QUEUE_TASK } from './task-links.js';
 import { FlowImages } from './flow-images.js';
 import { FlowRetries } from './flow-retries.js';
 import {
@@ -32,33 +33,42 @@ export class QueueRepository {
     tasks: TaskInput[],
     now = Date.now(),
   ): TaskSummary[] {
+    return this.database.transaction(() =>
+      this.enqueueInTransaction(clientId, requestId, tasks, now),
+    );
+  }
+
+  enqueueInTransaction(
+    clientId: string,
+    requestId: string,
+    tasks: TaskInput[],
+    now: number,
+  ): TaskSummary[] {
     const sql = this.database.connection;
-    return this.database.transaction(() => {
-      const hash = queueHash(tasks);
-      const previous = sql
-        .prepare(
-          'SELECT body_hash,task_ids FROM queue_requests WHERE client_id=? AND request_id=?',
-        )
-        .get(clientId, requestId);
-      if (previous) {
-        if (previous.body_hash !== hash)
-          throw new HttpError(409, 'Request ID reused with different tasks');
-        return z
-          .array(z.uuid())
-          .parse(JSON.parse(String(previous.task_ids)))
-          .map((id) => this.database.task(id, clientId).summary);
-      }
-      sql
-        .prepare('INSERT OR IGNORE INTO queue_controls (client_id) VALUES (?)')
-        .run(clientId);
-      const ids = tasks.map((input) => this.insert(clientId, input, now));
-      sql
-        .prepare(
-          'INSERT INTO queue_requests (client_id,request_id,body_hash,task_ids) VALUES (?,?,?,?)',
-        )
-        .run(clientId, requestId, hash, JSON.stringify(ids));
-      return ids.map((id) => this.database.task(id, clientId).summary);
-    });
+    const hash = queueHash(tasks);
+    const previous = sql
+      .prepare(
+        'SELECT body_hash,task_ids FROM queue_requests WHERE client_id=? AND request_id=?',
+      )
+      .get(clientId, requestId);
+    if (previous) {
+      if (previous.body_hash !== hash)
+        throw new HttpError(409, 'Request ID reused with different tasks');
+      return z
+        .array(z.uuid())
+        .parse(JSON.parse(String(previous.task_ids)))
+        .map((id) => this.database.task(id, clientId).summary);
+    }
+    sql
+      .prepare('INSERT OR IGNORE INTO queue_controls (client_id) VALUES (?)')
+      .run(clientId);
+    const ids = tasks.map((input) => this.insert(clientId, input, now));
+    sql
+      .prepare(
+        'INSERT INTO queue_requests (client_id,request_id,body_hash,task_ids) VALUES (?,?,?,?)',
+      )
+      .run(clientId, requestId, hash, JSON.stringify(ids));
+    return ids.map((id) => this.database.task(id, clientId).summary);
   }
 
   private insert(clientId: string, input: TaskInput, now: number): string {
@@ -167,7 +177,7 @@ export class QueueRepository {
     const visibility = visibleOnly ? ` AND ${VISIBLE_QUEUE_TASK}` : '';
     const rows = sql
       .prepare(
-        `SELECT q.id FROM queue_tasks q WHERE q.client_id=?${visibility} ORDER BY CASE WHEN state='uncertain' THEN 0 WHEN state IN ('dispatching','submitted','generating','download_pending') THEN 1 WHEN state='queued' THEN 2 ELSE 3 END,CASE WHEN state IN ('completed','failed','cancelled') THEN -sequence ELSE sequence END LIMIT 50`,
+        `SELECT q.id FROM queue_tasks q WHERE q.client_id=? AND ${CURRENT_QUEUE_TASK}${visibility} ORDER BY CASE WHEN state='uncertain' THEN 0 WHEN state IN ('dispatching','submitted','generating','download_pending') THEN 1 WHEN state='queued' THEN 2 ELSE 3 END,CASE WHEN state IN ('completed','failed','cancelled') THEN -sequence ELSE sequence END LIMIT 50`,
       )
       .all(clientId);
     const counts = Object.fromEntries(
@@ -175,7 +185,7 @@ export class QueueRepository {
     );
     for (const row of sql
       .prepare(
-        `SELECT q.state,COUNT(*) AS count FROM queue_tasks q WHERE q.client_id=?${visibility} GROUP BY q.state`,
+        `SELECT q.state,COUNT(*) AS count FROM queue_tasks q WHERE q.client_id=? AND ${CURRENT_QUEUE_TASK}${visibility} GROUP BY q.state`,
       )
       .all(clientId))
       counts[String(row.state)] = Number(row.count);
@@ -246,9 +256,11 @@ export class QueueRepository {
              json_extract(q.input,'$.flow.imageSourceTaskKey') IS NULL
              OR EXISTS (
                SELECT 1 FROM queue_tasks s
+               LEFT JOIN queue_task_substitutions replacement ON replacement.original_task_id=s.id
+               LEFT JOIN queue_tasks current_source ON current_source.id=replacement.replacement_task_id
                WHERE s.client_id=q.client_id
                  AND s.task_key=json_extract(q.input,'$.flow.imageSourceTaskKey')
-                 AND s.state IN ('completed','cancelled')
+                 AND COALESCE(current_source.state,s.state) IN ('completed','cancelled')
              )
            )
          ORDER BY q.sequence LIMIT 1`,

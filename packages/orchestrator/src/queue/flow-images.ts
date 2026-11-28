@@ -17,7 +17,9 @@ export class FlowImages {
   sourceTake(
     clientId: string,
     input: RealInput,
-  ): { id: string; take: string; state: TaskState } | undefined {
+  ):
+    | { id: string; originalId: string; take: string; state: TaskState }
+    | undefined {
     if (!input.flow.imageSourceTaskKey) return undefined;
     const row = this.sql
       .prepare(
@@ -53,10 +55,16 @@ export class FlowImages {
         409,
         'Source image must match the immutable visual materials, variation and project',
       );
+    const replacement = this.sql
+      .prepare(
+        'SELECT q.id,q.state FROM queue_task_substitutions r JOIN queue_tasks q ON q.id=r.replacement_task_id WHERE r.original_task_id=?',
+      )
+      .get(String(row.id));
     return {
-      id: String(row.id),
+      id: String(replacement?.id ?? row.id),
+      originalId: String(row.id),
       take: source.take,
-      state: taskStateSchema.parse(row.state),
+      state: taskStateSchema.parse(replacement?.state ?? row.state),
     };
   }
 
@@ -70,13 +78,43 @@ export class FlowImages {
         "SELECT payload FROM queue_checkpoints WHERE task_id=? AND stage='image_generated' ORDER BY sequence DESC LIMIT 1",
       )
       .get(source.id);
-    if (!row) throw new HttpError(409, 'Source image checkpoint unavailable');
+    if (!row) return this.recoveredSourceImage(source.id, source.originalId);
+
     const checkpoint = queueCheckpointSchema.parse(
       JSON.parse(String(row.payload)) as unknown,
     );
     if (checkpoint.stage !== 'image_generated')
       throw new HttpError(409, 'Source image checkpoint incompatible');
     return { taskId: source.id, mediaId: checkpoint.mediaId };
+  }
+
+  private recoveredSourceImage(
+    id: string,
+    originalId: string,
+  ): NonNullable<FlowExecute['sourceImage']> {
+    const reused = this.sql
+      .prepare(
+        "SELECT payload FROM queue_checkpoints WHERE task_id=? AND stage='image_reused' ORDER BY sequence DESC LIMIT 1",
+      )
+      .get(id);
+    const generated = this.sql
+      .prepare(
+        "SELECT payload FROM queue_checkpoints WHERE task_id=? AND stage='image_generated' ORDER BY sequence DESC LIMIT 1",
+      )
+      .get(originalId);
+    const reuse =
+      reused && queueCheckpointSchema.parse(JSON.parse(String(reused.payload)));
+    const original =
+      generated &&
+      queueCheckpointSchema.parse(JSON.parse(String(generated.payload)));
+    if (
+      reuse?.stage !== 'image_reused' ||
+      original?.stage !== 'image_generated' ||
+      reuse.sourceTaskId !== originalId ||
+      reuse.mediaId !== original.mediaId
+    )
+      throw new HttpError(409, 'Source image checkpoint unavailable');
+    return { taskId: originalId, mediaId: original.mediaId };
   }
 
   forAttempt(

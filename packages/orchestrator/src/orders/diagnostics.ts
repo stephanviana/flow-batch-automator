@@ -1,3 +1,4 @@
+import { CURRENT_QUEUE_TASK } from '../queue/task-links.js';
 import type { OrderState, TaskDetail, TaskSummary } from '@flow-batch/protocol';
 import type { ClientStore } from '../persistence/clients.js';
 import {
@@ -44,6 +45,11 @@ export interface OrderDiagnostic {
     review: DispatchReview | null;
   }[];
   tasks: TaskDiagnostic[];
+  substitutions: {
+    originalTaskId: string;
+    replacementTaskId: string;
+    authorizedAt: number;
+  }[];
 }
 
 function preparationMessage(order: ProductionOrder, expired: boolean): string {
@@ -74,7 +80,7 @@ export function orderDiagnostic(
   const queue = new QueueDatabase(repository.database);
   const rows = repository.database
     .prepare(
-      'SELECT q.id,q.client_id FROM queue_tasks q JOIN order_dispatches d ON d.batch_id=q.batch_id WHERE d.order_id=? ORDER BY q.sequence',
+      `SELECT q.id,q.client_id FROM queue_tasks q JOIN order_dispatches d ON d.batch_id=q.batch_id WHERE d.order_id=? AND ${CURRENT_QUEUE_TASK} ORDER BY q.sequence`,
     )
     .all(order.id);
   return {
@@ -99,6 +105,16 @@ export function orderDiagnostic(
           ? recovery.review(order.id, dispatch.id)
           : null,
     })),
+    substitutions: repository.database
+      .prepare(
+        `SELECT r.original_task_id AS originalTaskId,r.replacement_task_id AS replacementTaskId,r.authorized_at AS authorizedAt FROM queue_task_substitutions r JOIN queue_tasks q ON q.id=r.original_task_id JOIN order_dispatches d ON d.batch_id=q.batch_id WHERE d.order_id=?`,
+      )
+      .all(order.id)
+      .map((row) => ({
+        originalTaskId: String(row.originalTaskId),
+        replacementTaskId: String(row.replacementTaskId),
+        authorizedAt: Number(row.authorizedAt),
+      })),
     tasks: rows.map((row) =>
       taskDiagnostic(queue, String(row.id), String(row.client_id)),
     ),

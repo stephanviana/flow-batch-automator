@@ -167,6 +167,17 @@ export const migrations: readonly Migration[] = [
     CREATE UNIQUE INDEX download_recovery_active ON queue_download_recoveries(task_id)
       WHERE state IN ('authorized','claimed');`,
   },
+  {
+    version: 17,
+    sql: `CREATE TABLE queue_task_substitutions (
+      original_task_id TEXT PRIMARY KEY REFERENCES queue_tasks(id),
+      replacement_task_id TEXT NOT NULL UNIQUE REFERENCES queue_tasks(id),
+      request_id TEXT NOT NULL, authorized_at INTEGER NOT NULL,
+      original_input_hash TEXT NOT NULL, replacement_input_hash TEXT NOT NULL,
+      evidence TEXT NOT NULL,
+      CHECK(original_task_id<>replacement_task_id)
+    ) STRICT;`,
+  },
 ];
 
 export function migrate(

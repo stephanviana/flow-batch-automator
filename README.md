@@ -432,6 +432,12 @@ consulta a imagem no projeto por RPC de leitura. Sessões antigas sem metadados 
 continuam usando a consulta da grade. A confirmação
 do frame e as opções de geração continuam dependendo dos controles do Flow.
 
+Uma substituição autorizada de transporte cria novos takes e mantém as entradas,
+as tentativas e os hashes anteriores. Os registros substituídos continuam acessíveis
+por UUID e aparecem nos vínculos do diagnóstico. A fila e a contagem do pedido usam
+os substitutos. A incorporação de uma validação nativa exige o histórico real do
+executor, o GUID de download e a conferência do MP4 e da mídia no Flow.
+
 Confira o projeto e os downloads antes de resolver um resultado incerto pelo chat.
 `flow_resolve_take` registra falha confirmada ou ausência de envio. Um envio confirmado
 pelo Flow exige revisão com resultado de falha e o histórico preserva os checkpoints.
