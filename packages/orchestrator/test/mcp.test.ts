@@ -135,6 +135,8 @@ test('official MCP client supports review, hashless execution and combined publi
     'flow_clear_orders',
     'flow_set_auto_retry',
     'flow_close_dispatch',
+    'flow_authorize_download_recovery',
+    'flow_download_recovery_status',
   ])
     assert.ok(tools.tools.some((tool) => tool.name === name));
   const unauthorizedRevision = await client.callTool({

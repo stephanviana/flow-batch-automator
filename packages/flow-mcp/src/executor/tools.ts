@@ -37,6 +37,16 @@ export function registerExecutorTools(
   executor: ExecutorControl,
 ): void {
   server.registerTool(
+    'flow_browser_recover_download',
+    {
+      description:
+        'Executa exclusivamente a recuperação de download já autorizada por flow_authorize_download_recovery. Usa os IDs existentes e a confirmação do Chrome; não gera imagem ou vídeo, não cria tentativa, não sobrescreve arquivos e não retoma a fila.',
+      inputSchema: z.strictObject({ recoveryId: z.uuid() }),
+      annotations: { destructiveHint: true },
+    },
+    ({ recoveryId }) => reply(() => executor.recoverDownload(recoveryId)),
+  );
+  server.registerTool(
     'flow_browser_pair',
     {
       description:

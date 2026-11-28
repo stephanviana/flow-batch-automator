@@ -3,13 +3,16 @@ import { constants } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
 import type { Page } from 'playwright-core';
-import { flowOutputPath, type FlowExecute } from '@flow-batch/protocol';
+import { cdnUrl, flowOutputPath, type FlowOutput } from '@flow-batch/protocol';
 import { ExecutionError } from './errors.js';
 
-function normalizeVideoDownloadUrl(rawUrl: string): {
-  url: string;
-  isAsb: boolean;
-} {
+function normalizeVideoDownloadUrl(rawUrl: string): string {
+  if (!cdnUrl(rawUrl, 'video'))
+    throw new ExecutionError(
+      'flow_download_url_invalid',
+      'O endereço do vídeo não pertence aos hosts permitidos do Flow.',
+      false,
+    );
   const parsed = new URL(rawUrl);
   if (
     (parsed.hostname === 'lh3.googleusercontent.com' ||
@@ -19,14 +22,15 @@ function normalizeVideoDownloadUrl(rawUrl: string): {
     const suffix = parsed.pathname.includes('=')
       ? parsed.pathname
       : `${parsed.pathname}=mm,22,15`;
-    return { url: `https://flow.google.com${suffix}`, isAsb: true };
+    return `https://flow.google.com${suffix}`;
   }
-  return { url: rawUrl, isAsb: false };
+  return rawUrl;
 }
 
-function trustedAsbRedirectHost(hostname: string): boolean {
+function trustedVideoRedirectHost(hostname: string): boolean {
   return (
     hostname === 'flow.google.com' ||
+    hostname === 'flow-content.google' ||
     hostname === 'googleusercontent.com' ||
     hostname.endsWith('.googleusercontent.com') ||
     hostname === 'googlevideo.com' ||
@@ -34,7 +38,7 @@ function trustedAsbRedirectHost(hostname: string): boolean {
   );
 }
 
-async function fetchAsbBase64(page: Page, url: string): Promise<string> {
+async function fetchVideoBase64(page: Page, url: string): Promise<string> {
   const response = await page.context().request.get(url, {
     maxRedirects: 5,
     timeout: 120000,
@@ -43,7 +47,7 @@ async function fetchAsbBase64(page: Page, url: string): Promise<string> {
   const finalUrl = new URL(response.url());
   if (
     finalUrl.protocol !== 'https:' ||
-    !trustedAsbRedirectHost(finalUrl.hostname)
+    !trustedVideoRedirectHost(finalUrl.hostname)
   )
     throw new Error('Untrusted video download host');
   const contentType = response.headers()['content-type'] ?? '';
@@ -89,11 +93,10 @@ async function triggerBlobDownload(
         throw error;
       }
     },
-    { url: target.url, name: suggested },
+    { url: target, name: suggested },
   );
   if (directBlobUrl) return directBlobUrl;
-  if (!target.isAsb) throw new Error('Video download unavailable');
-  const base64 = await fetchAsbBase64(page, target.url);
+  const base64 = await fetchVideoBase64(page, target);
   return await page.evaluate(
     ({ encoded, name }) => {
       const binary = atob(encoded);
@@ -126,10 +129,16 @@ interface Progress {
   receivedBytes: number;
 }
 
+export interface DownloadTarget {
+  taskId: string;
+  attemptId: string;
+  flow: { output?: FlowOutput | undefined };
+}
+
 export async function downloadClip(
   page: Page,
   home: string,
-  command: FlowExecute,
+  command: DownloadTarget,
   videoUrl: string,
   signal: AbortSignal,
   started: (guid: string) => void,

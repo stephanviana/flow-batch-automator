@@ -8,6 +8,9 @@ import { z } from 'zod';
 import type { BrowserConfig } from '../config.js';
 import { FlowBrowserError } from '../contracts.js';
 import { ExecutorApi, ExecutorApiError } from './api.js';
+import { ProfileBrowser } from '../browser.js';
+import { recoverDownload } from './download-recovery.js';
+import type { FlowResult } from '@flow-batch/protocol';
 
 export interface ExecutorStatus {
   clientId: string | null;
@@ -24,6 +27,21 @@ const WORKER_CONNECT_TIMEOUT_MS = 30_000;
 export class ExecutorControl {
   private starting: Promise<ExecutorStatus> | undefined;
   private startedWorker: ChildProcess | undefined;
+
+  async recoverDownload(recoveryId: string): Promise<FlowResult> {
+    const browser = new ProfileBrowser(this.config);
+    try {
+      return await recoverDownload(
+        browser,
+        this.config.home,
+        recoveryId,
+        AbortSignal.timeout(900000),
+        this.base,
+      );
+    } finally {
+      await browser.disconnect();
+    }
+  }
 
   constructor(
     private readonly config: BrowserConfig,

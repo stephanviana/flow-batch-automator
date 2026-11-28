@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
 import { result } from './result.js';
 import { registerTakeRevisionTools } from './take-revisions.js';
+import { registerDownloadRecoveryTools } from './download-recovery.js';
 import { registerQueueTools } from './queue.js';
 import { registerOrderMonitor } from './order-monitor.js';
 import { resolve } from 'node:path';
@@ -313,6 +314,7 @@ export function createMcpServer(api: AgentApi, workspace: string): McpServer {
     }),
   );
   registerTakeRevisionTools(server, api);
+  registerDownloadRecoveryTools(server, api);
   registerQueueTools(server, api);
   registerOrderMonitor(server, api);
   return server;

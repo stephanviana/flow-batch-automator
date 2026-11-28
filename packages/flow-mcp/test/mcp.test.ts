@@ -36,6 +36,7 @@ test('official MCP client discovers manual login and inspection tools without st
     'flow_browser_open_project',
     'flow_browser_pair',
     'flow_browser_pause_worker',
+    'flow_browser_recover_download',
     'flow_browser_start_worker',
     'flow_browser_status',
   ]);

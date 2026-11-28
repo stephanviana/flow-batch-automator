@@ -111,6 +111,11 @@ export class FlowRetries {
         .prepare(
           "SELECT 1 FROM queue_checkpoints WHERE task_id=? AND stage IN ('video_ready','download_started') LIMIT 1",
         )
+        .get(summary.id) ||
+      this.database.connection
+        .prepare(
+          'SELECT 1 FROM queue_download_recoveries WHERE task_id=? AND video_media_id IS NOT NULL LIMIT 1',
+        )
         .get(summary.id)
     )
       return 'O vídeo já foi localizado no Flow. Confira o projeto e os downloads.';

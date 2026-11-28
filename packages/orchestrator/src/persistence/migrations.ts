@@ -154,6 +154,19 @@ export const migrations: readonly Migration[] = [
     sql: `ALTER TABLE queue_controls ADD COLUMN operator_paused INTEGER NOT NULL DEFAULT 0 CHECK(operator_paused IN (0,1));
     UPDATE queue_controls SET operator_paused=1 WHERE running=0;`,
   },
+  {
+    version: 16,
+    sql: `CREATE TABLE queue_download_recoveries (
+      id TEXT PRIMARY KEY, client_id TEXT NOT NULL REFERENCES clients(id),
+      task_id TEXT NOT NULL REFERENCES queue_tasks(id), attempt_id TEXT NOT NULL REFERENCES queue_attempts(id),
+      task_revision INTEGER NOT NULL, command TEXT NOT NULL, body_hash TEXT NOT NULL,
+      state TEXT NOT NULL CHECK(state IN ('authorized','claimed','completed','failed')),
+      authorized_at INTEGER NOT NULL, claimed_at INTEGER, finished_at INTEGER,
+      video_media_id TEXT, download_id TEXT, result TEXT, error_code TEXT
+    ) STRICT;
+    CREATE UNIQUE INDEX download_recovery_active ON queue_download_recoveries(task_id)
+      WHERE state IN ('authorized','claimed');`,
+  },
 ];
 
 export function migrate(

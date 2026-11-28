@@ -1,4 +1,5 @@
 import { registerOrderDiagnostics } from './http/order-diagnostics.js';
+import { registerDownloadRecovery } from './http/download-recovery.js';
 import { registerExecutorManagement } from './http/executor.js';
 import { registerTakeRevisions } from './http/take-revisions.js';
 import { registerDispatchRecovery } from './http/dispatch-recovery.js';
@@ -82,6 +83,14 @@ export function createApp(config: AppConfig): FastifyInstance {
   registerManagement(app, clients, hub, publicAssets, sessions);
   registerOrders(app, sessions, orders, materials, clients, bindings);
   registerTakeRevisions(app, sessions, orders, library, queueEngine);
+  registerDownloadRecovery(
+    app,
+    sessions,
+    signatures,
+    clients,
+    queueDatabase,
+    queueEngine,
+  );
   registerLibrary(app, sessions, library);
   registerDispatchRecovery(app, sessions, orders, clients);
   registerOrderDiagnostics(

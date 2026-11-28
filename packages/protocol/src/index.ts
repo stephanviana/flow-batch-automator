@@ -2,6 +2,7 @@ import { z } from 'zod';
 export * from './connection.js';
 export * from './queue.js';
 export * from './flow.js';
+export * from './flow-download-recovery.js';
 export * from './flow-response.js';
 export * from './flow-response-types.js';
 export * from './flow-response-id.js';

@@ -374,6 +374,7 @@ O executor continua em segundo plano enquanto o app e o Chrome dedicado estivere
 | `flow_queue_control`                                                  | Pausa ou retoma trabalhos já autorizados.                                                            |
 | `flow_cancel_take`, `flow_cancel_order`                               | Cancelam um take pendente ou um pedido ainda sem despacho.                                           |
 | `flow_resolve_take`, `flow_retry_take`                                | Registram a revisão de um resultado ou autorizam outra tentativa com o conteúdo da última tentativa. |
+| `flow_authorize_download_recovery`, `flow_download_recovery_status`   | Autorizam e consultam a recuperação do download de um vídeo existente no Flow, sem gerar mídia.      |
 | `flow_review_dispatch`, `flow_resume_dispatch`, `flow_close_dispatch` | Consultam, retomam ou encerram um grupo bloqueado conforme o diagnóstico.                            |
 | `flow_set_auto_retry`, `flow_clear_orders`                            | Gerenciam a autorização de tentativa automática e removem pedidos elegíveis da lista.                |
 
@@ -434,6 +435,16 @@ do frame e as opções de geração continuam dependendo dos controles do Flow.
 Confira o projeto e os downloads antes de resolver um resultado incerto pelo chat.
 `flow_resolve_take` registra falha confirmada ou ausência de envio. Um envio confirmado
 pelo Flow exige revisão com resultado de falha e o histórico preserva os checkpoints.
+
+Se um vídeo atual ou de um registro histórico já foi enviado pelo navegador e o take ficou incerto antes de iniciar o download,
+`flow_authorize_download_recovery` registra a autorização específica do chat,
+com `taskId`, `requestId`, `expectedRevision` e `userAuthorized=true`.
+Execute o `recoveryId` retornado com `flow_browser_recover_download` no executor
+nativo. A operação confere os IDs existentes, consulta um endereço atual da mídia
+e exige a conclusão do Chrome e o MP4 válido. Ela preserva os checkpoints,
+a tentativa e a falha anteriores, não cria outra geração e não sobrescreve arquivos.
+Uma recuperação iniciada não é repetida automaticamente. Consulte seu estado
+antes de agir; retome a fila separadamente quando o usuário tiver pedido.
 
 Ao pedir a revisão de um take no chat, o usuário autoriza revisar a fala e o
 prompt e gerar uma única nova tentativa de vídeo com a imagem existente. O agente consulta

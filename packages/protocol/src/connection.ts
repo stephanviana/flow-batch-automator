@@ -45,6 +45,7 @@ export const challengeRequestSchema = z.strictObject({
     '/api/queue/control',
     '/api/queue/actions',
     '/api/queue/task',
+    '/api/queue/download-recovery',
     '/ws',
   ]),
   bodyDigest: z.string().regex(/^[a-f0-9]{64}$/),
