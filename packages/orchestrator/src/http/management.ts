@@ -14,6 +14,7 @@ export function registerManagement(
 ): void {
   const files = new Map<string, readonly [string, string]>([
     ['/theme.css', ['theme.css', 'text/css; charset=utf-8']],
+    ['/app-icon.svg', ['app-icon.svg', 'image/svg+xml']],
     ['/connect', ['connect.html', 'text/html; charset=utf-8']],
     ['/connect.js', ['connect.js', 'text/javascript; charset=utf-8']],
     ['/connect.css', ['connect.css', 'text/css; charset=utf-8']],
@@ -48,7 +49,7 @@ export function registerManagement(
         sessions.open(request, reply);
       reply.header(
         'Content-Security-Policy',
-        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src blob:; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+        "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' blob:; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
       );
       reply.type(contentType ?? 'text/plain');
       return contents;

@@ -83,6 +83,13 @@ async function verifyPanel(toolbar) {
       .inputValue(),
     'veo_3_1_i2v_lite',
   );
+  const iconWidth = await panel
+    .locator('.brand-mark')
+    .evaluate(async (image) => {
+      await image.decode();
+      return image.naturalWidth;
+    });
+  assert.equal(iconWidth, 512, 'The panel must load the shared app icon');
   assert.equal(
     await panel.evaluate(
       () =>

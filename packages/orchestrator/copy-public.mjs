@@ -20,6 +20,10 @@ await cp(
   new URL('../../shared/styles/theme.css', import.meta.url),
   resolve(destination, 'theme.css'),
 );
+await cp(
+  new URL('../../shared/branding/app-icon.svg', import.meta.url),
+  resolve(destination, 'app-icon.svg'),
+);
 const browserConfiguration = {
   MATERIAL_LIMIT,
   VIDEO_MATERIAL_LIMIT,

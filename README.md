@@ -110,6 +110,11 @@ rolagem horizontal nas janelas menores. Botões e campos têm altura de 36 px,
 tipografia e espaçamento uniformes. A área do painel acompanha a altura da barra
 ao abrir o formulário de perfil ou redimensionar a janela, sem cobrir os controles.
 
+O ícone do app e do painel usa o mesmo símbolo F, mantido em `shared/branding/`.
+O build inclui o PNG na janela e o ICO no executável Windows, sem assinatura de
+código. `pnpm icons:generate` recria PNG e ICO a partir do SVG usando o Chromium
+isolado já instalado para os testes; não instala ferramentas no sistema.
+
 ### Biblioteca e dados locais
 
 O app mantém os dados em `~/.flow-batch` por padrão. No Windows, essa pasta fica

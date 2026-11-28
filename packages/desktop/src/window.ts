@@ -23,7 +23,7 @@ function lockNavigation(contents: WebContents, allowedPrefix: string): void {
   });
 }
 
-function createToolbarWindow(preloadFile: string): BrowserWindow {
+function createToolbarWindow(paths: DesktopPaths): BrowserWindow {
   // The window renders the toolbar itself, avoiding an unused third renderer.
   return new BrowserWindow({
     width: 1360,
@@ -31,11 +31,12 @@ function createToolbarWindow(preloadFile: string): BrowserWindow {
     minWidth: 960,
     minHeight: 640,
     title: 'Flow Batch Automator',
+    icon: join(paths.assetsDir, 'app-icon.png'),
     backgroundColor: '#151d26',
     autoHideMenuBar: true,
     show: false,
     webPreferences: {
-      preload: preloadFile,
+      preload: paths.preloadFile,
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -90,7 +91,7 @@ export function createDesktopWindow(
   paths: DesktopPaths,
   apiUrl: string,
 ): DesktopWindow {
-  const window = createToolbarWindow(paths.preloadFile);
+  const window = createToolbarWindow(paths);
   const appView = new WebContentsView({
     webPreferences: {
       contextIsolation: true,
