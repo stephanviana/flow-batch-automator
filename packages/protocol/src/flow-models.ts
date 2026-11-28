@@ -25,7 +25,8 @@ export const orderVideoModelSchema = z.enum([
   'veo_3_1_i2v_lite',
 ]);
 export type OrderVideoModel = z.infer<typeof orderVideoModelSchema>;
-export const DEFAULT_ORDER_VIDEO_MODEL: OrderVideoModel = 'abra_i2v_8s';
+export const DEFAULT_ORDER_VIDEO_MODEL: OrderVideoModel = 'veo_3_1_i2v_lite';
+export const LEGACY_ORDER_VIDEO_MODEL: OrderVideoModel = 'abra_i2v_8s';
 export const orderVideoModelLabels: Record<OrderVideoModel, string> = {
   abra_i2v_8s: 'Omni 1.1 Flash',
   veo_3_1_i2v_lite: 'Veo 3.1 Lite',

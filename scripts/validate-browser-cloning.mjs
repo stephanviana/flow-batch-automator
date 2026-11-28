@@ -318,6 +318,7 @@ async function verifyImageOnlyOrder(api) {
   assert.equal(order.products[0].groups[0].format, 'factory');
 }
 async function verifyCheckoutAndPublish(api, order, secondaryImage) {
+  assert.equal(order.videoModel, 'veo_3_1_i2v_lite');
   const folder = resolve(directory, 'checkout');
   await checkout(api, order.number, 'agent-fixture', folder);
   const preparation = JSON.parse(
@@ -388,6 +389,11 @@ async function verifyCheckoutAndPublish(api, order, secondaryImage) {
   );
   const result = await api(`/manage/orders/${order.id}/prepare`, preparation);
   assert.equal(result.state, 'prepared');
+  assert.ok(
+    result.preparation.manifests
+      .flatMap((manifest) => manifest.tasks)
+      .every((take) => take.videoModel === 'veo_3_1_i2v_lite'),
+  );
   assert.equal(
     result.preparation.manifests.flatMap((manifest) => manifest.tasks).length,
     6,

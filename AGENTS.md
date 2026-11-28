@@ -81,7 +81,8 @@ cloneMode=adapt-format é o padrão legado; preserve-copy exige cloneVideo.mode,
 transcript conferida e copy idêntica por take e entre variações do vídeo no
 produto. O agente analisa o áudio; o servidor valida igualdade sem invocar IA.
 videoModel opcional no pedido aceita Omni 1.1 Flash ou Veo 3.1 Lite, aplicado a
-todos os takes; ausência legada resolve Omni na compilação sem regravar registros.
+todos os takes. Novos pedidos do painel selecionam Veo 3.1 Lite por padrão;
+ausência legada resolve Omni na compilação sem regravar registros.
 
 O SQLite guarda registros; os materiais importados ficam em arquivos por hash
 em armazenamento persistente administrado pelo aplicativo, com deduplicação.
@@ -116,8 +117,9 @@ salvar `01-Gancho.mp4`, `02-Body.mp4` e `03-CTA.mp4` juntos em
 `Flow/Videos/<produto>--<formato>--<identificador>/`, sem pasta de lote.
 Takes já registrados mantêm o destino gravado.
 
-Novos takes usam Nano Banana Pro e Omni 1.1 Flash Frames, frame inicial, 8 s/720p,
-9:16. Nano Banana 2.1 e os parâmetros suportados podem ser usados quando pedidos.
+Novos takes usam Nano Banana Pro e o modelo de vídeo definido no pedido,
+com Veo 3.1 Lite como padrão dos novos pedidos do painel, frame inicial,
+8 s/720p e 9:16. Nano Banana 2.1 e os parâmetros suportados podem ser usados quando pedidos.
 Preservar referência original na geração da imagem e usar a imagem gerada no
 vídeo. Não mudar materiais/modelos de takes registrados. POV + Vendedora usa voz fora de câmera e mãos no gancho; Full POV mantém essa
 composição nos três takes, sem coro ou lip-sync visível.

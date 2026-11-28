@@ -36,8 +36,10 @@ produção.
 | Lote     | Grupo de takes vinculado a um projeto do Flow.                                            |
 
 A configuração padrão usa proporção 9:16, takes de 8 segundos em 720p,
-Nano Banana Pro para imagens e Omni 1.1 Flash para vídeos. O pedido também
-permite selecionar Veo 3.1 Lite para todos os seus takes.
+Nano Banana Pro para imagens e Veo 3.1 Lite selecionado por padrão nos novos
+pedidos do painel. Omni 1.1 Flash continua disponível. Pedidos e takes já
+registrados preservam seu modelo; registros legados sem modelo explícito
+continuam resolvendo Omni na compilação.
 
 ### Componentes
 

@@ -78,6 +78,12 @@ async function verifyPanel(toolbar) {
   assert.ok(panel, 'The panel must be a real Electron WebContentsView');
   await panel.getByLabel('Nome do produto', { exact: true }).waitFor();
   assert.equal(
+    await panel
+      .getByLabel('Modelo de vídeo no Flow', { exact: true })
+      .inputValue(),
+    'veo_3_1_i2v_lite',
+  );
+  assert.equal(
     await panel.evaluate(
       () =>
         globalThis.getComputedStyle(document.documentElement).backgroundColor,

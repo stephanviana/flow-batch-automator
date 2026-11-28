@@ -2,7 +2,7 @@ import { z } from 'zod';
 import {
   imageSelectionSchema,
   flowVideoModelSchema,
-  DEFAULT_ORDER_VIDEO_MODEL,
+  LEGACY_ORDER_VIDEO_MODEL,
 } from './flow-models.js';
 import { importTakeSchema } from './imports.js';
 import {
@@ -79,7 +79,7 @@ export const preparationSchema = z
     product: importTakeSchema.shape.product,
     reference: importTakeSchema.shape.reference,
     imageModel: imageSelectionSchema.default('GEM_PIX_2'),
-    videoModel: flowVideoModelSchema.default(DEFAULT_ORDER_VIDEO_MODEL),
+    videoModel: flowVideoModelSchema.default(LEGACY_ORDER_VIDEO_MODEL),
     variations: z
       .array(
         z
