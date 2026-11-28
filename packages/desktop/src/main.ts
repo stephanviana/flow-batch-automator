@@ -76,7 +76,10 @@ async function createWindow(): Promise<void> {
     process.env,
     app.isPackaged ? process.resourcesPath : undefined,
   );
-  runtime = new DesktopRuntime(paths);
+  runtime = new DesktopRuntime(paths, (progress) => {
+    if (mainWindow && !mainWindow.isDestroyed())
+      mainWindow.webContents.send('desktop:connection-progress', progress);
+  });
   const port = Number(process.env.PORT ?? DEFAULT_PORT);
   const initial = await runtime.start(
     Number.isFinite(port) ? port : DEFAULT_PORT,

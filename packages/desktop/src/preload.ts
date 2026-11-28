@@ -1,7 +1,16 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import type { DesktopBridge } from './contracts.js';
+import type { DesktopBridge, DesktopConnectionProgress } from './contracts.js';
 
 const bridge: DesktopBridge = {
+  onConnectionProgress: (listener) => {
+    const receive = (
+      _event: Electron.IpcRendererEvent,
+      progress: DesktopConnectionProgress,
+    ): void => listener(progress);
+    ipcRenderer.on('desktop:connection-progress', receive);
+    return () =>
+      ipcRenderer.removeListener('desktop:connection-progress', receive);
+  },
   getSnapshot: () => ipcRenderer.invoke('desktop:snapshot'),
   navigate: (route) => ipcRenderer.invoke('desktop:navigate', route),
   openLogin: () => ipcRenderer.invoke('desktop:open-login'),

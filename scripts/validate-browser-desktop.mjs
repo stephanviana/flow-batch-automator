@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { _electron as electron } from 'playwright';
+import { verifyDesktopConnection } from './test-support/desktop-connection-browser.mjs';
 
 const requireDesktop = createRequire(
   new URL('../packages/desktop/package.json', import.meta.url),
@@ -144,9 +145,10 @@ try {
     'Electron: janela oculta durante carga e dois renderers confirmados.',
   );
   await verifyPanel(toolbar);
+  await verifyDesktopConnection(desktop, toolbar);
   assert.deepEqual(errors, []);
   console.log(
-    'Electron isolado: abertura sem exibir páginas incompletas, dois renderers, tema escuro, seletor múltiplo, navegação e redimensionamento passaram. A janela nativa do seletor não foi aberta.',
+    'Electron isolado: abertura, dois renderers, tema escuro, seletor múltiplo, navegação, redimensionamento e progresso de conexão por IPC sintético passaram. A janela nativa do seletor não foi aberta.',
   );
   console.log(`Evidências: ${directory}`);
 } catch (error) {

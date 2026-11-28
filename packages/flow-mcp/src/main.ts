@@ -1,11 +1,8 @@
-import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { loadBrowserConfig, saveBrowserExecutable } from './settings.js';
 import { ProfileBrowser } from './browser.js';
 import { FlowBrowserService } from './service.js';
-import { createBrowserMcpServer } from './server.js';
 import { FlowBrowserError } from './contracts.js';
 import { ExecutorControl } from './executor/control.js';
-import { runBrowserWorker } from './executor/worker.js';
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
@@ -19,14 +16,20 @@ async function main(): Promise<void> {
   const executor = new ExecutorControl(config, process.env.FLOW_API_URL);
   try {
     if (!args.length) {
+      const [{ StdioServerTransport }, { createBrowserMcpServer }] =
+        await Promise.all([
+          import('@modelcontextprotocol/server/stdio'),
+          import('./server.js'),
+        ]);
       const server = createBrowserMcpServer(service, executor);
       server.server.onclose = (): void => {
         void browser.disconnect();
       };
       await server.connect(new StdioServerTransport());
-    } else if (args.length === 1 && args[0] === '--worker')
+    } else if (args.length === 1 && args[0] === '--worker') {
+      const { runBrowserWorker } = await import('./executor/worker.js');
       await runBrowserWorker(config, process.env.FLOW_API_URL);
-    else if (args.length === 1 && args[0] === '--pair')
+    } else if (args.length === 1 && args[0] === '--pair')
       console.log(JSON.stringify(await executor.pair(), null, 2));
     else if (args.length === 1 && args[0] === '--executor-status')
       console.log(JSON.stringify(await executor.status(), null, 2));

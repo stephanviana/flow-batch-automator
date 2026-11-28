@@ -9,7 +9,6 @@ import type { BrowserConfig } from '../config.js';
 import { FlowBrowserError } from '../contracts.js';
 import { ExecutorApi, ExecutorApiError } from './api.js';
 import { ProfileBrowser } from '../browser.js';
-import { recoverDownload } from './download-recovery.js';
 import type { FlowResult } from '@flow-batch/protocol';
 
 export interface ExecutorStatus {
@@ -31,6 +30,7 @@ export class ExecutorControl {
   async recoverDownload(recoveryId: string): Promise<FlowResult> {
     const browser = new ProfileBrowser(this.config);
     try {
+      const { recoverDownload } = await import('./download-recovery.js');
       return await recoverDownload(
         browser,
         this.config.home,
@@ -136,6 +136,7 @@ export class ExecutorControl {
     return {
       ...process.env,
       FLOW_BROWSER_HOME: this.config.home,
+      NODE_COMPILE_CACHE: join(this.config.home, 'worker-compile-cache'),
       ...(this.config.activeProfile
         ? { FLOW_BROWSER_PROFILE: this.config.activeProfile }
         : {}),

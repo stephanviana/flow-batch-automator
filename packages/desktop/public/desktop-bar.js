@@ -5,11 +5,15 @@ const profileSelect = document.querySelector('#profile-select');
 const createForm = document.querySelector('#create-profile-form');
 const newProfileInput = document.querySelector('#new-profile-name');
 const pairExecutorButton = document.querySelector('#pair-executor');
+const actionControls = document.querySelectorAll(
+  '.desktop-bar button:not(#nav-orders):not(#nav-connect):not(#open-videos), .desktop-bar select',
+);
 
 let busy = false;
 let refreshing = false;
 let currentSnapshot = null;
 let lastConnectionMessage = null;
+let connectionProgress = null;
 
 function setFeedback(text, tone = '') {
   feedback.textContent = text;
@@ -54,40 +58,48 @@ function render(snapshot) {
   const parts = [
     `Perfil: ${snapshot.activeProfile}`,
     browserLabel(snapshot.browser),
-    snapshot.executor.connected
-      ? 'Executor conectado'
-      : snapshot.executorConnecting
-        ? 'Conectando executor…'
-        : snapshot.executor.authorized
-          ? 'Executor pareado · desconectado'
-          : 'Executor não pareado',
+    connectionProgress?.state === 'connecting'
+      ? connectionProgress.message
+      : snapshot.executor.connected
+        ? 'Executor conectado'
+        : snapshot.executorConnecting
+          ? 'Conectando executor…'
+          : snapshot.executor.authorized
+            ? 'Executor pareado · desconectado'
+            : 'Executor não pareado',
   ];
   if (!snapshot.chromeExecutable) parts.push('Chrome não encontrado');
   summary.textContent = parts.join(' · ');
 
   pairExecutorButton.textContent = snapshot.executor.connected
     ? 'Executor conectado'
-    : snapshot.executorConnecting
+    : snapshot.executorConnecting || connectionProgress?.state === 'connecting'
       ? 'Conectando…'
       : snapshot.executor.authorized
         ? 'Conectar executor'
         : 'Parear executor';
   pairExecutorButton.disabled =
-    busy || snapshot.executor.connected || snapshot.executorConnecting;
-  if (!busy && snapshot.executorConnectionMessage !== lastConnectionMessage) {
+    busy ||
+    snapshot.executor.connected ||
+    snapshot.executorConnecting ||
+    connectionProgress?.state === 'connecting';
+  if (
+    !busy &&
+    connectionProgress?.state !== 'connecting' &&
+    snapshot.executorConnectionMessage !== lastConnectionMessage
+  ) {
     lastConnectionMessage = snapshot.executorConnectionMessage;
     if (lastConnectionMessage) setFeedback(lastConnectionMessage);
   }
 }
 
-async function runAction(operation) {
+async function runAction(operation, pendingMessage = '') {
   if (busy) return;
   busy = true;
-  document
-    .querySelectorAll('.desktop-bar button, .desktop-bar select')
-    .forEach((control) => {
-      control.disabled = true;
-    });
+  if (pendingMessage) setFeedback(pendingMessage);
+  actionControls.forEach((control) => {
+    control.disabled = true;
+  });
   try {
     const outcome = await operation();
     if (outcome?.snapshot) render(outcome.snapshot);
@@ -99,11 +111,9 @@ async function runAction(operation) {
     );
   } finally {
     busy = false;
-    document
-      .querySelectorAll('.desktop-bar button, .desktop-bar select')
-      .forEach((control) => {
-        control.disabled = false;
-      });
+    actionControls.forEach((control) => {
+      control.disabled = false;
+    });
     if (currentSnapshot) render(currentSnapshot);
   }
 }
@@ -121,11 +131,15 @@ document
   .querySelector('#connect-browser')
   .addEventListener(
     'click',
-    () => void runAction(() => bridge.connectBrowser()),
+    () => void runAction(() => bridge.connectBrowser(), 'Conectando ao Flow…'),
   );
 pairExecutorButton.addEventListener(
   'click',
-  () => void runAction(() => bridge.pairExecutor()),
+  () =>
+    void runAction(
+      () => bridge.pairExecutor(),
+      'Conferindo a conexão do executor…',
+    ),
 );
 document
   .querySelector('#install-antigravity')
@@ -176,6 +190,12 @@ async function refresh() {
     refreshing = false;
   }
 }
+
+bridge.onConnectionProgress((progress) => {
+  connectionProgress = progress;
+  setFeedback(progress.message, progress.state === 'failed' ? 'error' : '');
+  if (currentSnapshot) render(currentSnapshot);
+});
 
 void refresh();
 setInterval(() => {

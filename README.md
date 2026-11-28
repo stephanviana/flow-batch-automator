@@ -82,6 +82,15 @@ simultâneas compartilham a inicialização. Se o prazo terminar com o processo 
 vivo, outra solicitação aguarda esse mesmo processo. Uma confirmação posterior
 atualiza o aviso no app; a consulta de status não inicia outro worker.
 
+A conexão mostra imediatamente as etapas de autorização, conexão ao Chrome e
+confirmação do executor. Pedidos, Conexões e Vídeos continuam acessíveis durante
+a espera. A resposta reaproveita a consulta do Chrome feita na própria conexão;
+a autorização do executor continua sendo conferida pela API local. O processo
+carrega o servidor MCP apenas no modo MCP, reduzindo o trabalho ao iniciar o worker.
+O worker também reutiliza o cache de compilação JavaScript em
+`flow-browser/worker-compile-cache/` nas próximas inicializações, sem guardar
+autorizações nesse cache.
+
 Os containers de criação e de pedidos salvos têm a mesma altura, com rolagem
 interna em cada um. **Limpar pedidos** remove da lista os pedidos elegíveis,
 preservando materiais e histórico. Pedidos em preparação ou com trabalho
@@ -614,7 +623,8 @@ verifica inicialização da API, biblioteca local, pareamento e instalação dos
 em diretório temporário.
 `test:browser:desktop` exige build e executa o Electron isolado na porta 4349:
 confere a janela oculta durante o carregamento, os dois renderers, o tema,
-navegação, redimensionamento e seleção múltipla por evento do Chromium. Não abre
+navegação, redimensionamento, seleção múltipla por evento do Chromium e progresso
+de conexão com IPC sintético. Não abre
 a janela nativa do seletor nem mede sua latência no Windows.
 As validações com fixtures comprovam os cenários simulados; gerações reais
 exigem autorização específica e validação própria.

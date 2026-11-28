@@ -24,8 +24,18 @@ import {
   type BrowserStatus,
   type ExecutorStatus,
 } from '@flow-batch/flow-mcp';
-import type { DesktopActionOutcome, DesktopSnapshot } from './contracts.js';
+import type {
+  DesktopActionOutcome,
+  DesktopConnectionProgress,
+  DesktopSnapshot,
+} from './contracts.js';
 import type { DesktopPaths } from './paths.js';
+
+interface ConnectionOutcome {
+  message: string;
+  browser?: BrowserStatus;
+  connected: boolean;
+}
 
 function detectedChrome(config: BrowserConfig): string | null {
   try {
@@ -55,12 +65,17 @@ export class DesktopRuntime {
   private browser: ProfileBrowser | undefined;
   private service: FlowBrowserService | undefined;
   private executor: ExecutorControl | undefined;
-  private executorConnection: Promise<string> | undefined;
+  private executorConnection: Promise<ConnectionOutcome> | undefined;
   private executorConnectionMessage: string | null = null;
   private executorConnectionFailed = false;
   private apiUrl = `http://127.0.0.1:${DEFAULT_PORT}`;
 
-  constructor(private readonly paths: DesktopPaths) {}
+  constructor(
+    private readonly paths: DesktopPaths,
+    private readonly onConnectionProgress?: (
+      progress: DesktopConnectionProgress,
+    ) => void,
+  ) {}
 
   async start(port = DEFAULT_PORT): Promise<Pick<DesktopSnapshot, 'apiUrl'>> {
     if (this.app) return { apiUrl: this.apiUrl };
@@ -188,17 +203,18 @@ export class DesktopRuntime {
     await executor.stop();
   }
 
-  async snapshot(): Promise<DesktopSnapshot> {
+  async snapshot(confirmedBrowser?: BrowserStatus): Promise<DesktopSnapshot> {
     const { browserConfig, service, executor } = this.requireReady();
     const [profiles, browserStatus, executorStatus] = await Promise.all([
       listBrowserProfiles(browserConfig),
-      service.status().catch((): BrowserStatus => ({
-        phase: 'browser-closed',
-        projectId: null,
-        language: null,
-        checkedAt: Date.now(),
-        message: 'Chrome fechado.',
-      })),
+      confirmedBrowser ??
+        service.status().catch((): BrowserStatus => ({
+          phase: 'browser-closed',
+          projectId: null,
+          language: null,
+          checkedAt: Date.now(),
+          message: 'Chrome fechado.',
+        })),
       executor.status().catch((): ExecutorStatus => ({
         clientId: null,
         authorized: false,
@@ -242,21 +258,33 @@ export class DesktopRuntime {
   }
 
   async connectBrowser(): Promise<DesktopActionOutcome> {
-    const message = await this.connectExecutor();
+    const outcome = await this.connectExecutor();
     return {
-      snapshot: await this.snapshot(),
-      message,
+      snapshot: await this.snapshot(outcome.browser),
+      message: outcome.message,
     };
   }
 
-  private connectExecutor(): Promise<string> {
+  private reportConnection(progress: DesktopConnectionProgress): void {
+    this.onConnectionProgress?.(progress);
+  }
+
+  private connectExecutor(): Promise<ConnectionOutcome> {
     if (this.executorConnection) return this.executorConnection;
     this.executorConnectionMessage = null;
     this.executorConnectionFailed = false;
+    this.reportConnection({
+      state: 'connecting',
+      message: 'Conferindo a autorização do executor…',
+    });
     this.executorConnection = this.connectAuthorizedExecutor()
-      .then((message) => {
-        this.executorConnectionMessage = message;
-        return message;
+      .then((outcome) => {
+        this.executorConnectionMessage = outcome.message;
+        this.reportConnection({
+          state: outcome.connected ? 'connected' : 'blocked',
+          message: outcome.message,
+        });
+        return outcome;
       })
       .catch((error: unknown) => {
         this.executorConnectionFailed = true;
@@ -264,6 +292,10 @@ export class DesktopRuntime {
           error instanceof Error
             ? error.message
             : 'Não foi possível conectar o executor.';
+        this.reportConnection({
+          state: 'failed',
+          message: this.executorConnectionMessage,
+        });
         throw error;
       })
       .finally(() => {
@@ -277,19 +309,38 @@ export class DesktopRuntime {
     if ((await executor.status()).authorized) await this.connectExecutor();
   }
 
-  private async connectAuthorizedExecutor(): Promise<string> {
+  private async connectAuthorizedExecutor(): Promise<ConnectionOutcome> {
     const { service, executor } = this.requireReady();
     const executorStatus = await executor.status();
-    if (executorStatus.connected) return 'Executor conectado.';
+    if (executorStatus.connected)
+      return { message: 'Executor conectado.', connected: true };
+    this.reportConnection({
+      state: 'connecting',
+      message: 'Conectando ao Chrome do Flow…',
+    });
     const browser = await service.connectSession();
     if (!['ready', 'project-required'].includes(browser.phase))
-      return browser.message;
+      return { message: browser.message, browser, connected: false };
     if (!executorStatus.authorized)
-      return 'Chrome conectado. Confirme o pareamento do executor em Conexões.';
+      return {
+        message:
+          'Chrome conectado. Confirme o pareamento do executor em Conexões.',
+        browser,
+        connected: false,
+      };
+    this.reportConnection({
+      state: 'connecting',
+      message: 'Aguardando a confirmação do executor…',
+    });
     const connected = await executor.start();
     if (!connected.connected)
       throw new Error('A conexão do executor ainda não foi confirmada.');
-    return 'Executor conectado e pronto para receber os pedidos autorizados.';
+    return {
+      message:
+        'Executor conectado e pronto para receber os pedidos autorizados.',
+      browser,
+      connected: true,
+    };
   }
 
   async selectProfile(name: string): Promise<DesktopActionOutcome> {

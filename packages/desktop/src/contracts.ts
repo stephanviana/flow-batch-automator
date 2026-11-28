@@ -23,7 +23,15 @@ export interface DesktopActionOutcome {
   navigateTo?: string;
 }
 
+export interface DesktopConnectionProgress {
+  state: 'connecting' | 'connected' | 'blocked' | 'failed';
+  message: string;
+}
+
 export interface DesktopBridge {
+  onConnectionProgress: (
+    listener: (progress: DesktopConnectionProgress) => void,
+  ) => () => void;
   getSnapshot: () => Promise<DesktopSnapshot>;
   navigate: (route: '/orders' | '/connect') => Promise<void>;
   openLogin: () => Promise<DesktopActionOutcome>;

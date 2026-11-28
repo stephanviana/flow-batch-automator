@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { resolveDesktopPaths } from '../src/paths.js';
 import { DesktopRuntime } from '../src/runtime.js';
+import type { DesktopConnectionProgress } from '../src/contracts.js';
 import {
   ExecutorControl,
   FlowBrowserService,
@@ -52,7 +53,8 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
   );
   paths.browserMcpFile = resolve('..', 'flow-mcp', 'dist', 'main.js');
 
-  const runtime = new DesktopRuntime(paths);
+  const progress: DesktopConnectionProgress[] = [];
+  const runtime = new DesktopRuntime(paths, (update) => progress.push(update));
   t.mock.method(FlowBrowserService.prototype, 'connectSession', async () => ({
     phase: 'project-required',
     projectId: null,
@@ -92,8 +94,22 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
   assert.equal(initial.activeProfile, 'default');
   assert.equal(existsSync(join(paths.libraryDir, 'base.md')), true);
   assert.equal((await fetch(`${initial.apiUrl}/orders`)).ok, true);
+  const repeatedProbe = t.mock.method(
+    FlowBrowserService.prototype,
+    'status',
+    async () => {
+      throw new Error('Connection must reuse its confirmed browser status');
+    },
+  );
   const beforePairing = await runtime.connectBrowser();
+  assert.equal(repeatedProbe.mock.callCount(), 0);
+  assert.equal(beforePairing.snapshot.browser.phase, 'project-required');
+  repeatedProbe.mock.restore();
   assert.match(beforePairing.message, /Confirme o pareamento/);
+  assert.deepEqual(
+    progress.map((update) => update.state),
+    ['connecting', 'connecting', 'blocked'],
+  );
   assert.equal(starts, 0);
 
   const paired = await runtime.pairExecutor();
@@ -131,6 +147,8 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
   assert.equal(approved.status, 200);
   for (let round = 0; starts === 0 && round < 100; round++) await delay(10);
   assert.equal(starts, 1, 'approval should initiate the worker connection');
+  assert.equal(progress.at(-1)?.state, 'connecting');
+  assert.match(progress.at(-1)?.message ?? '', /confirmação do executor/);
   const repeatedConnect = [runtime.connectBrowser(), runtime.connectBrowser()];
   assert.equal((await runtime.snapshot()).executorConnecting, true);
   finishConnection();
@@ -141,6 +159,7 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
     1,
     'concurrent connection requests must share a worker startup',
   );
+  assert.equal(progress.at(-1)?.state, 'connected');
 
   const afterApproval = await runtime.snapshot();
   assert.equal(afterApproval.executor.clientId, clientIdBefore);
@@ -154,6 +173,7 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
     },
   );
   await assert.rejects(runtime.pairExecutor(), /Falha sintética/);
+  assert.equal(progress.at(-1)?.state, 'failed');
   assert.match(
     (await runtime.snapshot()).executorConnectionMessage ?? '',
     /Falha sintética/,

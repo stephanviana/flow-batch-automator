@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import childProcesses, { ChildProcess } from 'node:child_process';
+import childProcesses, {
+  ChildProcess,
+  type SpawnOptions,
+} from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
@@ -21,6 +24,7 @@ interface StartupFixture {
   child: ChildProcess;
   spawned: Promise<void>;
   spawnCalls: () => number;
+  spawnEnvironment: () => NodeJS.ProcessEnv | undefined;
   home: string;
 }
 
@@ -45,13 +49,19 @@ async function startupFixture(
   const spawned = new Promise<void>((resolve) => {
     launched = resolve;
   });
-  const spawn = t.mock.method(childProcesses, 'spawn', () => {
-    queueMicrotask(() => {
-      child.emit('spawn');
-      launched();
-    });
-    return child;
-  });
+  let environment: NodeJS.ProcessEnv | undefined;
+  const spawn = t.mock.method(
+    childProcesses,
+    'spawn',
+    (_command: string, _args: readonly string[], options: SpawnOptions) => {
+      environment = options.env;
+      queueMicrotask(() => {
+        child.emit('spawn');
+        launched();
+      });
+      return child;
+    },
+  );
   t.mock.method(control, 'status', async () => ({ ...status }));
   if (virtualTime) t.mock.timers.enable({ apis: ['Date'], now: 100_000 });
   syncBuiltinESMExports();
@@ -67,6 +77,7 @@ async function startupFixture(
     child,
     spawned,
     spawnCalls: () => spawn.mock.callCount(),
+    spawnEnvironment: () => environment,
     home,
   };
 }
@@ -90,6 +101,10 @@ test('slow worker initialization remains pending beyond six seconds and concurre
     .catch(() => {});
   assert.equal(f.control.start(), first);
   await f.spawned;
+  assert.equal(
+    f.spawnEnvironment()?.NODE_COMPILE_CACHE,
+    join(f.home, 'worker-compile-cache'),
+  );
   await delay(8_000);
   assert.equal(settled, false);
   f.status.connected = true;
