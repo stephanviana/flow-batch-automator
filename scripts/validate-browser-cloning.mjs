@@ -122,12 +122,31 @@ async function verifyModeSwitching(group, picker) {
   assert.equal(await standardFormat.locator('option[value=""]').count(), 0);
   await standardFormat.selectOption('factory-truck');
   await readyVideo(page.locator('.additional-materials video'));
+  const originalVideo = await page
+    .locator('.additional-materials video')
+    .elementHandle();
   await picker.setInputFiles({
     name: 'switch-notes.txt',
     mimeType: 'text/plain',
     buffer: Buffer.from('Synthetic supporting notes.'),
   });
   assert.equal(await page.locator('.additional-materials li').count(), 2);
+  assert.equal(
+    await originalVideo.evaluate((video) => video.isConnected),
+    true,
+    'Adding a document must preserve the existing video preview',
+  );
+  await page
+    .locator('.additional-materials li')
+    .filter({ hasText: 'switch-notes.txt' })
+    .getByRole('button', { name: 'Remover', exact: true })
+    .click();
+  assert.equal(
+    await originalVideo.evaluate((video) => video.isConnected),
+    true,
+    'Removing a document must preserve the existing video preview',
+  );
+  await originalVideo.dispose();
   await cloneMode.check();
   await verifyAdditionalCleared();
   assert.equal(await standardMode.isChecked(), false);

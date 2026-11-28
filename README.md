@@ -91,6 +91,9 @@ A barra e o painel carregam em paralelo, com fundo escuro desde a criação, e a
 janela aparece quando as duas páginas estão carregadas. A abertura do painel não
 espera a consulta de status do Chrome.
 
+Adicionar ou remover anexos preserva as prévias existentes para evitar
+decodificar imagens e carregar vídeos novamente.
+
 ### Biblioteca e dados locais
 
 O app mantém os dados em `~/.flow-batch` por padrão. No Windows, essa pasta fica

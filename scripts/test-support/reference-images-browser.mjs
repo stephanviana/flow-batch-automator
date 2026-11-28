@@ -45,6 +45,9 @@ export async function verifyReferencePicker(page) {
 }
 export async function verifyMultipleReferences(page) {
   const picker = page.getByLabel('Imagens de referência para o Flow');
+  const originalPreview = await page
+    .getByRole('img', { name: 'Referência: reference.png', exact: true })
+    .elementHandle();
   const secondImage = await page
     .locator('.brand-mark')
     .screenshot({ type: 'png' });
@@ -57,6 +60,11 @@ export async function verifyMultipleReferences(page) {
     'reference.png',
     'another-view.png',
   ]);
+  assert.equal(
+    await originalPreview.evaluate((image) => image.isConnected),
+    true,
+    'Adding a reference must preserve existing decoded previews',
+  );
   assert.equal(
     await page
       .getByRole('radio', { name: 'Usar reference.png no Flow', exact: true })
@@ -87,6 +95,12 @@ export async function verifyMultipleReferences(page) {
       })
       .click();
   await picker.dispatchEvent('cancel');
+  assert.equal(
+    await originalPreview.evaluate((image) => image.isConnected),
+    true,
+    'Removing other references must preserve existing previews',
+  );
+  await originalPreview.dispose();
   assert.deepEqual(await selectedFiles(picker), [
     'reference.png',
     'another-view.png',

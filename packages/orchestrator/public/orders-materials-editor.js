@@ -39,8 +39,10 @@ function selectionRow(list, selection, onRemove) {
     selection.image ? 'reference-image' : 'reference-video',
   );
   preview.src = selection.preview;
-  if (selection.image) preview.alt = `Referência: ${selection.file.name}`;
-  else {
+  if (selection.image) {
+    preview.alt = `Referência: ${selection.file.name}`;
+    preview.decoding = 'async';
+  } else {
     preview.controls = true;
     preview.preload = 'metadata';
     preview.playsInline = true;
@@ -96,41 +98,45 @@ function referenceImages(parent) {
   const images = [];
   const groupName = `reference-${crypto.randomUUID()}`;
   let primaryKey = null;
-  function render() {
-    list.replaceChildren();
+  function syncPicker() {
     guidance.hidden = images.length < 2;
     const files = new globalThis.DataTransfer();
-    for (const selection of images) {
-      files.items.add(selection.file);
-      const row = selectionRow(list, selection, () => {
-        images.splice(images.indexOf(selection), 1);
-        release(selection);
-        if (primaryKey === selection.key) primaryKey = images[0]?.key ?? null;
-        render();
-      });
-      const label = element(row, 'label', '', 'reference-choice');
-      const radio = element(label, 'input');
-      Object.assign(radio, {
-        type: 'radio',
-        name: groupName,
-        value: selection.key,
-        checked: selection.key === primaryKey,
-      });
-      radio.setAttribute('aria-label', `Usar ${selection.file.name} no Flow`);
-      element(label, 'span', 'Principal no Flow');
-      radio.addEventListener('change', () => {
-        if (radio.checked) primaryKey = selection.key;
-      });
-      row.prepend(label);
-    }
+    for (const selection of images) files.items.add(selection.file);
     picker.files = files.files;
+    for (const radio of list.querySelectorAll('input[type="radio"]'))
+      radio.checked = radio.value === primaryKey;
+  }
+  function addImage(file) {
+    const selection = selectionFor(file, true);
+    images.push(selection);
+    primaryKey ??= selection.key;
+    const row = selectionRow(list, selection, () => {
+      images.splice(images.indexOf(selection), 1);
+      row.remove();
+      release(selection);
+      if (primaryKey === selection.key) primaryKey = images[0]?.key ?? null;
+      syncPicker();
+    });
+    const label = element(row, 'label', '', 'reference-choice');
+    const radio = element(label, 'input');
+    Object.assign(radio, {
+      type: 'radio',
+      name: groupName,
+      value: selection.key,
+      checked: selection.key === primaryKey,
+    });
+    radio.setAttribute('aria-label', `Usar ${selection.file.name} no Flow`);
+    element(label, 'span', 'Principal no Flow');
+    radio.addEventListener('change', () => {
+      if (radio.checked) primaryKey = selection.key;
+    });
+    row.prepend(label);
   }
   picker.addEventListener('change', () => {
-    for (const file of picker.files) images.push(selectionFor(file, true));
-    primaryKey ??= images[0]?.key ?? null;
-    render();
+    for (const file of picker.files) addImage(file);
+    syncPicker();
   });
-  render();
+  syncPicker();
   return {
     read: () => ({ images: [...images], primaryKey }),
     dispose: () => images.forEach(release),
@@ -174,30 +180,32 @@ export function materialsEditor(parent) {
     videoError.textContent = count > 1 ? message : '';
     return message;
   }
-  function render() {
-    list.replaceChildren();
+  function syncPicker() {
     const files = new globalThis.DataTransfer();
-    for (const selection of selections) {
-      files.items.add(selection.file);
-      selectionRow(list, selection, () => {
-        selections.splice(selections.indexOf(selection), 1);
-        release(selection);
-        render();
-      });
-    }
+    for (const selection of selections) files.items.add(selection.file);
     picker.files = files.files;
     validateVideo();
     for (const listener of listeners) listener();
   }
   picker.addEventListener('change', () => {
-    for (const file of picker.files) selections.push(selectionFor(file));
-    render();
+    for (const file of picker.files) {
+      const selection = selectionFor(file);
+      selections.push(selection);
+      const row = selectionRow(list, selection, () => {
+        selections.splice(selections.indexOf(selection), 1);
+        row.remove();
+        release(selection);
+        syncPicker();
+      });
+    }
+    syncPicker();
   });
   function clearAdditional() {
     for (const selection of selections) release(selection);
     selections.length = 0;
+    list.replaceChildren();
     picker.value = '';
-    render();
+    syncPicker();
   }
   return {
     clearAdditional,
