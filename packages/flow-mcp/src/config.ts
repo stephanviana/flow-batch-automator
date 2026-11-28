@@ -15,6 +15,7 @@ export interface BrowserConfig {
   activeProfile?: string;
   profiles?: string[];
   executable: string | undefined;
+  driver?: 'browser-ui';
 }
 
 export function profileDirectory(home: string, name: string): string {
@@ -56,6 +57,7 @@ export function browserConfig(
     activeProfile: resolvedProfile,
     profiles: [...new Set([DEFAULT_PROFILE_NAME, resolvedProfile])],
     executable,
+    driver: 'browser-ui',
   };
 }
 

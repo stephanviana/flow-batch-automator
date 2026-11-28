@@ -11,6 +11,7 @@ export interface QueueTransport {
     modernFlowCapable?: boolean;
     videoFoldersCapable?: boolean;
     flowRetryCapable?: boolean;
+    browserRpcCapable?: boolean;
   }[];
   sendQueue(connectionId: string, message: QueueExecute): boolean;
   closeQueue(connectionId: string): void;

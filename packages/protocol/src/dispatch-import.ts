@@ -5,7 +5,7 @@ import {
   type ApprovedImport,
 } from './imports.js';
 import type { Batch } from './batches.js';
-import type { FlowReference } from './flow.js';
+import type { BrowserDriver, FlowReference } from './flow.js';
 import type { ImportManifest } from './imports.js';
 import { stableImportId } from './import-identity.js';
 import { FLOW_VIDEO_DIRECTORY, type FlowOutput } from './flow-output.js';
@@ -44,7 +44,7 @@ export function buildImportPlan(
   batch: Batch,
   references: readonly FlowReference[],
   taskKeys: readonly string[],
-  driver?: 'browser-ui',
+  driver?: BrowserDriver,
 ): ApprovedImport {
   if (batch.status !== 'ready' || !batch.projectId)
     throw new Error('Prepare e abra o lote antes de importar.');

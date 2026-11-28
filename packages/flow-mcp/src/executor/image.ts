@@ -10,6 +10,7 @@ import { observeAction } from './response.js';
 import { attachImage, waitForMedia } from './tiles.js';
 import { exactPrompt } from './prompt.js';
 import type { Checkpoint } from './take-events.js';
+import { confirmRpcImage } from './rpc-media.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   FLOW_ACTION_TIMEOUT_MS,
@@ -56,23 +57,45 @@ export async function prepareFrame(
 }
 
 async function reuseFrame(
-  { page, command, progress, checkpoint }: FrameContext,
+  { page, command, signal, progress, checkpoint }: FrameContext,
   source: NonNullable<FlowExecute['sourceImage']>,
 ): Promise<string> {
-  const listing = await listProjectAssets(page, {
-    projectId: command.flow.projectId,
-    limit: 200,
-    maxScrolls: 40,
-  });
-  const image = findExistingImage(listing, source.mediaId);
+  let confirmed: boolean;
+  try {
+    confirmed = await confirmRpcImage(
+      page,
+      command.flow.projectId,
+      source.mediaId,
+      signal,
+    );
+  } catch (error) {
+    signal.throwIfAborted();
+    if (
+      !(error instanceof ExecutionError) ||
+      error.code !== 'flow_session_missing'
+    )
+      throw error;
+    const listing = await listProjectAssets(page, {
+      projectId: command.flow.projectId,
+      limit: 200,
+      maxScrolls: 40,
+    });
+    confirmed = Boolean(findExistingImage(listing, source.mediaId));
+  }
+  if (!confirmed)
+    throw new ExecutionError(
+      'source_image_unavailable',
+      'A imagem autorizada não foi confirmada no projeto. Nenhuma imagem substituta será gerada.',
+      true,
+    );
   progress('submitted');
   progress('generating');
   checkpoint({
     stage: 'image_reused',
-    mediaId: image.mediaId,
+    mediaId: source.mediaId,
     sourceTaskId: source.taskId,
   });
-  return image.mediaId;
+  return source.mediaId;
 }
 
 async function validateReference(

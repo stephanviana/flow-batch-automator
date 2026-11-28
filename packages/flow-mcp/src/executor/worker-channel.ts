@@ -80,6 +80,7 @@ export class WorkerChannel {
   }
 
   private receive(raw: RawData): void {
+    if (this.controller.signal.aborted) return;
     try {
       const message = serverMessageSchema.parse(JSON.parse(raw.toString()));
       if (message.type === 'authenticated') {
@@ -117,6 +118,11 @@ export class WorkerChannel {
         if (!terminal)
           throw new Error('Execution ended without a terminal event');
         this.send(terminal);
+        if (
+          terminal.state === 'failed' &&
+          terminal.error.code.startsWith('flow_captcha_')
+        )
+          this.controller.abort();
       })
       .catch(() => {
         this.active = undefined;

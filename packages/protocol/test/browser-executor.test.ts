@@ -51,6 +51,17 @@ test('legacy seeds remain required and browser takes explicitly bind UI randomne
     maxVideoCredits: 25,
   };
   assert.equal(flowSettingsSchema.safeParse(native).success, true);
+  const rpc = { ...native, driver: 'browser-rpc' };
+  assert.equal(flowSettingsSchema.safeParse(rpc).success, true);
+  for (const patch of [
+    { seed: 42 },
+    { maxVideoCredits: undefined },
+    { driver: 'unrecognized' },
+  ])
+    assert.equal(
+      flowSettingsSchema.safeParse({ ...rpc, ...patch }).success,
+      false,
+    );
   assert.equal(
     flowSettingsSchema.safeParse({ ...legacy, maxVideoCredits: 25 }).success,
     false,

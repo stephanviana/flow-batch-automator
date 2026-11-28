@@ -48,7 +48,7 @@ export function registerQueueRoutes(
       input.tasks.some(
         (task) =>
           task.executor === 'google-flow' &&
-          (task.flow.driver === 'browser-ui') !==
+          (task.flow.driver !== undefined) !==
             (client.extensionId === BROWSER_EXECUTOR_ID),
       )
     )

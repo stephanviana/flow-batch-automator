@@ -49,6 +49,8 @@ export const flowReferenceSchema = z.strictObject({
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
 });
 export type FlowReference = z.infer<typeof flowReferenceSchema>;
+export const browserDriverSchema = z.enum(['browser-ui', 'browser-rpc']);
+export type BrowserDriver = z.infer<typeof browserDriverSchema>;
 export const originalPromptsSchema = z.strictObject({
   imagePrompt: z.string().max(4096),
   videoPrompt: z.string().max(4096),
@@ -62,7 +64,7 @@ const flowSettingsBaseSchema = z
     videoModel: flowVideoModelSchema,
     aspect: z.enum(['9:16', '16:9']),
     seed: z.number().int().min(1).max(1_000_000_000).nullable(),
-    driver: z.literal('browser-ui').optional(),
+    driver: browserDriverSchema.optional(),
     maxVideoCredits: z.number().int().min(1).max(100).optional(),
     reference: flowReferenceSchema,
     imageSourceTaskKey: z.uuid().optional(),
@@ -75,10 +77,10 @@ const flowSettingsBaseSchema = z
   })
   .refine(
     (flow) =>
-      flow.driver === 'browser-ui'
+      flow.driver !== undefined
         ? flow.seed === null && flow.maxVideoCredits !== undefined
         : flow.seed !== null && flow.maxVideoCredits === undefined,
-    'Browser UI uses the native random seed; legacy RPC requires its registered seed',
+    'Browser drivers use random seeds and a credit limit; legacy RPC preserves its registered seed',
   );
 export const flowSettingsSchema = flowSettingsBaseSchema.refine(
   (flow) =>

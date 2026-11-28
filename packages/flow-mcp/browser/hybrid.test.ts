@@ -3,8 +3,11 @@ import { test } from 'node:test';
 import { chromium } from 'playwright-core';
 import { composerText, exactPrompt } from '../src/executor/prompt.js';
 import { attachImage } from '../src/executor/tiles.js';
+import { observeVideo } from '../src/executor/video.js';
 import { inspectSession, openExistingProject } from '../src/session.js';
-import { PROJECT } from './generation-fixture.js';
+import { prepareFrame } from '../src/executor/image.js';
+import { browserCommand, rpcFixture } from './rpc-fixture.js';
+import { PROJECT, OPERATION } from './generation-fixture.js';
 
 test('prompt supports renamed rich editors and native textareas with other editors present', async (t) => {
   const browser = await chromium.launch({ headless: true });
@@ -85,4 +88,75 @@ test('frame selection works by exact media ID with no visible grid thumbnail', a
     await page.locator('body').getAttribute('data-selected'),
     'confirmed-image',
   );
+});
+
+test('UI submission is performed once and confirmed through read-only RPC without native status events', async (t) => {
+  const fixture = await rpcFixture(t);
+  let sends = 0;
+  const result = await observeVideo(
+    fixture.page,
+    PROJECT,
+    AbortSignal.timeout(30000),
+    async () => {
+      sends++;
+      return OPERATION;
+    },
+  );
+  assert.equal(sends, 1);
+  assert.equal(result.operationId, OPERATION);
+  assert.equal(result.video.mediaId, OPERATION);
+  assert.ok(fixture.requests.length > 0);
+  assert.ok(
+    fixture.requests.every(({ rpcId }) =>
+      ['jwpduf', 'Zzl0ze', 'as29s'].includes(rpcId),
+    ),
+  );
+});
+
+test('UI reuse confirms the saved image by read-only RPC while the grid is empty', async (t) => {
+  const fixture = await rpcFixture(t);
+  const command = await browserCommand(fixture.home, true);
+  command.flow.driver = 'browser-ui';
+  await fixture.page
+    .locator('#grid')
+    .evaluate((grid) => grid.replaceChildren());
+  const frame = await prepareFrame(
+    fixture.home,
+    fixture.page,
+    command,
+    AbortSignal.timeout(10000),
+    () => assert.fail('No generation may be submitted during reuse'),
+    () => {},
+    () => {},
+  );
+  assert.equal(frame, command.sourceImage!.mediaId);
+  assert.ok(
+    fixture.requests.every(({ rpcId }) => ['Zzl0ze', 'as29s'].includes(rpcId)),
+  );
+});
+
+test('retired drivers stop before browser access, receipts or generation', async (t) => {
+  const fixture = await rpcFixture(t);
+  const command = await browserCommand(fixture.home, true);
+  command.flow.driver = 'browser-rpc';
+  const events: unknown[] = [];
+  await fixture.executor.run(command, new AbortController().signal, (event) =>
+    events.push(event),
+  );
+  assert.deepEqual(events, [
+    {
+      type: 'queue-progress',
+      taskId: command.taskId,
+      attemptId: command.attemptId,
+      state: 'failed',
+      error: {
+        code: 'flow_driver_retired',
+        message:
+          'O transporte deste take foi descontinuado. Solicite uma substituição autorizada para o modo híbrido.',
+        retryable: false,
+        notSubmitted: true,
+      },
+    },
+  ]);
+  assert.equal(fixture.requests.length, 0);
 });

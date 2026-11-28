@@ -11,6 +11,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { browserConfig } from '../src/config.js';
+
+test('browser configuration always selects the hybrid transport', () => {
+  for (const previous of [undefined, 'browser-rpc', 'browser-ui', 'unknown'])
+    assert.equal(
+      browserConfig({ FLOW_BROWSER_DRIVER: previous }).driver,
+      'browser-ui',
+    );
+});
 import {
   listBrowserProfiles,
   loadBrowserConfig,
@@ -38,6 +46,24 @@ test('saved executable survives a new process configuration without touching the
       })
     ).executable,
     join(home, 'explicit-chrome'),
+  );
+});
+
+test('saved Chrome settings and profile changes use the hybrid transport despite a retired selector', async (t) => {
+  const home = await mkdtemp(join(tmpdir(), 'flow-browser-rpc-settings-'));
+  t.after(() => rm(home, { recursive: true, force: true }));
+  const env = { FLOW_BROWSER_HOME: home, FLOW_BROWSER_DRIVER: 'browser-rpc' };
+  const config = await loadBrowserConfig(env);
+  const saved = await saveBrowserExecutable(config, process.execPath);
+  assert.equal(saved.driver, 'browser-ui');
+  assert.equal((await loadBrowserConfig(env)).driver, 'browser-ui');
+  assert.equal(
+    (await saveBrowserProfile(saved, 'fixture')).driver,
+    'browser-ui',
+  );
+  assert.equal(
+    (await loadBrowserConfig({ FLOW_BROWSER_HOME: home })).driver,
+    'browser-ui',
   );
 });
 

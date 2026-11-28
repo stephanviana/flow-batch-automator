@@ -225,7 +225,8 @@ autoriza pedidos novos nem repetições. `pnpm flow:pause` pausa os próximos ta
 sem interromper a geração já enviada. Um novo despacho exige autorização no chat.
 
 A identidade do executor usa assinatura P-256 e desafios de uso único, com
-protocolo v9. Sua chave local fica em `executor-identity.json` na pasta de estado,
+protocolo v10, mantendo conexão de executores v9 para seus contratos existentes.
+Sua chave local fica em `executor-identity.json` na pasta de estado,
 com permissão 0600 nos sistemas POSIX; ela não contém credenciais do Google.
 As credenciais do Flow permanecem no perfil do Chrome. Operações que navegam ou
 percorrem a grade reservam o navegador para não interferir em um take ativo.
@@ -247,10 +248,32 @@ por take. Se uma opção ou cotação não puder ser confirmada, interrompe o en
 Os prompts são preservados sem edição. Imagens reutilizadas são conferidas pelo ID;
 não existe geração de substituição.
 
+O modo híbrido é o transporte de execução do projeto, identificado por
+`browser-ui`. O envio da referência, do prompt e da geração usa os controles
+nativos da página. O acompanhamento combina as respostas de rede emitidas pelo
+Flow com consultas RPC de leitura dos IDs confirmados. A configuração de
+transporte por `FLOW_BROWSER_DRIVER` foi retirada.
+
+Registros históricos conservam seus dados e recibos. Takes de transportes
+retirados exigem substituição autorizada antes da execução. As consultas RPC
+aceitam somente listagem, status e leitura de mídia; upload, geração e criação
+de projeto passam pela interface. A verificação do Flow acontece no próprio fluxo
+da página. O adaptador distingue o ID da mídia do ID do item da biblioteca e
+consulta o endereço atual do vídeo para o download.
+
 A pausa entre etapas de preparação é de 10 segundos e o intervalo após cada
 MP4 confirmado é de 45 segundos. Controles aguardam até 30 segundos, o upload
 até 60 segundos e o recibo de rede até 180 segundos. A conferência do prompt
-termina ao confirmar o texto exato, com limite de 10 segundos.
+termina ao confirmar o texto exato, com limite de 10 segundos. O acompanhamento
+do vídeo tem limite de 15 minutos, com consultas de leitura a cada 15 segundos.
+
+A preparação depende dos controles de upload, editor, configurações, seletor de
+imagem e botão de geração. Os seletores priorizam papéis e nomes acessíveis, e o
+editor aceita elementos editáveis e textarea. A seleção da imagem confere o ID,
+com correspondência de miniatura quando disponível. Imagens novas ainda exigem
+confirmação na grade. O andamento do vídeo usa os IDs e respostas de rede, e o
+download usa os eventos do Chrome. Mudanças nos controles do Flow ou no formato
+das respostas RPC podem exigir ajustes no executor.
 
 O download precisa dos eventos de início e conclusão do Chrome, com GUID, e de
 um arquivo MP4 com tamanho correspondente. Os arquivos vão para `~/Downloads/Flow/Videos/...`
@@ -357,11 +380,14 @@ O executor continua em segundo plano enquanto o app e o Chrome dedicado estivere
 A pausa fica gravada no orquestrador, inclusive após reconexão. Ela impede novos
 takes e novas reservas de criação de projeto. Uma tentativa ativa pode terminar.
 A fila executa um take por vez e espera 45 segundos após um download confirmado.
-
 As interações com o editor aguardam até 30 segundos, o upload até 60 segundos e
 a resposta de envio até 3 minutos. Há 10 segundos de estabilização entre o upload
 e a geração da imagem e entre a imagem confirmada e o envio do vídeo. Esses prazos
 dão margem ao carregamento; não autorizam reenvios nem garantem aceitação pelo Flow.
+As consultas RPC fazem apenas leitura. A verificação nativa acontece no envio
+pela página. Uma recusa
+explícita de atividade sem recibo de operação é registrada como falha e para a
+fila para revisão, sem repetir a chamada. Respostas ambíguas continuam incertas.
 
 Ao pedir “Prepare o pedido 12” ou autorizar a execução de uma preparação, o
 agente deve acompanhar por padrão no mesmo chat. Isso também vale para novas
@@ -385,6 +411,9 @@ Flow/Videos/<produto>--<formato>--<identificador>/
 
 A conclusão exige confirmação do download pelo Chrome. O histórico registra
 as tentativas, as autorizações e as etapas de geração.
+Uma pasta pode ficar incompleta quando um take falha. Consulte o diagnóstico
+por variação: takes concluídos de outros formatos continuam em suas próprias
+pastas, e takes que reutilizam uma imagem aguardam a conclusão de sua origem.
 
 ### Falhas e revisão
 
@@ -392,9 +421,15 @@ O executor aguarda os controles de configuração aparecerem e confirma o
 fechamento do painel antes de continuar. Uma opção ausente ou um painel que
 não fecha interrompe a etapa antes do envio da geração correspondente.
 
-A identificação do prompt aceita editor rico e textarea e interrompe a etapa
-se houver ambiguidade. O seletor de mídia aceita o ID exato mesmo sem miniatura
-na grade visível.
+O modo `browser-ui` envia pela interface e acompanha as respostas de rede. Após
+receber o ID da operação, também consulta o status existente a cada 15 segundos,
+sem reenviar a geração ou recarregar a aba. A janela de confirmação é de 15 minutos.
+A identificação do prompt aceita editor rico e textarea, prioriza o campo com nome
+acessível de prompt e interrompe a etapa se houver ambiguidade. O seletor de mídia
+aceita o ID exato mesmo quando a miniatura está fora da grade visível. A reutilização
+consulta a imagem no projeto por RPC de leitura. Sessões antigas sem metadados RPC
+continuam usando a consulta da grade. A confirmação
+do frame e as opções de geração continuam dependendo dos controles do Flow.
 
 Confira o projeto e os downloads antes de resolver um resultado incerto pelo chat.
 `flow_resolve_take` registra falha confirmada ou ausência de envio. Um envio confirmado
@@ -421,14 +456,19 @@ nova tentativa até os downloads confirmados ou uma interrupção que exija aç�
 para falhas comprovadas antes do envio. Resultados incertos exigem revisão e
 recusas de conteúdo exigem revisar o take.
 
-`flow_unusual_activity` indica que o Google Flow bloqueou a atividade.
-Quando o executor identifica bloqueio antes do envio, interrompe a etapa
-e não solicita repetição automática. Uma recusa recebida após o
-envio mantém o resultado incerto para revisão, preservando as etapas registradas.
-Aguarde alguns minutos e confira a sessão e a conta na janela do Chrome; a
-[ajuda do Google](https://support.google.com/flow/answer/16353333?hl=pt-BR)
-também recomenda desativar VPN ou proxy, se estiverem em uso. Outra tentativa
-exige nova autorização no chat ou resolução explícita no diagnóstico. Isso não garante a liberação pelo Google.
+`flow_unusual_activity` indica uma recusa retornada pelo Google Flow. Uma
+resposta explícita à chamada de envio sem recibo de operação registra uma falha
+e para a fila. Se a resposta for ambígua ou a recusa ocorrer em uma consulta
+após o envio, o resultado continua incerto. Em ambos os casos, confira no
+diagnóstico a última etapa registrada e os arquivos confirmados.
+
+A [ajuda do Google Flow](https://support.google.com/flow/answer/16353333?hl=pt-BR)
+recomenda aguardar alguns minutos e desativar VPN ou proxy, se estiverem em uso.
+Confira a conta e os avisos na interface normal do Flow. Se a recusa persistir,
+use a opção de enviar feedback do próprio Flow. Para novos takes submetidos pela
+interface, mantenha o modo padrão `browser-ui`. Takes registrados preservam seu
+driver. Uma nova tentativa de geração exige conferência do resultado anterior e
+autorização específica no chat.
 
 Grupos bloqueados podem ser encerrados pelo chat quando suas condições permitirem.
 `flow_clear_orders` retira pedidos elegíveis da lista, preservando os materiais,

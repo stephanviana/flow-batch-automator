@@ -134,6 +134,33 @@ test('UI response observation accepts only the matching RPC and distinguishes co
   );
 });
 
+test('activity refusal is confirmed only when its envelope contains no operation payload', () => {
+  for (const [rpcId, payload] of [
+    ['eb1hJf', null],
+    ['eb1hJf', JSON.stringify(['possible-operation'])],
+    ['jwpduf', null],
+  ] as const) {
+    const body = `)]}'\n${JSON.stringify([
+      [
+        'wrb.fr',
+        rpcId,
+        payload,
+        null,
+        null,
+        [7, 'PUBLIC_ERROR_UNUSUAL_ACTIVITY'],
+      ],
+    ])}`;
+    assert.throws(
+      () => decodeEnvelope(body, rpcId),
+      (error: unknown) =>
+        error instanceof ExecutionError &&
+        error.code === 'flow_unusual_activity' &&
+        error.confirmedFailure === (payload === null && rpcId === 'eb1hJf') &&
+        !error.notSubmitted,
+    );
+  }
+});
+
 test('pre-send playwright errors report sanitized diagnostics instead of hiding cause', async (t) => {
   const home = await mkdtemp(join(tmpdir(), 'flow-executor-diag-'));
   t.after(() => rm(home, { recursive: true, force: true }));

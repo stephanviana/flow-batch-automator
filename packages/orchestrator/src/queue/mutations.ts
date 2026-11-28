@@ -68,7 +68,25 @@ export class QueueMutations {
           this.database.connection
             .prepare('UPDATE queue_controls SET running=0 WHERE client_id=?')
             .run(clientId);
-        } else this.failure(record, message.error, now);
+        } else {
+          const flowReview =
+            record.input.executor === 'google-flow' &&
+            (message.error.code === 'flow_driver_retired' ||
+              message.error.code === 'flow_unusual_activity' ||
+              (record.input.flow.driver === 'browser-rpc' &&
+                message.error.code.startsWith('flow_captcha_')));
+          this.failure(
+            record,
+            flowReview ? { ...message.error, retryable: false } : message.error,
+            now,
+          );
+          if (flowReview)
+            this.database.connection
+              .prepare(
+                'UPDATE queue_controls SET running=0,operator_paused=1 WHERE client_id=?',
+              )
+              .run(clientId);
+        }
         return true;
       }
       const order = [

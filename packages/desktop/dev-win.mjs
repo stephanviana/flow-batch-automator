@@ -75,6 +75,10 @@ async function syncUnpackedCode() {
       join(appDir, 'node_modules', '@flow-batch', 'orchestrator', 'dist'),
     ],
     [join(repoRoot, 'instrucoes'), join(unpacked, 'resources', 'instrucoes')],
+    [
+      join(repoRoot, 'THIRD_PARTY_NOTICES.md'),
+      join(unpacked, 'resources', 'THIRD_PARTY_NOTICES.md'),
+    ],
   ]) {
     await rm(destination, { recursive: true, force: true });
     await cp(source, destination, { recursive: true });

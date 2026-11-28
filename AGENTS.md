@@ -182,12 +182,19 @@ Qualquer geração paga exige autorização específica no chat.
   abre o mesmo perfil e conecta o controle. Chrome for Testing fica restrito
   aos testes sintéticos; não comprova aceitação de login pelo Google.
   O worker recebe apenas takes imutáveis da fila, com identidade local P-256,
-  confirmação explícita em /connect e protocolo v9. A chave local é própria da
+  confirmação explícita em /connect e protocolo v10, mantendo conexão v9 para
+  contratos existentes de interface. A chave local é própria da
   aplicação, protegida por permissão 0600 em POSIX; não é credencial do Google.
-  Novos takes usam driver=browser-ui, seed=null e maxVideoCredits=25; preservar
-  seeds e contratos anteriores. A preparação aguarda 10 s entre etapas e a fila
-  aguarda 45 s após cada download confirmado. A conferência do prompt tem limite
-  de 10 s, controles de 30 s, upload de 60 s, recibos de 180 s e vídeo de 15 minutos.
+  O transporte de execução é o modo híbrido `browser-ui`: envios pela interface,
+  acompanhamento por respostas de rede e RPCs de leitura. A configuração por FLOW_BROWSER_DRIVER foi retirada.
+  Novos takes usam seed=null e maxVideoCredits=25.
+  Dados, seeds e recibos históricos são preservados; transportes retirados exigem
+  substituição autorizada por novos registros antes da execução. RPCs diretas
+  aceitam somente status, listagem e consulta de mídia. A preparação aguarda 10 s
+  entre etapas e a fila aguarda 45 s após cada download confirmado. A conferência
+  do prompt tem limite de 10 s, controles de 30 s, upload de 60 s, recibos de 180 s
+  e vídeo de 15 minutos. Recusa explícita de atividade sem recibo de operação
+  interrompe a fila para revisão; respostas ambíguas permanecem incertas.
   Conferir opções e cotação antes do envio: imagem
   exige zero créditos; vídeo respeita o limite registrado. Downloads exigem GUID
   e conclusão do Chrome, tamanho correspondente e MP4, sem sobrescrever destinos.

@@ -221,6 +221,7 @@ export class QueueRepository {
     modernFlowClientIds: string[] = [],
     videoFolderClientIds: string[] = [],
     flowRetryClientIds: string[] = [],
+    browserRpcClientIds: string[] = [],
   ): TaskRecord | undefined {
     if (!clientIds.length || this.blocked()) return undefined;
     const placeholders = (ids: string[]): string =>
@@ -240,6 +241,7 @@ export class QueueRepository {
                  AND json_extract(q.input,'$.flow.output') IS NULL)${include(modernFlowClientIds)})
            AND (json_extract(q.input,'$.flow.output.root') IS NULL${include(videoFolderClientIds)})
            AND (q.attempt_count=0 OR json_extract(q.input,'$.executor')='simulation'${include(flowRetryClientIds)})
+           AND (COALESCE(json_extract(q.input,'$.flow.driver'),'')<>'browser-rpc'${include(browserRpcClientIds)})
            AND (
              json_extract(q.input,'$.flow.imageSourceTaskKey') IS NULL
              OR EXISTS (
@@ -257,6 +259,7 @@ export class QueueRepository {
         ...modernFlowClientIds,
         ...videoFolderClientIds,
         ...flowRetryClientIds,
+        ...browserRpcClientIds,
       );
     return row ? this.database.task(String(row.id)) : undefined;
   }

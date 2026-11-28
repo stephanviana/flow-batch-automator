@@ -579,7 +579,7 @@ test('Zzl0ze ASB video URL completes waitForVideo and triggers Chrome blob downl
     JSON.stringify(events),
   );
   assert.ok(!result.result?.simulated);
-  assert.equal(result.result.videoMediaId, vidId);
+  assert.equal(result.result.videoMediaId, opId);
   assert.deepEqual(
     await readFile(join(f.destination, result.result.outputFile)),
     MP4,

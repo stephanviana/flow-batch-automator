@@ -1,11 +1,12 @@
 import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { readdirSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 
 const env = {
   ...process.env,
   PLAYWRIGHT_BROWSERS_PATH: resolve('.cache/browsers'),
 };
+rmSync('packages/flow-mcp/.cache/test', { recursive: true, force: true });
 const steps = [
   [
     'node_modules/typescript/bin/tsc',

@@ -21,6 +21,7 @@ import {
   envelope,
 } from '../packages/flow-mcp/.cache/test/browser/generation-fixture.js';
 import { FLOW_STAGE_SETTLE_MS } from '../packages/flow-mcp/dist/executor/timing.js';
+const driver = 'browser-ui';
 
 const home = await mkdtemp(join(tmpdir(), 'flow-worker-e2e-'));
 const base = 'http://127.0.0.1:4398';
@@ -216,7 +217,7 @@ try {
         .original,
     );
     assert.equal(detail.input.flow.seed, null);
-    assert.equal(detail.input.flow.driver, 'browser-ui');
+    assert.equal(detail.input.flow.driver, driver);
     assert.deepEqual(
       await readFile(join(home, 'output', task.result.outputFile)),
       MP4,
@@ -264,7 +265,7 @@ try {
     videos: 3,
   });
   console.log(
-    `Native worker E2E: explicit /connect approval, panel order, checkout, monitoring during pause and resume, authorized dispatch, project creation, signed API/WebSocket v9, shared image, ${FLOW_TAKE_INTERVAL_MS / 1000}s cooldown, three Chrome-confirmed MP4s reported by monitoring, and revocation without replay passed with synthetic Flow responses.`,
+    `Native worker E2E (${driver}): explicit /connect approval, panel order, checkout, monitoring during pause and resume, authorized dispatch, project creation, signed API/WebSocket v10, shared image, ${FLOW_TAKE_INTERVAL_MS / 1000}s cooldown, three Chrome-confirmed MP4s reported by monitoring, and revocation without replay passed with synthetic Flow responses.`,
   );
 } finally {
   await stopWorker();

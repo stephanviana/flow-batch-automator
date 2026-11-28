@@ -42,7 +42,7 @@ function command(): FlowExecute {
 }
 
 test(
-  'worker waits for cleanup before reporting failure and accepts the next take on the same connection',
+  'worker waits for cleanup, accepts an independent next take and stops after native CAPTCHA requires review',
   { timeout: 5000 },
   async (t) => {
     const server = new WebSocketServer({ host: '127.0.0.1', port: 0 });
@@ -66,6 +66,7 @@ test(
       peer.send(JSON.stringify({ type: 'authenticated' }));
       return peer;
     });
+    const controller = new AbortController();
     const channel = await WorkerChannel.open(
       {
         base: `http://${authority}`,
@@ -92,7 +93,10 @@ test(
             attemptId,
             state: 'failed',
             error: {
-              code: 'fixture',
+              code:
+                taskId === second.taskId
+                  ? 'flow_captcha_interaction_required'
+                  : 'fixture',
               message: 'Fixture failure',
               retryable: false,
               notSubmitted: true,
@@ -104,7 +108,7 @@ test(
           }
         },
       },
-      new AbortController(),
+      controller,
     );
     t.after(async () => {
       gate.emit('cleanup');
@@ -126,11 +130,13 @@ test(
     gate.emit('cleanup');
     assert.equal(JSON.parse(await failure).taskId, first.taskId);
     assert.equal(channel.busy, false);
+    assert.equal(controller.signal.aborted, false);
     const nextFailure = once(peer, 'message');
     peer.send(JSON.stringify(second));
     assert.equal(
       JSON.parse(String((await nextFailure)[0])).taskId,
       second.taskId,
     );
+    assert.equal(controller.signal.aborted, true);
   },
 );

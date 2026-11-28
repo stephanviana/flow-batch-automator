@@ -12,6 +12,7 @@ import {
   approveImport,
   type DispatchCommand,
   type FlowReference,
+  type ApprovedImport,
 } from '@flow-batch/protocol';
 import type { ProfileBrowser } from '../browser.js';
 import type { ExecutorApi } from './api.js';
@@ -108,6 +109,31 @@ async function prepare(
   keys: string[],
   signal: AbortSignal,
 ): Promise<void> {
+  const path = join(home, `dispatch-${command.id}.json`);
+  let approved: ApprovedImport | undefined;
+  try {
+    approved = approvedImportSchema.parse(
+      JSON.parse(await readFile(path, 'utf8')),
+    );
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
+      throw new ExecutionError(
+        'dispatch_receipt_invalid',
+        'A importação anterior exige revisão.',
+        true,
+      );
+  }
+  if (
+    approved?.tasks.some(
+      (task) =>
+        task.executor === 'google-flow' && task.flow.driver !== 'browser-ui',
+    )
+  )
+    throw new ExecutionError(
+      'dispatch_transport_retired',
+      'O recibo usa um transporte descontinuado. Solicite substituição autorizada para o modo híbrido.',
+      true,
+    );
   const references = await materials(api, home, command, keys);
   signal.throwIfAborted();
   const batch = await prepareBrowserBatch(
@@ -125,19 +151,7 @@ async function prepare(
     keys,
     'browser-ui',
   );
-  const path = join(home, `dispatch-${command.id}.json`);
-  let approved;
-  try {
-    approved = approvedImportSchema.parse(
-      JSON.parse(await readFile(path, 'utf8')),
-    );
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT')
-      throw new ExecutionError(
-        'dispatch_receipt_invalid',
-        'A importação anterior exige revisão.',
-        true,
-      );
+  if (!approved) {
     approved = approveImport(candidate, command.authorization.approvedAt);
     await writeFile(path, JSON.stringify(approved), {
       flag: 'wx',

@@ -56,7 +56,13 @@ export class BrowserTakeExecutor {
       emit({ type: 'queue-checkpoint', ...base, ...event } as QueueCheckpoint);
     let release: (() => Promise<void>) | undefined;
     try {
-      if (command.flow.driver !== 'browser-ui' || command.flow.seed !== null)
+      if (command.flow.driver !== 'browser-ui')
+        throw new ExecutionError(
+          'flow_driver_retired',
+          'O transporte deste take foi descontinuado. Solicite uma substituição autorizada para o modo híbrido.',
+          true,
+        );
+      if (command.flow.seed !== null)
         throw new ExecutionError(
           'flow_driver_mismatch',
           'O take não foi preparado para os parâmetros da interface do Flow.',

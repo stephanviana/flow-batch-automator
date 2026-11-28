@@ -3,12 +3,11 @@ export interface FlowRpcRequest {
     'maseQ' | 'ogiZ0b' | 'eb1hJf' | 'jwpduf' | 'Zzl0ze' | 'as29s' | 'jHPbke';
   projectId: string;
   payload: unknown[];
-  captchaAction?: 'IMAGE_GENERATION' | 'VIDEO_GENERATION';
   operationId?: string | undefined;
   mediaId?: string;
   sourceMediaId?: string;
   timeoutMs?: number;
-  mediaKind?: 'image';
+  mediaKind?: 'image' | 'video';
 }
 export interface FlowRpcValue {
   projectId?: string;

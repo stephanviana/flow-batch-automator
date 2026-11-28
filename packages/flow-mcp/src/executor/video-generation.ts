@@ -45,7 +45,11 @@ export async function executeVideo(
     async () => {
       const accepted = await observeAction(
         page,
-        { rpcId: 'eb1hJf', projectId: command.flow.projectId },
+        {
+          rpcId: 'eb1hJf',
+          projectId: command.flow.projectId,
+          mediaKind: 'video',
+        },
         async () => {
           signal.throwIfAborted();
           requireProject(page.url(), command.flow.projectId);

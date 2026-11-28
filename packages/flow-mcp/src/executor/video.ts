@@ -3,6 +3,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { Page, Response } from 'playwright-core';
 import { readFlowPayload } from '@flow-batch/protocol';
 import { decodeEnvelope, flowResponseRpcIds } from './response.js';
+import { queryRpcVideo } from './rpc-media.js';
 import { ExecutionError } from './errors.js';
 
 const STATUS_RPCS = ['jwpduf', 'Zzl0ze', 'as29s'] as const;
@@ -32,7 +33,7 @@ function readVideoStatus(
       continue;
     }
     const parsed = readFlowPayload(
-      { rpcId, projectId, operationId, payload: [] },
+      { rpcId, projectId, operationId, mediaKind: 'video', payload: [] },
       payload,
     );
     if (!parsed.ok || parsed.value.operationId !== operationId) continue;
@@ -90,6 +91,46 @@ function observeStatusResponses(
   };
 }
 
+// Keep observing native responses while checking an acknowledged operation.
+// These lookups can never invoke an upload or generation RPC.
+async function pollConfirmedVideo(
+  page: Page,
+  projectId: string,
+  operationId: string,
+  signal: AbortSignal,
+): Promise<VideoAsset> {
+  while (true) {
+    await delay(15000, undefined, { signal });
+    try {
+      const video = await queryRpcVideo(
+        page,
+        {
+          projectId,
+          operationId,
+          mediaKind: 'video',
+        },
+        signal,
+      );
+      if (video) return video;
+    } catch (error) {
+      signal.throwIfAborted();
+      // A failed status lookup doesn't invalidate the accepted generation.
+      // Native responses remain observable until the shared deadline expires.
+      if (
+        !(error instanceof ExecutionError) ||
+        ![
+          'flow_session_missing',
+          'flow_http_error',
+          'flow_request_unknown',
+          'flow_rpc_interrupted',
+          'flow_response_invalid',
+        ].includes(error.code)
+      )
+        throw error;
+    }
+  }
+}
+
 export async function observeVideo(
   page: Page,
   projectId: string,
@@ -123,6 +164,7 @@ export async function observeVideo(
     });
     const video = await Promise.race([
       readVideoResponses(responses, projectId, operationId, observation),
+      pollConfirmedVideo(page, projectId, operationId, observation),
       timeout,
     ]);
     return { operationId, video };

@@ -47,6 +47,7 @@ export function decodeEnvelope(text: string, rpcId: string): unknown[] {
           'flow_unusual_activity',
           'O Flow recusou a atividade. Confira o navegador antes de outra tentativa.',
           false,
+          entry[2] == null && ['maseQ', 'ogiZ0b', 'eb1hJf'].includes(rpcId),
         );
       if (typeof entry[2] !== 'string') break;
       const payload: unknown = JSON.parse(entry[2]);

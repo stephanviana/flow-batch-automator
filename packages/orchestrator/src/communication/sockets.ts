@@ -29,6 +29,7 @@ interface Session {
   modernFlowCapable: boolean;
   videoFoldersCapable: boolean;
   flowRetryCapable: boolean;
+  browserRpcCapable: boolean;
   browserExecutor: boolean;
 }
 
@@ -58,6 +59,7 @@ export class ConnectionHub implements QueueTransport {
     modernFlowCapable: boolean;
     videoFoldersCapable: boolean;
     flowRetryCapable: boolean;
+    browserRpcCapable: boolean;
   }[] {
     const connections: {
       clientId: string;
@@ -66,6 +68,7 @@ export class ConnectionHub implements QueueTransport {
       modernFlowCapable: boolean;
       videoFoldersCapable: boolean;
       flowRetryCapable: boolean;
+      browserRpcCapable: boolean;
     }[] = [];
     for (const session of this.sessions.values()) {
       if (
@@ -83,6 +86,7 @@ export class ConnectionHub implements QueueTransport {
           modernFlowCapable: session.modernFlowCapable,
           videoFoldersCapable: session.videoFoldersCapable,
           flowRetryCapable: session.flowRetryCapable,
+          browserRpcCapable: session.browserRpcCapable,
         });
       } catch {
         continue;
@@ -97,7 +101,10 @@ export class ConnectionHub implements QueueTransport {
       !session.queueCapable ||
       (message.type === 'flow-execute' && !session.flowCapable) ||
       (message.type === 'flow-execute' &&
-        (message.flow.driver === 'browser-ui') !== session.browserExecutor) ||
+        (message.flow.driver !== undefined) !== session.browserExecutor) ||
+      (message.type === 'flow-execute' &&
+        message.flow.driver === 'browser-rpc' &&
+        !session.browserRpcCapable) ||
       (message.type === 'flow-execute' &&
         (message.flow.imageSourceTaskKey || message.flow.output) &&
         !session.modernFlowCapable) ||
@@ -224,6 +231,7 @@ export class ConnectionHub implements QueueTransport {
       modernFlowCapable: false,
       videoFoldersCapable: false,
       flowRetryCapable: false,
+      browserRpcCapable: false,
       browserExecutor: extensionId === BROWSER_EXECUTOR_ID,
     };
     this.sessions.set(session.id, session);
@@ -269,8 +277,14 @@ export class ConnectionHub implements QueueTransport {
       if (session.socket.readyState !== WebSocket.OPEN) return;
       this.clients.authorized(client.id, session.extensionId);
       const version = message.protocolVersion ?? 0;
-      if (session.browserExecutor && version !== BROWSER_PROTOCOL_VERSION)
-        throw new HttpError(409, 'Browser executor requires protocol v9');
+      if (
+        session.browserExecutor &&
+        ![9, BROWSER_PROTOCOL_VERSION].includes(version)
+      )
+        throw new HttpError(
+          409,
+          'Browser executor requires protocol v9 or v10',
+        );
       for (const previous of this.sessions.values())
         if (previous.clientId === client.id)
           previous.socket.close(4000, 'Replaced by reconnect');
@@ -280,6 +294,7 @@ export class ConnectionHub implements QueueTransport {
       session.modernFlowCapable = version >= 5;
       session.videoFoldersCapable = version >= 6;
       session.flowRetryCapable = version >= 8;
+      session.browserRpcCapable = session.browserExecutor && version >= 10;
       this.send(session, { type: 'authenticated' });
       this.queue?.connected();
       return;

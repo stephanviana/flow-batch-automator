@@ -80,6 +80,9 @@ export class QueueEngine implements QueueEvents {
       connections
         .filter((connection) => connection.flowRetryCapable)
         .map((connection) => connection.clientId),
+      connections
+        .filter((connection) => connection.browserRpcCapable)
+        .map((connection) => connection.clientId),
     );
     if (!candidate) return;
     const dispatchAt = this.repository.nextDispatchAt(candidate);

@@ -121,6 +121,7 @@ export async function loadBrowserConfig(
     defaults.executable ?? (samePlatform ? settings.chrome : undefined);
   return {
     home: defaults.home,
+    driver: defaults.driver ?? 'browser-ui',
     profile: profileDirectory(defaults.home, activeProfile),
     activeProfile,
     profiles,
@@ -192,6 +193,7 @@ export async function saveBrowserProfile(
   });
   return {
     home: config.home,
+    driver: config.driver ?? 'browser-ui',
     profile: profileDirectory(config.home, parsed.data),
     activeProfile: parsed.data,
     profiles,

@@ -3,12 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
 import type { Page, Response } from 'playwright-core';
-import {
-  envelope,
-  OPERATION,
-  PROJECT,
-  VIDEO,
-} from '../browser/generation-fixture.js';
+import { envelope, OPERATION, PROJECT } from '../browser/generation-fixture.js';
 import { observeVideo } from '../src/executor/video.js';
 
 function status(
@@ -47,7 +42,7 @@ test('video monitoring collects responses before acceptance and correlates the o
   assert.deepEqual(result, {
     operationId: OPERATION,
     video: {
-      mediaId: VIDEO,
+      mediaId: OPERATION,
       url: 'https://flow-content.google/video/video-file',
     },
   });
