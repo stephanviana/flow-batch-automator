@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { _electron as electron } from 'playwright';
 import { verifyDesktopConnection } from './test-support/desktop-connection-browser.mjs';
+import { verifyDesktopToolbar } from './test-support/desktop-toolbar-browser.mjs';
 
 const requireDesktop = createRequire(
   new URL('../packages/desktop/package.json', import.meta.url),
@@ -50,7 +51,7 @@ async function verifyStartup() {
   assert.equal(loading.background, '#151d26');
   assert.equal(loading.renderers, 2, 'Only toolbar and panel need renderers');
   assert.equal(loading.childViews, 1);
-  assert.equal(loading.bounds.y, 96);
+  assert.ok(loading.bounds.y >= 80 && loading.bounds.y <= 360);
   await waitForMain(({ BrowserWindow }) => {
     const contents = BrowserWindow.getAllWindows()[0].webContents;
     return (
@@ -105,7 +106,7 @@ async function verifyPanel(toolbar) {
     const bounds = window.contentView.children
       .find((view) => view.webContents.id !== window.webContents.id)
       .getBounds();
-    return bounds.width === width && bounds.height === height - 96;
+    return bounds.width === width && bounds.height === height - bounds.y;
   }, 'Panel bounds did not follow the resized window');
 }
 
@@ -144,11 +145,12 @@ try {
   console.log(
     'Electron: janela oculta durante carga e dois renderers confirmados.',
   );
+  await verifyDesktopToolbar(desktop, toolbar, directory);
   await verifyPanel(toolbar);
   await verifyDesktopConnection(desktop, toolbar);
   assert.deepEqual(errors, []);
   console.log(
-    'Electron isolado: abertura, dois renderers, tema escuro, seletor múltiplo, navegação, redimensionamento e progresso de conexão por IPC sintético passaram. A janela nativa do seletor não foi aberta.',
+    'Electron isolado: abertura, dois renderers, tema escuro, barra de 960 a 1920 px com controles uniformes, altura dinâmica, formulário de perfil, zoom de 125%, seletor múltiplo, navegação e progresso de conexão por IPC sintético passaram. A janela nativa do seletor não foi aberta.',
   );
   console.log(`Evidências: ${directory}`);
 } catch (error) {

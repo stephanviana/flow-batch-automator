@@ -1,9 +1,14 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { BrowserWindow, WebContentsView, type WebContents } from 'electron';
+import {
+  BrowserWindow,
+  ipcMain,
+  WebContentsView,
+  type WebContents,
+} from 'electron';
 import type { DesktopPaths } from './paths.js';
 
-const TOP_BAR_HEIGHT = 96;
+const INITIAL_TOOLBAR_HEIGHT = 96;
 
 export interface DesktopWindow {
   window: BrowserWindow;
@@ -38,13 +43,46 @@ function createToolbarWindow(preloadFile: string): BrowserWindow {
   });
 }
 
-function layoutAppView(window: BrowserWindow, appView: WebContentsView): void {
+function layoutAppView(
+  window: BrowserWindow,
+  appView: WebContentsView,
+  toolbarHeight: number,
+): void {
   const [width = 1360, height = 880] = window.getContentSize();
   appView.setBounds({
     x: 0,
-    y: TOP_BAR_HEIGHT,
+    y: toolbarHeight,
     width,
-    height: Math.max(0, height - TOP_BAR_HEIGHT),
+    height: Math.max(0, height - toolbarHeight),
+  });
+}
+
+function attachAppView(window: BrowserWindow, appView: WebContentsView): void {
+  window.contentView.addChildView(appView);
+  let toolbarHeight = INITIAL_TOOLBAR_HEIGHT;
+  const layout = (): void => layoutAppView(window, appView, toolbarHeight);
+  const resizeToolbar = (
+    event: Electron.IpcMainEvent,
+    requestedHeight: unknown,
+  ): void => {
+    if (
+      event.sender !== window.webContents ||
+      typeof requestedHeight !== 'number' ||
+      !Number.isInteger(requestedHeight) ||
+      requestedHeight < 80 ||
+      requestedHeight > 360
+    )
+      return;
+    if (toolbarHeight === requestedHeight) return;
+    toolbarHeight = requestedHeight;
+    layout();
+  };
+  ipcMain.on('desktop:toolbar-height', resizeToolbar);
+  layout();
+  window.on('resize', layout);
+  window.once('closed', () => {
+    ipcMain.removeListener('desktop:toolbar-height', resizeToolbar);
+    if (!appView.webContents.isDestroyed()) appView.webContents.close();
   });
 }
 
@@ -62,13 +100,7 @@ export function createDesktopWindow(
   });
   // BrowserWindow.backgroundColor does not cover child WebContentsViews.
   appView.setBackgroundColor('#0b1319');
-  window.contentView.addChildView(appView);
-  const layout = (): void => layoutAppView(window, appView);
-  layout();
-  window.on('resize', layout);
-  window.once('closed', () => {
-    if (!appView.webContents.isDestroyed()) appView.webContents.close();
-  });
+  attachAppView(window, appView);
   const barUrl = pathToFileURL(
     join(paths.assetsDir, 'desktop-bar.html'),
   ).toString();

@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer, webFrame } from 'electron';
 import type { DesktopBridge, DesktopConnectionProgress } from './contracts.js';
 
 const bridge: DesktopBridge = {
@@ -23,3 +23,20 @@ const bridge: DesktopBridge = {
 };
 
 contextBridge.exposeInMainWorld('flowDesktop', bridge);
+
+window.addEventListener('DOMContentLoaded', () => {
+  const toolbar = document.querySelector('.desktop-bar');
+  if (!toolbar) return;
+  const observer = new ResizeObserver(() => {
+    ipcRenderer.send(
+      'desktop:toolbar-height',
+      Math.ceil(
+        toolbar.getBoundingClientRect().height * webFrame.getZoomFactor(),
+      ),
+    );
+  });
+  observer.observe(toolbar);
+  window.addEventListener('unload', () => observer.disconnect(), {
+    once: true,
+  });
+});

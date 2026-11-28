@@ -103,6 +103,11 @@ espera a consulta de status do Chrome.
 Adicionar ou remover anexos preserva as prévias existentes para evitar
 decodificar imagens e carregar vídeos novamente.
 
+A barra superior mantém navegação, perfil e ações em uma única linha, com
+rolagem horizontal nas janelas menores. Botões e campos têm altura de 36 px,
+tipografia e espaçamento uniformes. A área do painel acompanha a altura da barra
+ao abrir o formulário de perfil ou redimensionar a janela, sem cobrir os controles.
+
 ### Biblioteca e dados locais
 
 O app mantém os dados em `~/.flow-batch` por padrão. No Windows, essa pasta fica
@@ -626,6 +631,8 @@ confere a janela oculta durante o carregamento, os dois renderers, o tema,
 navegação, redimensionamento, seleção múltipla por evento do Chromium e progresso
 de conexão com IPC sintético. Não abre
 a janela nativa do seletor nem mede sua latência no Windows.
+A barra é conferida entre 960 e 1920 px, com altura automática, formulário de
+perfil, zoom de 125% e controles de tamanho uniforme.
 As validações com fixtures comprovam os cenários simulados; gerações reais
 exigem autorização específica e validação própria.
 

@@ -5,75 +5,163 @@ body {
   background: var(--surface);
 }
 .desktop-bar {
+  --control-height: 36px;
+  --control-radius: 8px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #30414f;
+  background: linear-gradient(180deg, #18232d, var(--surface));
 }
-.bar-row {
+.toolbar-controls,
+.action-group,
+.status-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.toolbar-controls {
+  min-width: 0;
+  padding: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #435868 transparent;
+}
+.toolbar-controls:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 0;
+  border-radius: var(--control-radius);
+}
+.toolbar-controls > *,
+.browser-actions,
+.integration-actions {
+  flex: 0 0 auto;
 }
 .nav-group,
 .profile-group,
-.action-group,
+.browser-actions,
+.integration-actions,
 .create-profile {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
 }
-.action-group {
-  flex-wrap: wrap;
+.desktop-bar button,
+.profile-group select,
+.create-profile input {
+  height: var(--control-height);
+  min-height: var(--control-height);
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.desktop-bar button {
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 #ffffff08;
+}
+.desktop-bar button.secondary {
+  border-color: #354958;
+  background: #1d2b36;
+  color: #dce7ee;
+}
+.desktop-bar button.secondary:hover:not(:disabled) {
+  border-color: #658494;
+  background: #293d4b;
+  color: #f5fbff;
+}
+.desktop-bar button:not(.secondary) {
+  border-color: #7eead3;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 2px 8px #00000026;
+}
+.desktop-bar button:not(.secondary):hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.desktop-bar button:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px #00000033;
+}
+.desktop-bar button:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+.desktop-bar :is(button, select, input):focus-visible {
+  outline-offset: 2px;
 }
 .brand-pill {
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid #3c675f;
+  border-radius: var(--control-radius);
+  background: #17342f;
+  color: #91eed7;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  color: var(--accent);
 }
 .profile-group label {
-  font-size: 0.82rem;
+  margin-right: 2px;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 .profile-group select,
 .create-profile input {
-  width: auto;
-  margin-top: 0;
-  min-height: 32px;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
   background: var(--surface-inset);
   color: var(--text);
-  font: inherit;
-  font-size: 0.85rem;
+  font-weight: 500;
 }
-.desktop-bar button {
-  min-height: 32px;
-  padding: 4px 10px;
-  font-size: 0.82rem;
+.profile-group select {
+  width: 128px;
+  padding-right: 8px;
+}
+.integration-actions {
+  padding-left: 8px;
+  border-left: 1px solid #354653;
 }
 .status-row {
-  display: flex;
+  align-items: flex-start;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px 20px;
+  min-height: 18px;
 }
 .summary,
 #feedback {
+  flex: 1 1 300px;
   margin: 0;
-  font-size: 0.82rem;
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+#feedback {
+  text-align: right;
+}
+.create-profile {
+  flex: 1 1 100%;
+  order: 1;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.create-profile input {
+  flex: 1;
+  max-width: 360px;
 }
 #feedback.error {
   color: var(--danger);
