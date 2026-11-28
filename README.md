@@ -87,6 +87,10 @@ interna em cada um. **Limpar pedidos** remove da lista os pedidos elegíveis,
 preservando materiais e histórico. Pedidos em preparação ou com trabalho
 pendente continuam disponíveis.
 
+A barra e o painel carregam em paralelo, com fundo escuro desde a criação, e a
+janela aparece quando as duas páginas estão carregadas. A abertura do painel não
+espera a consulta de status do Chrome.
+
 ### Biblioteca e dados locais
 
 O app mantém os dados em `~/.flow-batch` por padrão. No Windows, essa pasta fica
@@ -597,6 +601,7 @@ pnpm test:browser:orders-design
 pnpm test:browser:connect
 pnpm test:browser:session
 pnpm test:browser:flow-mcp
+pnpm test:browser:desktop
 ```
 
 `pnpm dev` inicia o servidor no host para desenvolvimento. Os testes usam dados
@@ -604,6 +609,10 @@ sintéticos e perfis isolados de navegador. Os testes nativos do orquestrador
 verificam persistência e recuperação da fila após reinício. O teste do desktop
 verifica inicialização da API, biblioteca local, pareamento e instalação dos MCPs
 em diretório temporário.
+`test:browser:desktop` exige build e executa o Electron isolado na porta 4349:
+confere a janela oculta durante o carregamento, os dois renderers, o tema,
+navegação, redimensionamento e seleção múltipla por evento do Chromium. Não abre
+a janela nativa do seletor nem mede sua latência no Windows.
 As validações com fixtures comprovam os cenários simulados; gerações reais
 exigem autorização específica e validação própria.
 

@@ -80,7 +80,15 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
     await rm(home, { recursive: true, force: true });
   });
 
-  const initial = await runtime.start(await freePort());
+  const status = t.mock.method(FlowBrowserService.prototype, 'status', () => {
+    throw new Error('Browser status must not block server startup');
+  });
+  const started = await runtime.start(await freePort());
+  assert.equal(status.mock.callCount(), 0);
+  assert.equal((await runtime.start()).apiUrl, started.apiUrl);
+  assert.equal(status.mock.callCount(), 0);
+  status.mock.restore();
+  const initial = await runtime.snapshot();
   assert.equal(initial.activeProfile, 'default');
   assert.equal(existsSync(join(paths.libraryDir, 'base.md')), true);
   assert.equal((await fetch(`${initial.apiUrl}/orders`)).ok, true);

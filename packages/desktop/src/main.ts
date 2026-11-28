@@ -1,50 +1,30 @@
 import { mkdir } from 'node:fs/promises';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import {
   app,
-  BrowserWindow,
   dialog,
   ipcMain,
+  nativeTheme,
   shell,
-  WebContentsView,
+  type BrowserWindow,
+  type WebContents,
 } from 'electron';
 import { DEFAULT_PORT } from '@flow-batch/protocol';
 import { resolveDesktopPaths, type DesktopPaths } from './paths.js';
 import { DesktopRuntime } from './runtime.js';
+import { createDesktopWindow } from './window.js';
 
 if (process.platform === 'win32' && process.execPath.startsWith('\\\\')) {
   app.commandLine.appendSwitch('no-sandbox');
   app.commandLine.appendSwitch('disable-gpu-sandbox');
 }
 
-const TOP_BAR_HEIGHT = 96;
+nativeTheme.themeSource = 'dark';
 
 let mainWindow: BrowserWindow | undefined;
-let barView: WebContentsView | undefined;
-let appView: WebContentsView | undefined;
+let appContents: WebContents | undefined;
 let runtime: DesktopRuntime | undefined;
 let paths: DesktopPaths | undefined;
 let quitting = false;
-
-function layoutViews(window: BrowserWindow): void {
-  if (!barView || !appView) return;
-  const [width = 1360, height = 880] = window.getContentSize();
-  barView.setBounds({ x: 0, y: 0, width, height: TOP_BAR_HEIGHT });
-  appView.setBounds({
-    x: 0,
-    y: TOP_BAR_HEIGHT,
-    width,
-    height: Math.max(120, height - TOP_BAR_HEIGHT),
-  });
-}
-
-function lockNavigation(view: WebContentsView, allowedPrefix: string): void {
-  view.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  view.webContents.on('will-navigate', (event, url) => {
-    if (!url.startsWith(allowedPrefix)) event.preventDefault();
-  });
-}
 
 function registerHandlers(
   currentRuntime: DesktopRuntime,
@@ -56,7 +36,7 @@ function registerHandlers(
     'desktop:navigate',
     (_event, route: '/orders' | '/connect') => {
       if (!['/orders', '/connect'].includes(route)) return;
-      void appView?.webContents.loadURL(`${apiUrl}${route}`);
+      void appContents?.loadURL(`${apiUrl}${route}`);
     },
   );
   ipcMain.handle('desktop:open-login', () => currentRuntime.openLogin());
@@ -72,7 +52,7 @@ function registerHandlers(
   ipcMain.handle('desktop:pair-executor', async () => {
     const outcome = await currentRuntime.pairExecutor();
     if (outcome.navigateTo)
-      void appView?.webContents.loadURL(`${apiUrl}${outcome.navigateTo}`);
+      void appContents?.loadURL(`${apiUrl}${outcome.navigateTo}`);
     return outcome;
   });
   ipcMain.handle(
@@ -102,51 +82,16 @@ async function createWindow(): Promise<void> {
     Number.isFinite(port) ? port : DEFAULT_PORT,
   );
 
-  const window = new BrowserWindow({
-    width: 1360,
-    height: 880,
-    minWidth: 960,
-    minHeight: 640,
-    title: 'Flow Batch Automator',
-    backgroundColor: '#0d1218',
-    autoHideMenuBar: true,
-  });
+  const desktop = createDesktopWindow(paths, initial.apiUrl);
+  const { window } = desktop;
   mainWindow = window;
-
-  barView = new WebContentsView({
-    webPreferences: {
-      preload: paths.preloadFile,
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-  appView = new WebContentsView({
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      sandbox: true,
-    },
-  });
-  window.contentView.addChildView(barView);
-  window.contentView.addChildView(appView);
-  layoutViews(window);
-  window.on('resize', () => layoutViews(window));
+  appContents = desktop.appContents;
   window.on('closed', () => {
     mainWindow = undefined;
-    barView = undefined;
-    appView = undefined;
+    appContents = undefined;
   });
-
-  const barUrl = pathToFileURL(
-    join(paths.assetsDir, 'desktop-bar.html'),
-  ).toString();
-  lockNavigation(barView, barUrl);
-  lockNavigation(appView, initial.apiUrl);
   registerHandlers(runtime, paths, initial.apiUrl);
-
-  await barView.webContents.loadURL(barUrl);
-  await appView.webContents.loadURL(`${initial.apiUrl}/orders`);
+  await desktop.load();
 }
 
 if (!app.requestSingleInstanceLock()) {

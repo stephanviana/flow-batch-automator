@@ -62,8 +62,8 @@ export class DesktopRuntime {
 
   constructor(private readonly paths: DesktopPaths) {}
 
-  async start(port = DEFAULT_PORT): Promise<DesktopSnapshot> {
-    if (this.app) return this.snapshot();
+  async start(port = DEFAULT_PORT): Promise<Pick<DesktopSnapshot, 'apiUrl'>> {
+    if (this.app) return { apiUrl: this.apiUrl };
     process.env.FLOW_BROWSER_DOWNLOADS_DIR = this.paths.downloadsDir;
     const config = loadConfig({
       ...process.env,
@@ -99,7 +99,7 @@ export class DesktopRuntime {
     this.app = app;
     this.appConfig = config;
     await this.reloadBrowser();
-    return this.snapshot();
+    return { apiUrl: this.apiUrl };
   }
 
   private async reloadBrowser(): Promise<void> {

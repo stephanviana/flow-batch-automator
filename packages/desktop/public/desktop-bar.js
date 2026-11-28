@@ -7,6 +7,7 @@ const newProfileInput = document.querySelector('#new-profile-name');
 const pairExecutorButton = document.querySelector('#pair-executor');
 
 let busy = false;
+let refreshing = false;
 let currentSnapshot = null;
 let lastConnectionMessage = null;
 
@@ -162,7 +163,8 @@ createForm.addEventListener('submit', (event) => {
 });
 
 async function refresh() {
-  if (busy) return;
+  if (busy || refreshing) return;
+  refreshing = true;
   try {
     render(await bridge.getSnapshot());
   } catch (error) {
@@ -170,6 +172,8 @@ async function refresh() {
       error instanceof Error ? error.message : 'Erro ao consultar status.',
       'error',
     );
+  } finally {
+    refreshing = false;
   }
 }
 
