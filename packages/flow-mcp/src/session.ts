@@ -1,3 +1,4 @@
+import { COMPOSER_SELECTOR, hasPromptDraft } from './composer.js';
 import type { Page } from 'playwright-core';
 import {
   FlowBrowserError,
@@ -48,29 +49,33 @@ export async function inspectSession(page: Page): Promise<BrowserStatus> {
       'A aba selecionada deixou o Flow.',
     );
   const before = page.url();
-  const snapshot = await page.evaluate(() => ({
-    language: document.documentElement.lang.slice(0, 32) || null,
-    signIn: [...document.querySelectorAll('a, button')].some((element) =>
-      /^(sign in|entrar|fazer login)$/i.test(element.textContent?.trim() ?? ''),
-    ),
-    composer: Boolean(
-      document.querySelector('.ProseMirror[contenteditable="true"]'),
-    ),
-    grid: Boolean(
-      document.querySelector(
-        'flow-grid, flow-grid-tile-container, .page-container',
-      ),
-    ),
-    busy:
-      Boolean(
-        document.querySelector(
-          'flow-grid-tile-container [role="progressbar"], flow-grid-tile-container flow-progress-indicator, flow-grid-tile-container flow-progress-tile',
+  const snapshot = await page.evaluate(
+    (composerSelector) => ({
+      language: document.documentElement.lang.slice(0, 32) || null,
+      signIn: [...document.querySelectorAll('a, button')].some((element) =>
+        /^(sign in|entrar|fazer login)$/i.test(
+          element.textContent?.trim() ?? '',
         ),
-      ) ||
-      [...document.querySelectorAll('flow-grid-tile-container')].some((tile) =>
-        /(?:^|\s)\d{1,3}\s*%(?:\s|$)/.test(tile.textContent?.trim() ?? ''),
       ),
-  }));
+      composer: Boolean(document.querySelector(composerSelector)),
+      grid: Boolean(
+        document.querySelector(
+          'flow-grid, flow-grid-tile-container, .page-container',
+        ),
+      ),
+      busy:
+        Boolean(
+          document.querySelector(
+            'flow-grid-tile-container [role="progressbar"], flow-grid-tile-container flow-progress-indicator, flow-grid-tile-container flow-progress-tile',
+          ),
+        ) ||
+        [...document.querySelectorAll('flow-grid-tile-container')].some(
+          (tile) =>
+            /(?:^|\s)\d{1,3}\s*%(?:\s|$)/.test(tile.textContent?.trim() ?? ''),
+        ),
+    }),
+    COMPOSER_SELECTOR,
+  );
   if (page.url() !== before)
     throw new FlowBrowserError(
       'page_changed',
@@ -127,10 +132,7 @@ export async function openExistingProject(
     return status;
   const target = `https://flow.google.com/project/${projectId}?hl=en`;
   if (page.url() !== target) {
-    const draft = await page
-      .locator('.ProseMirror[contenteditable="true"]')
-      .allTextContents();
-    if (draft.some((text) => text.trim()))
+    if (await hasPromptDraft(page))
       throw new FlowBrowserError(
         'composer_not_empty',
         'Há um texto no compositor. Preserve ou limpe esse texto manualmente antes de navegar.',

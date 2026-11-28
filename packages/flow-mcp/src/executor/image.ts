@@ -10,6 +10,12 @@ import { observeAction } from './response.js';
 import { attachImage, waitForMedia } from './tiles.js';
 import { exactPrompt } from './prompt.js';
 import type { Checkpoint } from './take-events.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import {
+  FLOW_ACTION_TIMEOUT_MS,
+  FLOW_UPLOAD_TIMEOUT_MS,
+  FLOW_STAGE_SETTLE_MS,
+} from './timing.js';
 
 interface FrameContext {
   page: Page;
@@ -45,6 +51,7 @@ export async function prepareFrame(
   progress('generating');
   await waitForMedia(page, referenceId, 'image', signal);
   await attachImage(page, referenceId, false);
+  await delay(FLOW_STAGE_SETTLE_MS, undefined, { signal });
   return generateFrame(context);
 }
 
@@ -105,10 +112,12 @@ async function uploadReference(
     );
   await page
     .getByRole('button', { name: 'Add media menu', exact: true })
-    .click();
+    .click({ timeout: FLOW_ACTION_TIMEOUT_MS });
   const [fileChooser] = await Promise.all([
-    page.waitForEvent('filechooser', { timeout: 10000 }),
-    page.getByRole('menuitem', { name: 'Upload', exact: true }).click(),
+    page.waitForEvent('filechooser', { timeout: FLOW_UPLOAD_TIMEOUT_MS }),
+    page
+      .getByRole('menuitem', { name: 'Upload', exact: true })
+      .click({ timeout: FLOW_ACTION_TIMEOUT_MS }),
   ]);
   const extension = {
     'image/jpeg': 'jpg',
@@ -122,11 +131,14 @@ async function uploadReference(
       signal.throwIfAborted();
       requireProject(page.url(), command.flow.projectId);
       submitted();
-      await fileChooser.setFiles({
-        name: `flow-${command.attemptId}.${extension}`,
-        mimeType: command.flow.reference.mime,
-        buffer: Buffer.from(bytes),
-      });
+      await fileChooser.setFiles(
+        {
+          name: `flow-${command.attemptId}.${extension}`,
+          mimeType: command.flow.reference.mime,
+          buffer: Buffer.from(bytes),
+        },
+        { timeout: FLOW_UPLOAD_TIMEOUT_MS },
+      );
     },
     signal,
   );
@@ -150,7 +162,7 @@ async function generateFrame({
       submitted();
       await page
         .getByRole('button', { name: 'Start generation', exact: true })
-        .click({ timeout: 10000 });
+        .click({ timeout: FLOW_ACTION_TIMEOUT_MS });
     },
     signal,
   );

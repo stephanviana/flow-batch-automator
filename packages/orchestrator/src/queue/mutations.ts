@@ -12,6 +12,7 @@ import {
 import { queueHash } from './repository.js';
 import { HttpError } from '../security/errors.js';
 import { FlowProgress } from './flow-progress.js';
+import { FLOW_EXECUTION_TIMEOUT_MS } from './flow-timing.js';
 import {
   FlowRetries,
   orderRetryRestriction,
@@ -107,7 +108,7 @@ export class QueueMutations {
           .run(
             now +
               (record.input.executor === 'google-flow'
-                ? 1800000
+                ? FLOW_EXECUTION_TIMEOUT_MS
                 : record.input.simulation.durationMs + 10000),
             message.taskId,
           );

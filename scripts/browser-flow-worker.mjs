@@ -4,13 +4,14 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
 import { installInstructions } from './test-support/instruction-package.mjs';
 import { prepareWorkerOrder } from './browser-flow-worker-order.mjs';
 import { createApp } from '../packages/orchestrator/dist/app.js';
 import { loadConfig } from '../packages/orchestrator/dist/config.js';
+import { FLOW_TAKE_INTERVAL_MS } from '../packages/orchestrator/dist/queue/repository.js';
 import { ExecutorApi } from '../packages/flow-mcp/.cache/test/src/executor/api.js';
 import {
   PROJECT,
@@ -19,6 +20,7 @@ import {
   generationHtml,
   envelope,
 } from '../packages/flow-mcp/.cache/test/browser/generation-fixture.js';
+import { FLOW_STAGE_SETTLE_MS } from '../packages/flow-mcp/dist/executor/timing.js';
 
 const home = await mkdtemp(join(tmpdir(), 'flow-worker-e2e-'));
 const base = 'http://127.0.0.1:4398';
@@ -69,7 +71,10 @@ try {
             contentType: 'application/json',
             body: envelope(url.searchParams.get('rpcids')),
           }
-        : { contentType: 'text/html', body: generationHtml() },
+        : {
+            contentType: 'text/html',
+            body: generationHtml(),
+          },
     );
   });
   await context.route('https://flow-content.google/**', (route) =>
@@ -163,21 +168,28 @@ try {
   });
   assert.equal((await prepared.api(monitorPath)).status, 'in_progress');
   let queue;
-  await eventually(async () => {
-    queue = await api.call('GET', '/api/queue');
-    if (
-      queue.tasks.some((task) => ['failed', 'uncertain'].includes(task.state))
-    )
-      throw new Error(JSON.stringify(queue));
-    const dispatch = (await api.call('GET', '/api/dispatch')).commands[0];
-    if (dispatch?.state === 'blocked')
-      throw new Error(JSON.stringify(dispatch));
-    return (
-      queue.tasks.length === 3 &&
-      queue.tasks.every((task) => task.state === 'completed')
-    );
-  }, 65000);
+  await eventually(
+    async () => {
+      queue = await api.call('GET', '/api/queue');
+      if (
+        queue.tasks.some((task) => ['failed', 'uncertain'].includes(task.state))
+      )
+        throw new Error(JSON.stringify(queue));
+      const dispatch = (await api.call('GET', '/api/dispatch')).commands[0];
+      if (dispatch?.state === 'blocked')
+        throw new Error(JSON.stringify(dispatch));
+      return (
+        queue.tasks.length === 3 &&
+        queue.tasks.every((task) => task.state === 'completed')
+      );
+    },
+    2 * FLOW_TAKE_INTERVAL_MS + 4 * FLOW_STAGE_SETTLE_MS + 60000,
+  );
   const details = [];
+  assert.equal(
+    new Set(queue.tasks.map((task) => dirname(task.result.outputFile))).size,
+    1,
+  );
   for (const task of queue.tasks) {
     assert.equal(task.result.simulated, false);
     assert.equal(typeof task.result.downloadId, 'string');
@@ -185,6 +197,18 @@ try {
       taskId: task.id,
     });
     details.push(detail);
+    const frame = detail.checkpoints.find((entry) =>
+      ['image_generated', 'image_reused'].includes(entry.checkpoint.stage),
+    );
+    const submitted = detail.checkpoints.find(
+      (entry) => entry.checkpoint.stage === 'video_submitted',
+    );
+    assert.ok(submitted.at - frame.at >= FLOW_STAGE_SETTLE_MS);
+    const uploaded = detail.checkpoints.find(
+      (entry) => entry.checkpoint.stage === 'reference_uploaded',
+    );
+    if (uploaded) assert.ok(frame.at - uploaded.at >= FLOW_STAGE_SETTLE_MS);
+
     assert.equal(detail.checkpoints.length, task.take === '01-Gancho' ? 5 : 4);
     assert.deepEqual(
       detail.input.original,
@@ -203,7 +227,7 @@ try {
     assert.ok(
       details[index].attempts[0].startedAt -
         details[index - 1].attempts[0].finishedAt >=
-        15000,
+        FLOW_TAKE_INTERVAL_MS,
     );
   assert.deepEqual(await page.evaluate(() => globalThis.counts), {
     images: 1,
@@ -240,7 +264,7 @@ try {
     videos: 3,
   });
   console.log(
-    'Native worker E2E: explicit /connect approval, panel order, checkout, monitoring during pause and resume, authorized dispatch, project creation, signed API/WebSocket v9, shared image, 15s cooldown, three Chrome-confirmed MP4s reported by monitoring, and revocation without replay passed with synthetic Flow responses.',
+    `Native worker E2E: explicit /connect approval, panel order, checkout, monitoring during pause and resume, authorized dispatch, project creation, signed API/WebSocket v9, shared image, ${FLOW_TAKE_INTERVAL_MS / 1000}s cooldown, three Chrome-confirmed MP4s reported by monitoring, and revocation without replay passed with synthetic Flow responses.`,
   );
 } finally {
   await stopWorker();

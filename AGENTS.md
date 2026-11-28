@@ -185,7 +185,10 @@ Qualquer geração paga exige autorização específica no chat.
   confirmação explícita em /connect e protocolo v9. A chave local é própria da
   aplicação, protegida por permissão 0600 em POSIX; não é credencial do Google.
   Novos takes usam driver=browser-ui, seed=null e maxVideoCredits=25; preservar
-  seeds e contratos anteriores. Conferir opções e cotação antes do envio: imagem
+  seeds e contratos anteriores. A preparação aguarda 10 s entre etapas e a fila
+  aguarda 45 s após cada download confirmado. A conferência do prompt tem limite
+  de 10 s, controles de 30 s, upload de 60 s, recibos de 180 s e vídeo de 15 minutos.
+  Conferir opções e cotação antes do envio: imagem
   exige zero créditos; vídeo respeita o limite registrado. Downloads exigem GUID
   e conclusão do Chrome, tamanho correspondente e MP4, sem sobrescrever destinos.
   Locks de worker e de operação do navegador impedem concorrência; interrupções
@@ -291,7 +294,7 @@ mudanças apenas documentais não exigem criar testes de código.
   repetidos, navegação, configurações, prompts, reutilização e download com GUID
   em Chromium isolado com páginas e respostas sintéticas.
   O E2E do worker usa a porta 4398 e pedido sintético pelo painel até três MP4s,
-  intervalo de 15 segundos e revogação sem reenvio. Exige build do workspace.
+  intervalo de 45 segundos e revogação sem reenvio. Exige build do workspace.
   Não comprova login ou integração com o serviço real do Google.
 - `pnpm library init [PASTA]`, `seed [PASTA]`, `import [PASTA] ARQUIVO.MD_OU_JSON`,
   `export [PASTA] DESTINO.MD_OU_JSON`, `validate [PASTA]`, `convert [PASTA]`, `split [PASTA] [--preserve-originals]` e
@@ -372,7 +375,7 @@ mudanças apenas documentais não exigem criar testes de código.
   tentativa anterior, a autorização usa zero imagens e um vídeo, via
   `image_reused` com o próprio take como origem. Use o último checkpoint
   `image_generated` válido do próprio take e pare se a imagem não puder ser
-  confirmada no Flow. Aguarde 15 s entre o download confirmado de um
+  confirmada no Flow. Aguarde 45 s entre o download confirmado de um
   take e o início do próximo take real. Preserve entrada, tentativas e autorizações
   anteriores. Repetição automática exige autorização prévia do pedido, limite de
   uma tentativa extra por take e falha comprovadamente anterior ao envio. Não gerar novamente quando o vídeo

@@ -13,12 +13,15 @@ import { BatchStore } from '../persistence/batches.js';
 import { VISIBLE_QUEUE_TASK } from './visibility.js';
 import { FlowImages } from './flow-images.js';
 import { FlowRetries } from './flow-retries.js';
+import {
+  FLOW_TAKE_INTERVAL_MS,
+  FLOW_DISPATCH_TIMEOUT_MS,
+} from './flow-timing.js';
+export { FLOW_TAKE_INTERVAL_MS } from './flow-timing.js';
 
 export function queueHash(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
-
-export const FLOW_TAKE_INTERVAL_MS = 15000;
 
 export class QueueRepository {
   constructor(readonly database: QueueDatabase) {}
@@ -298,7 +301,10 @@ export class QueueRepository {
           number,
           attemptId,
           connectionId,
-          now + (record.input.executor === 'google-flow' ? 300000 : 5000),
+          now +
+            (record.input.executor === 'google-flow'
+              ? FLOW_DISPATCH_TIMEOUT_MS
+              : 5000),
           now,
           id,
         );

@@ -137,6 +137,12 @@ export class ProfileBrowser {
         '--remote-debugging-port=0',
         '--no-first-run',
         '--no-default-browser-check',
+        '--disable-background-timer-throttling',
+        '--disable-backgrounding-occluded-windows',
+        '--disable-renderer-backgrounding',
+        ...(process.platform === 'win32'
+          ? ['--disable-features=CalculateNativeWinOcclusion']
+          : []),
         'https://flow.google.com/?hl=en',
       ],
       { detached: true, stdio: 'ignore' },

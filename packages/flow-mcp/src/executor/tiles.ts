@@ -1,6 +1,10 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Locator, Page } from 'playwright-core';
 import { ExecutionError } from './errors.js';
+import {
+  FLOW_ACTION_TIMEOUT_MS,
+  FLOW_CONTROL_READY_TIMEOUT_MS,
+} from './timing.js';
 
 export function mediaTile(page: Page, mediaId: string): Locator {
   // IDs were validated by the protocol before they can reach this selector.
@@ -51,15 +55,10 @@ export async function attachImage(
   frame: boolean,
 ): Promise<void> {
   const tile = mediaTile(page, mediaId);
-  if ((await tile.count()) !== 1)
-    throw new ExecutionError(
-      'source_image_unconfirmed',
-      'A imagem de origem não está identificada de forma única no projeto.',
-      true,
-    );
-  const thumbnail = await tile
-    .locator('img[data-media-id]')
-    .getAttribute('src');
+  const thumbnail =
+    (await tile.count()) === 1
+      ? await tile.locator('img[data-media-id]').getAttribute('src')
+      : null;
   await page
     .getByRole('button', {
       name: frame ? 'Start' : 'Add ingredients to the prompt box',
@@ -67,14 +66,14 @@ export async function attachImage(
     })
     .click();
   const picker = page.getByRole('listbox', { name: 'Asset list', exact: true });
-  await picker.waitFor({ state: 'visible', timeout: 10000 });
+  await picker.waitFor({ state: 'visible', timeout: FLOW_ACTION_TIMEOUT_MS });
   const options = picker.getByRole('option');
   await options
     .first()
-    .waitFor({ state: 'visible', timeout: 5000 })
+    .waitFor({ state: 'visible', timeout: FLOW_CONTROL_READY_TIMEOUT_MS })
     .catch(() => {});
 
-  const deadline = Date.now() + 3000;
+  const deadline = Date.now() + FLOW_CONTROL_READY_TIMEOUT_MS;
   let match: { index: number; stats: string } | null = null;
   let lastStats = '0 opções no seletor';
   while (Date.now() < deadline) {
@@ -124,6 +123,11 @@ export async function attachImage(
           });
           if (ownId === targetId || childIds.includes(targetId) || srcMatchesId)
             idIndices.push(index);
+          if (
+            (ownId && ownId !== targetId) ||
+            childIds.some((id) => id && id !== targetId)
+          )
+            return;
           if (input.thumbnail && srcs.includes(input.thumbnail))
             exactSrcIndices.push(index);
           if (targetNorm && srcs.some((src) => normalize(src) === targetNorm))
@@ -131,8 +135,10 @@ export async function attachImage(
         });
         const stats = `${entries.length} opções, ${idIndices.length} por ID, ${exactSrcIndices.length} por URL exata, ${normSrcIndices.length} por URL base`;
         const index =
-          idIndices.length === 1
-            ? idIndices[0]!
+          idIndices.length > 0
+            ? idIndices.length === 1
+              ? idIndices[0]!
+              : -1
             : exactSrcIndices.length === 1
               ? exactSrcIndices[0]!
               : normSrcIndices.length === 1

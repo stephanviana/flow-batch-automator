@@ -10,8 +10,12 @@ import { FlowBrowserError } from '../contracts.js';
 import { openExistingProject, requireIdleProject } from '../session.js';
 import { AttemptReceipts } from './receipts.js';
 import { ExecutionError } from './errors.js';
+import { ensureBrowserRendering } from './browser-visibility.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { FLOW_ACTION_TIMEOUT_MS, FLOW_STAGE_SETTLE_MS } from './timing.js';
 
 import { executeVideo } from './video-generation.js';
+import { promptEditor, hasPromptDraft } from '../composer.js';
 import { prepareFrame } from './image.js';
 import type { Emit, Checkpoint } from './take-events.js';
 
@@ -73,6 +77,7 @@ export class BrowserTakeExecutor {
         checkpoint,
       );
       phase = 'video';
+      await delay(FLOW_STAGE_SETTLE_MS, undefined, { signal });
       const result = await executeVideo(
         page,
         this.home,
@@ -153,16 +158,15 @@ export class BrowserTakeExecutor {
         'Abra o projeto no Chrome dedicado.',
         true,
       );
+    await ensureBrowserRendering(page);
     await openExistingProject(page, command.flow.projectId);
     const language = await page.evaluate(() => document.documentElement.lang);
     if (command.attemptNumber > 1 || !/^en\b/i.test(language))
       await page.goto(
         `https://flow.google.com/project/${command.flow.projectId}?hl=en`,
-        { waitUntil: 'domcontentloaded', timeout: 20000 },
+        { waitUntil: 'domcontentloaded', timeout: FLOW_ACTION_TIMEOUT_MS },
       );
-    await page
-      .locator('.ProseMirror[contenteditable="true"]')
-      .waitFor({ state: 'visible', timeout: 20000 });
+    await promptEditor(page);
     await requireIdleProject(page, command.flow.projectId);
     const agent = page.getByRole('button', { name: /^(Flow )?Agent$/ });
     if (
@@ -170,13 +174,7 @@ export class BrowserTakeExecutor {
       (await agent.getAttribute('aria-pressed')) === 'true'
     )
       await agent.click();
-    if (
-      (
-        await page
-          .locator('.ProseMirror[contenteditable="true"]')
-          .allTextContents()
-      ).some((text) => text.trim())
-    )
+    if (await hasPromptDraft(page))
       throw new ExecutionError(
         'composer_not_empty',
         'Há um texto no compositor. Preserve-o antes de executar a fila.',

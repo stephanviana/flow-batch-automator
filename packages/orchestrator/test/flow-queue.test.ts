@@ -9,7 +9,10 @@ import {
 } from '@flow-batch/protocol';
 import { queueFixture, taskInput } from './queue-support.js';
 import { flowInput } from './flow-support.js';
-import { QueueRepository } from '../src/queue/repository.js';
+import {
+  QueueRepository,
+  FLOW_TAKE_INTERVAL_MS,
+} from '../src/queue/repository.js';
 
 test('real queue requires v4 capability, records original materials and allows one attempt only', async (t) => {
   const f = await queueFixture(t);
@@ -172,17 +175,23 @@ test('real completion requires ordered, fenced checkpoints and matching download
   const reopened = new QueueRepository(f.queueDatabase);
   assert.equal(
     reopened.nextDispatchAt(f.queueDatabase.task(next.id)),
-    finishedAt + 15_000,
+    finishedAt + FLOW_TAKE_INTERVAL_MS,
   );
   assert.equal(
     reopened.nextDispatchAt(f.queueDatabase.task(simulation.id)),
     finishedAt,
   );
   assert.equal(
-    reopened.claim(next.id, connectionId, finishedAt + 14_999),
+    reopened.claim(
+      next.id,
+      connectionId,
+      finishedAt + FLOW_TAKE_INTERVAL_MS - 1,
+    ),
     undefined,
   );
-  assert.ok(reopened.claim(next.id, connectionId, finishedAt + 15_000));
+  assert.ok(
+    reopened.claim(next.id, connectionId, finishedAt + FLOW_TAKE_INTERVAL_MS),
+  );
 });
 
 test('unknown Flow outcome pauses dispatch until review, and a new authorization funds exactly one attempt', async (t) => {

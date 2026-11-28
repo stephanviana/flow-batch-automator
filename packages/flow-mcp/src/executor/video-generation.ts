@@ -14,6 +14,7 @@ import { observeAction } from './response.js';
 import { observeVideo } from './video.js';
 import { downloadClip } from './download.js';
 import type { Checkpoint } from './take-events.js';
+import { FLOW_ACTION_TIMEOUT_MS } from './timing.js';
 
 export async function executeVideo(
   page: Page,
@@ -51,7 +52,7 @@ export async function executeVideo(
           submitted();
           await page
             .getByRole('button', { name: 'Start generation', exact: true })
-            .click({ timeout: 10000 });
+            .click({ timeout: FLOW_ACTION_TIMEOUT_MS });
         },
         signal,
       );

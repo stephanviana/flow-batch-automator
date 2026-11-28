@@ -10,7 +10,9 @@ import type { ProfileBrowser } from '../browser.js';
 import { inspectSession, openExistingProject } from '../session.js';
 import { projectFromUrl } from '../contracts.js';
 import type { ExecutorApi } from './api.js';
+import { hasPromptDraft } from '../composer.js';
 import { ExecutionError } from './errors.js';
+import { ensureBrowserRendering } from './browser-visibility.js';
 
 const receiptSchema = z.strictObject({
   clientId: z.uuid(),
@@ -95,6 +97,7 @@ async function prepareReservedBatch(
       'Abra o Flow no Chrome dedicado antes de processar o pedido.',
       true,
     );
+  await ensureBrowserRendering(page);
   if (batch.status === 'ready' && batch.projectId) {
     await openExistingProject(page, batch.projectId);
     return batch;
@@ -108,13 +111,7 @@ async function prepareReservedBatch(
   const status = await inspectSession(page);
   if (status.phase === 'busy' || status.phase === 'login-required')
     throw new ExecutionError('project_not_ready', status.message, true);
-  if (
-    (
-      await page
-        .locator('.ProseMirror[contenteditable="true"]')
-        .allTextContents()
-    ).some((text) => text.trim())
-  )
+  if (await hasPromptDraft(page))
     throw new ExecutionError(
       'composer_not_empty',
       'Há um texto no compositor; preserve-o antes de processar o pedido.',

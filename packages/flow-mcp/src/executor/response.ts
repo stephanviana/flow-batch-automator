@@ -5,6 +5,7 @@ import {
   type FlowRpcValue,
 } from '@flow-batch/protocol';
 import { ExecutionError } from './errors.js';
+import { FLOW_RESPONSE_TIMEOUT_MS } from './timing.js';
 
 export function flowResponseRpcIds(response: Response): string[] {
   const url = new URL(response.url());
@@ -133,7 +134,7 @@ export async function observeAction(
       if (flowResponseRpcIds(response).includes(request.rpcId))
         resolve(response);
     };
-    const timeout = setTimeout(fail, 120000);
+    const timeout = setTimeout(fail, FLOW_RESPONSE_TIMEOUT_MS);
     page.on('response', receive);
     page.once('close', fail);
     signal.addEventListener('abort', fail, { once: true });

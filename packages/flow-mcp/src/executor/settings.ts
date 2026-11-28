@@ -2,6 +2,11 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { Locator, Page } from 'playwright-core';
 import type { FlowSettings } from '@flow-batch/protocol';
 import { ExecutionError } from './errors.js';
+import { ensureBrowserRendering } from './browser-visibility.js';
+import {
+  FLOW_ACTION_TIMEOUT_MS,
+  FLOW_CONTROL_READY_TIMEOUT_MS,
+} from './timing.js';
 
 export interface GenerationSettings {
   kind: 'image' | 'video';
@@ -51,10 +56,23 @@ async function isRadioSelected(target: Locator): Promise<boolean> {
   });
 }
 
-async function selectRadio(target: Locator, name: string): Promise<void> {
+async function selectRadio(
+  target: Locator,
+  name: string,
+  missingCode = 'flow_setting_missing',
+): Promise<void> {
+  await target
+    .waitFor({ state: 'visible', timeout: FLOW_CONTROL_READY_TIMEOUT_MS })
+    .catch(() => {
+      throw new ExecutionError(
+        missingCode,
+        `A interface não oferece a opção registrada: ${name}.`,
+        true,
+      );
+    });
   if (await isRadioSelected(target)) return;
-  await target.click({ timeout: 5000 });
-  const deadline = Date.now() + 2000;
+  await target.click({ timeout: FLOW_ACTION_TIMEOUT_MS });
+  const deadline = Date.now() + 5000;
   while (Date.now() < deadline) {
     if (await isRadioSelected(target)) return;
     await delay(50);
@@ -68,13 +86,36 @@ async function selectRadio(target: Locator, name: string): Promise<void> {
 
 async function radio(page: Page, name: string): Promise<void> {
   const target = page.getByRole('radio', { name, exact: true });
-  if ((await target.count()) !== 1)
-    throw new ExecutionError(
-      'flow_setting_missing',
-      `A interface não oferece a opção registrada: ${name}.`,
-      true,
-    );
   await selectRadio(target, name);
+}
+
+async function closeSettings(page: Page): Promise<void> {
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  const deadline = Date.now() + 5000;
+  const escapeDeadline = Date.now() + 500;
+  let toggled = false;
+  while (Date.now() < deadline) {
+    const visible = await Promise.all(
+      ['Image', 'Video'].map((name) =>
+        page.getByRole('radio', { name, exact: true }).count(),
+      ),
+    );
+    if (visible.every((count) => count === 0)) return;
+    if (!toggled && Date.now() >= escapeDeadline) {
+      toggled = true;
+      await page
+        .getByRole('button', { name: 'Settings trigger', exact: true })
+        .click({ timeout: 2000 })
+        .catch(() => {});
+    }
+    await delay(50);
+  }
+  throw new ExecutionError(
+    'flow_settings_close_unconfirmed',
+    'O fechamento das configurações não foi confirmado. Confira o painel do Flow antes de continuar.',
+    true,
+  );
 }
 
 function escapeRegex(value: string): string {
@@ -101,7 +142,7 @@ async function model(page: Page, name: string): Promise<void> {
   const choices = page.getByRole('menuitem');
   await choices
     .first()
-    .waitFor({ state: 'visible', timeout: 5000 })
+    .waitFor({ state: 'visible', timeout: FLOW_CONTROL_READY_TIMEOUT_MS })
     .catch(() => {});
   const labels = await choices.allTextContents();
   const indices = labels
@@ -126,9 +167,18 @@ export async function applyGenerationSettings(
   page: Page,
   settings: GenerationSettings,
 ): Promise<number> {
+  await ensureBrowserRendering(page);
   await page
     .getByRole('button', { name: 'Settings trigger', exact: true })
-    .click();
+    .click({ timeout: FLOW_ACTION_TIMEOUT_MS })
+    .catch(() => {
+      throw new ExecutionError(
+        'flow_settings_unavailable',
+        'O painel de configurações não pôde ser aberto. Nenhuma geração desta etapa foi enviada.',
+        true,
+      );
+    });
+  let confirmed = false;
   try {
     await radio(page, settings.kind === 'image' ? 'Image' : 'Video');
     if (settings.kind === 'video') await radio(page, 'Frames');
@@ -138,13 +188,11 @@ export async function applyGenerationSettings(
       const resolution = page.getByRole('radio', {
         name: new RegExp(`^${settings.resolution}(?:\\s|$)`),
       });
-      if ((await resolution.count()) !== 1)
-        throw new ExecutionError(
-          'flow_resolution_missing',
-          'A resolução registrada não está disponível.',
-          true,
-        );
-      await selectRadio(resolution, settings.resolution);
+      await selectRadio(
+        resolution,
+        settings.resolution,
+        'flow_resolution_missing',
+      );
     }
     if (settings.duration) await radio(page, `${settings.duration}s`);
     await radio(page, 'x1');
@@ -162,9 +210,10 @@ export async function applyGenerationSettings(
         'O custo não foi confirmado.',
         true,
       );
+    confirmed = true;
     return credits;
   } finally {
-    await page.keyboard.press('Escape');
-    await page.keyboard.press('Escape');
+    if (confirmed) await closeSettings(page);
+    else await closeSettings(page).catch(() => {});
   }
 }

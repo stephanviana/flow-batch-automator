@@ -1,9 +1,13 @@
 import type { Page } from 'playwright-core';
 import { ExecutionError } from './errors.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { promptEditor } from '../composer.js';
+import { FLOW_ACTION_TIMEOUT_MS, FLOW_PROMPT_SETTLE_MS } from './timing.js';
 
 // Read editing structure, not layout: innerText adds extra blank lines around
 // browser-created divs, while textContent drops paragraph boundaries entirely.
 export function composerText(element: HTMLElement): string {
+  if (element instanceof HTMLTextAreaElement) return element.value;
   const block = (node: Node): boolean =>
     node instanceof HTMLElement &&
     /^(P|DIV|H[1-6]|LI|BLOCKQUOTE)$/.test(node.tagName);
@@ -30,18 +34,16 @@ export function composerText(element: HTMLElement): string {
 }
 
 export async function exactPrompt(page: Page, text: string): Promise<void> {
-  const composer = page.locator('.ProseMirror[contenteditable="true"]');
-  if ((await composer.count()) !== 1)
-    throw new ExecutionError(
-      'composer_ambiguous',
-      'O compositor não foi identificado de forma única.',
-      true,
-    );
-  await composer.fill(text);
-  if ((await composer.evaluate(composerText)) !== text)
-    throw new ExecutionError(
-      'prompt_changed',
-      'A interface não preservou o texto preparado. Nenhuma geração será enviada com texto diferente.',
-      true,
-    );
+  const composer = await promptEditor(page);
+  await composer.fill(text, { timeout: FLOW_ACTION_TIMEOUT_MS });
+  const deadline = Date.now() + FLOW_PROMPT_SETTLE_MS;
+  while (Date.now() < deadline) {
+    if ((await composer.evaluate(composerText)) === text) return;
+    await delay(100);
+  }
+  throw new ExecutionError(
+    'prompt_changed',
+    'A interface não preservou o texto preparado. Nenhuma geração será enviada com texto diferente.',
+    true,
+  );
 }

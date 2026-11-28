@@ -229,6 +229,13 @@ protocolo v9. Sua chave local fica em `executor-identity.json` na pasta de estad
 com permissão 0600 nos sistemas POSIX; ela não contém credenciais do Google.
 As credenciais do Flow permanecem no perfil do Chrome. Operações que navegam ou
 percorrem a grade reservam o navegador para não interferir em um take ativo.
+O Chrome controlado mantém timers e renderização quando sua janela fica coberta;
+no Windows, a detecção de oclusão é desativada somente nessa inicialização do
+perfil dedicado. Isso evita que verificações de clique parem sem quadros de
+animação. O login manual mantém a abertura normal do Chrome.
+Antes de interagir com o projeto e abrir as configurações, o executor restaura
+uma janela minimizada e confirma um quadro visível. Se o Chrome não renderizar,
+a etapa para antes de enviar geração.
 Após interrupção com lock persistente, confira o processo e a fila antes de
 qualquer remoção manual; não há retomada automática de gerações.
 
@@ -239,6 +246,11 @@ antes de enviar, exige custo zero para imagem e limita o vídeo a 25 créditos
 por take. Se uma opção ou cotação não puder ser confirmada, interrompe o envio.
 Os prompts são preservados sem edição. Imagens reutilizadas são conferidas pelo ID;
 não existe geração de substituição.
+
+A pausa entre etapas de preparação é de 10 segundos e o intervalo após cada
+MP4 confirmado é de 45 segundos. Controles aguardam até 30 segundos, o upload
+até 60 segundos e o recibo de rede até 180 segundos. A conferência do prompt
+termina ao confirmar o texto exato, com limite de 10 segundos.
 
 O download precisa dos eventos de início e conclusão do Chrome, com GUID, e de
 um arquivo MP4 com tamanho correspondente. Os arquivos vão para `~/Downloads/Flow/Videos/...`
@@ -344,7 +356,12 @@ O executor continua em segundo plano enquanto o app e o Chrome dedicado estivere
 
 A pausa fica gravada no orquestrador, inclusive após reconexão. Ela impede novos
 takes e novas reservas de criação de projeto. Uma tentativa ativa pode terminar.
-A fila executa um take por vez e espera 15 segundos após um download confirmado.
+A fila executa um take por vez e espera 45 segundos após um download confirmado.
+
+As interações com o editor aguardam até 30 segundos, o upload até 60 segundos e
+a resposta de envio até 3 minutos. Há 10 segundos de estabilização entre o upload
+e a geração da imagem e entre a imagem confirmada e o envio do vídeo. Esses prazos
+dão margem ao carregamento; não autorizam reenvios nem garantem aceitação pelo Flow.
 
 Ao pedir “Prepare o pedido 12” ou autorizar a execução de uma preparação, o
 agente deve acompanhar por padrão no mesmo chat. Isso também vale para novas
@@ -370,6 +387,14 @@ A conclusão exige confirmação do download pelo Chrome. O histórico registra
 as tentativas, as autorizações e as etapas de geração.
 
 ### Falhas e revisão
+
+O executor aguarda os controles de configuração aparecerem e confirma o
+fechamento do painel antes de continuar. Uma opção ausente ou um painel que
+não fecha interrompe a etapa antes do envio da geração correspondente.
+
+A identificação do prompt aceita editor rico e textarea e interrompe a etapa
+se houver ambiguidade. O seletor de mídia aceita o ID exato mesmo sem miniatura
+na grade visível.
 
 Confira o projeto e os downloads antes de resolver um resultado incerto pelo chat.
 `flow_resolve_take` registra falha confirmada ou ausência de envio. Um envio confirmado
@@ -510,7 +535,7 @@ exigem autorização específica e validação própria.
 
 `test:browser:flow-mcp` também percorre um pedido sintético pelo painel, checkout,
 preparação, despacho autorizado, criação de projeto, imagem compartilhada e três
-downloads confirmados pelo Chrome. Confere intervalo de 15 segundos e revogação
+downloads confirmados pelo Chrome. Confere intervalo de 45 segundos e revogação
 sem reenvio. Usa API isolada na porta 4398 e diretórios temporários; exige build
 atualizado do workspace.
 

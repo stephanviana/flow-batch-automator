@@ -1,0 +1,3 @@
+export const FLOW_TAKE_INTERVAL_MS = 45_000;
+export const FLOW_DISPATCH_TIMEOUT_MS = 10 * 60_000;
+export const FLOW_EXECUTION_TIMEOUT_MS = 40 * 60_000;
