@@ -7,7 +7,7 @@ Prefira as ferramentas do MCP local. Use `flow_list_orders`, `flow_show_order`,
 `flow_checkout`, `flow_renew` e `flow_publish`; leia integralmente o contexto da
 biblioteca e os materiais retornados. O agente cria os textos; o servidor valida
 e compila. Trabalhe em uma pasta de produção fora do código da aplicação.
-Não analise código, containers ou testes para preparar pedidos. Erros de contrato
+Não analise código, serviços internos ou testes para preparar pedidos. Erros de contrato
 ou campos devem ser reportados a partir do diagnóstico da API.
 O pedido direto “prepare o pedido N” inclui execução dos números selecionados.
 Use `flow_publish` com `execute=true` e `userAuthorized=true`, sem aprovação

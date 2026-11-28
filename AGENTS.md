@@ -42,7 +42,8 @@ A biblioteca criativa versionada está em `instrucoes/`: base.md e oito arquivos
 `formatos/*.md`. `pnpm library seed [PASTA]` inicia a edição do checkout
 na pasta escolhida apenas quando nova ou com scaffold modular vazio sem capturas.
 Conteúdo local existente, incompleto ou legado é preservado. O runtime usa
-somente LIBRARY_DIR (Compose: FLOW_LIBRARY_DIR).
+somente LIBRARY_DIR; o desktop resolve FLOW_LIBRARY_DIR ou LIBRARY_DIR
+para esse caminho antes de iniciar o orquestrador.
 Atualizar o software não sincroniza instruções. Preserve os textos ao formatar.
 Metadados instrucoes.json, .historico/, .rascunhos/ e temporários são locais,
 ignorados no Git; capturas não são cache descartável. biblioteca.json migra por
@@ -71,7 +72,7 @@ necessários, sem buscar conteúdo no código. A CLI e o MCP entregam o mesmo
 contexto e os mesmos materiais verificados. O compilador não invoca IA.
 
 Para operação, trabalhe fora do repositório e leia o contexto integral retornado
-pelo MCP. Não investigue código ou containers durante uma preparação. As skills
+pelo MCP. Não investigue código ou serviços internos durante uma preparação. As skills
 em `skills/` são orientações técnicas para operar o MCP; a análise criativa e as
 regras de copy, imagem, animação e clonagem pertencem à biblioteca local configurada.
 O vídeo de clonagem é analisado pelo agente ativo; MP4 até 64 MB e imagens/documentos
@@ -168,15 +169,16 @@ Qualquer geração paga exige autorização específica no chat.
   Node de execução.
 - `packages/orchestrator`: Fastify, configuração Zod, persistência `node:sqlite`
   e rotas HTTP. Separe configuração, persistência, comunicação e segurança.
-  O modo de execução suportado é o Compose da raiz. O conector MCP fica em
-  `src/mcp`. O registro Codex usa `smol-toml`, com backup autorizado e preservação
-  dos valores. Desenvolvimento e testes podem iniciar Node no host.
+  Executa nativamente dentro do app desktop. O conector MCP fica em `src/mcp`
+  e depende da API local do app. O registro Codex usa `smol-toml`, com backup
+  autorizado e preservação dos valores. Desenvolvimento e testes podem iniciar
+  o orquestrador com Node no host.
 - `packages/desktop`: Electron 45.4.1 (`BrowserWindow` + `WebContentsView`, `preload.cjs` com `contextIsolation`, `sandbox` e `nodeIntegration: false`) executando nativamente no Windows o orquestrador, SQLite (`node:sqlite` embutido), biblioteca local, executor `flow-mcp` (com perfis isolados e login Chrome sem automação) e instalador unificado dos MCPs `flow-batch` e `flow-browser`. Empacotamento Windows em `packages/desktop/release/` via `pnpm desktop:dist:win`.
 - `packages/flow-mcp`: MCP stdio do Flow e executor local com TypeScript estrito,
   MCP SDK 2.4.0, Playwright Core 1.64.1 e Zod 4.6.7, mantidos neste workspace.
   Chrome com perfil dedicado, consulta de sessão, abertura de projeto existente
   e confirmação de imagens por ID. Executa junto ao Chrome,
-  fora do Compose; Node e Chrome devem rodar no mesmo sistema operacional.
+  como processos nativos; Node e Chrome devem rodar no mesmo sistema operacional.
   Login real usa Chrome comum, sem CDP ou Playwright durante a entrada de
   credenciais. Após o usuário concluir e fechar a janela manual, flow:connect
   abre o mesmo perfil e conecta o controle. Chrome for Testing fica restrito
@@ -204,7 +206,6 @@ Qualquer geração paga exige autorização específica no chat.
   e conclusão do Chrome, tamanho correspondente e MP4, sem sobrescrever destinos.
   Locks de worker e de operação do navegador impedem concorrência; interrupções
   exigem revisão, sem remover locks ou repetir gerações automaticamente.
-- Docker Compose: orquestrador com volume persistente.
 - `shared/styles/theme.css`: base visual compartilhada pelo orquestrador e pelo
   `packages/desktop`, copiada nos dois builds. Estilos específicos ficam em cada camada.
 - Antes de implementar, confira o estado real do repositório e os contratos
@@ -274,11 +275,10 @@ mudanças apenas documentais não exigem criar testes de código.
   Instalação não prepara pedidos, não consome créditos e não encerra clientes.
 - `pnpm mcp:install codex`: registra o conector em `CODEX_HOME/config.toml`
   ou `~/.codex/config.toml`, preservando os demais servidores e valores.
-- `docker compose up -d --build` inicia/atualiza a aplicação em container.
-  `docker compose down` para preservando o volume. Configure `FLOW_LIBRARY_DIR`
-  no `.env` ignorado pelo Git.
-  O Dockerfile da raiz instala versões fixadas pelo pnpm dentro da imagem e
-  prepara dependências de produção; não copia módulos do host.
+- A operação usa o app desktop e os conectores MCP. O app inicia a API local
+  e mantém SQLite, materiais, biblioteca e estado do executor em `~/.flow-batch`
+  por padrão, com downloads em `~/Downloads/Flow/Videos/`.
+  Configure caminhos pelo ambiente nativo; `.env` não é carregado automaticamente.
   Não instalar/desinstalar pacotes globais nem migrar instalações anteriores
   automaticamente durante manutenção do código.
 - `pnpm desktop:dev`: abre o app desktop Electron no ambiente atual.
@@ -337,28 +337,23 @@ mudanças apenas documentais não exigem criar testes de código.
 - `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm lint`, `pnpm test`,
   `pnpm build`, `pnpm format:check`, `pnpm check`.
 - `pnpm dev`: servidor no host somente para desenvolvimento.
-- `docker compose config --quiet` / `pnpm test:docker`: configuração e integração
-  em Compose isolado, com projeto, imagens, volume e porta sintéticos próprios.
-  Não reutilizar imagens, porta ou dados da instalação em uso.
 - `pnpm test:browser:cloning`: pedidos e clonagem no painel com mídias sintéticas.
-- `docker compose up -d --build` / `docker compose down`: atualizar/iniciar/parar.
 
 ## Segurança e persistência
 
 - Criar qualquer backup exige permissão explícita do usuário, inclusive cópias
   preventivas e backups automáticos disparados por scripts ou ferramentas.
   Autorizar uma atualização, instalação ou correção não autoriza criar backups.
-- Não alterar configurações globais de Windows, WSL, Docker ou Chrome.
+- Não alterar configurações globais de Windows, WSL, Chrome ou outras ferramentas do sistema.
 - Identifique instalações existentes antes de agir e preserve seus dados;
-  caminhos específicos da instalação pertencem ao `.env` local ou ao perfil
-  `~/.flow-batch/`.
-- Servidor em `0.0.0.0` no container e publicação somente em `127.0.0.1:4319`.
-  Execute sem privilégios, com raiz somente para leitura e volume SQLite próprio.
-- SQLite com WAL, foreign keys, busy timeout, temporários em memória para a raiz
-  somente leitura do container, migrações transacionais versionadas
-  e encerramento limpo. Não usar `docker compose down -v` como parada normal.
-- Materiais importados ficam no volume persistente local; não montar pastas
-  arbitrárias do Windows no servidor.
+  caminhos específicos da instalação pertencem ao ambiente do processo nativo
+  ou ao perfil `~/.flow-batch/`. Preservar dados de instalações anteriores.
+- Servidor nativo somente em `127.0.0.1`, porta padrão `4319`, no contexto
+  do usuário local. Fechar o app encerra o servidor e o worker sem apagar dados.
+- SQLite com WAL, foreign keys, busy timeout, temporários em memória,
+  migrações transacionais versionadas e encerramento limpo.
+- Materiais importados ficam no armazenamento persistente administrado pelo app.
+  Não mover, apagar ou migrar dados, perfis ou downloads sem autorização específica.
 - Healthchecks não expõem caminhos, arquivos ou credenciais. Valide Host e
   Origin; não habilite CORS indiscriminadamente. Gestão local exige sessão
   HttpOnly/SameSite, cabeçalho próprio e confirmação explícita em `/connect`.
@@ -421,7 +416,7 @@ mudanças apenas documentais não exigem criar testes de código.
   apagar dados ou alterar configurações globais.
 - Preserve licenças e atribuições do código incorporado, conforme `THIRD_PARTY_NOTICES.md`.
 - Testes não usam perfil pessoal do Chrome. Validação Windows/Chrome real deve
-  ser registrada separadamente de testes HTTP e containers.
+  ser registrada separadamente de testes HTTP e do runtime sintético do desktop.
 
 Antes de concluir uma entrega ou criar um commit solicitado, execute as
 verificações pertinentes disponíveis. Informe o que foi validado e o que ficou

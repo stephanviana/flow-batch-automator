@@ -15,6 +15,7 @@ test('invalid configuration is rejected without echoing supplied values', () => 
     /^Error: Invalid configuration fields: PORT$/,
   );
   for (const environment of [
+    { HOST: '0.0.0.0' },
     { HOST: '192.168.1.2' },
     { PORT: '80' },
     { SQLITE_BUSY_TIMEOUT_MS: '0' },

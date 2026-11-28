@@ -59,8 +59,9 @@ sessão do Flow em um perfil dedicado do Chrome; as credenciais permanecem no na
 
 ### App Desktop Windows (`packages/desktop`)
 
-O modo principal no Windows executa nativamente orquestrador, SQLite, biblioteca,
-executor Chrome e controles de login/perfil sem Docker ou terminal no dia a dia:
+O aplicativo Windows é o modo de operação do projeto. Ele executa nativamente
+o orquestrador, o SQLite, a biblioteca e o executor Chrome, com controles de
+login, perfis e instalação dos conectores MCP:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -86,7 +87,19 @@ interna em cada um. **Limpar pedidos** remove da lista os pedidos elegíveis,
 preservando materiais e histórico. Pedidos em preparação ou com trabalho
 pendente continuam disponíveis.
 
-### Docker Compose (opcional em Linux)
+### Biblioteca e dados locais
+
+O app mantém os dados em `~/.flow-batch` por padrão. No Windows, essa pasta fica
+no diretório do usuário. O SQLite e os materiais ficam em `data/`, as instruções
+em `biblioteca/`, o workspace do agente em `pedidos/` e os perfis do executor em
+`flow-browser/`. Os MP4s permanecem em `~/Downloads/Flow/Videos/`.
+
+Na primeira abertura, o app inicia a biblioteca a partir das instruções incluídas
+no pacote. Bibliotecas existentes são preservadas; atualizar o aplicativo não
+substitui seus textos, capturas, pedidos ou materiais. Uma biblioteca externa pode
+ser selecionada pela variável `FLOW_LIBRARY_DIR` no ambiente do processo.
+
+Para preparar uma biblioteca externa pelo checkout:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -98,25 +111,10 @@ pnpm library validate /CAMINHO/Biblioteca-Flow
 `library seed` inicia a edição de instruções do projeto em uma pasta nova ou em
 um scaffold vazio sem capturas. Bibliotecas com conteúdo próprio são preservadas.
 
-Crie `.env` a partir de `.env.example`, preservando um arquivo já existente:
-
-```dotenv
-FLOW_LIBRARY_DIR=/CAMINHO/Biblioteca-Flow
-LOG_LEVEL=info
-```
-
-Os caminhos pertencem ao ambiente que executa o Compose. No WSL, use o caminho
-Linux da pasta Windows.
-
-```sh
-docker compose config --quiet
-docker compose up -d --build
-```
-
-O build instala as dependências fixadas pelo lockfile dentro da imagem.
-O orquestrador usa o volume persistente `sqlite_data` e monta a biblioteca em `/library`.
-
-Abra <http://127.0.0.1:4319/orders> para montar pedidos e <http://127.0.0.1:4319/connect> para autorizar o executor local.
+Com o app aberto, o painel está em <http://127.0.0.1:4319/orders> e a confirmação
+do executor em <http://127.0.0.1:4319/connect>. Os conectores MCP dependem da API
+local iniciada pelo aplicativo. Execute o app, o Node dos conectores de navegador
+e o Chrome no mesmo sistema operacional.
 
 ### Conectar o agente pelo MCP
 
@@ -205,10 +203,10 @@ de portas, acesso remoto ou alterações globais do navegador. A consulta real
 via MCP foi validada em Linux/WSLg com Chrome comum: login manual preservado
 após reabrir o perfil, abertura de projeto existente, listagem de mídias e
 confirmação de uma imagem pelo ID. O percurso de geração e download do novo executor
-é validado com respostas sintéticas em Chrome isolado. A geração real paga e a
-execução nativa no Windows e macOS ainda precisam de validação própria.
+é validado com respostas sintéticas em Chrome isolado. Essas validações não
+substituem a conferência da geração correspondente no Flow real.
 
-Com o painel atualizado pelo Compose, conecte a identidade local à fila:
+Com o aplicativo aberto, a conexão também pode ser feita pela CLI nativa:
 
 ```sh
 pnpm flow:pair
@@ -313,16 +311,20 @@ Uma imagem não confirmada encerra a consulta, sem gerar uma substituta.
 
 ### Consultar, atualizar e parar
 
-```sh
-docker compose ps
-docker compose logs --tail=100 orchestrator
-docker compose up -d --build
-docker compose down
-```
+Consulte o pareamento e a conexão do executor na barra do aplicativo. O chat usa
+`flow_queue_status` e `flow_order_diagnostics` para acompanhar os pedidos e suas
+etapas reais.
 
-Após atualizar, recarregue o cliente MCP e reconecte o executor quando necessário. `down` preserva o volume
-de dados. A publicação HTTP fica restrita a `127.0.0.1:4319`; o contêiner executa
-sem privilégios e com raiz somente para leitura.
+Para atualizar a instalação a partir do checkout, gere o pacote com
+`pnpm desktop:dist:win`. Encerre normalmente o app antes de substituir seus
+arquivos. No desenvolvimento pelo WSL, `pnpm desktop:dev:win` recompila os pacotes
+e abre a instalação Windows. Recarregue o cliente MCP após atualizar seu conector
+e use **Conectar Flow** quando precisar reconectar o executor.
+
+Fechar o aplicativo encerra o servidor e o worker, preservando o SQLite, os
+materiais, a biblioteca e os downloads. Se houver geração ativa, pause os próximos
+takes e confira o resultado antes de encerrar. Uma interrupção não autoriza reenvio.
+A API escuta somente em `127.0.0.1:4319` por padrão.
 
 ## Uso dos pedidos
 
@@ -538,25 +540,31 @@ biblioteca ativa e devem ser preservados junto de seus textos.
 
 ## Configuração
 
-| Variável                     | Uso                                                                  |
-| ---------------------------- | -------------------------------------------------------------------- |
-| `FLOW_LIBRARY_DIR`           | Pasta da biblioteca ativa; obrigatória no Compose.                   |
-| `FLOW_DESKTOP_HOME`          | Raiz local do app desktop; padrão `~/.flow-batch`.                   |
-| `FLOW_API_URL`               | Endereço usado pelo MCP e pela CLI; padrão `http://127.0.0.1:4319`.  |
-| `FLOW_AGENT_WORKSPACE`       | Pasta de trabalho do MCP; padrão `~/.flow-batch/pedidos`.            |
-| `FLOW_AGENT_NAME`            | Identificação usada pela CLI de pedidos; padrão `agente-local`.      |
-| `CODEX_HOME`                 | Pasta de configuração do Codex; padrão `~/.codex`.                   |
-| `LOG_LEVEL`                  | Nível dos logs; padrão `info`.                                       |
-| `FLOW_BROWSER_HOME`          | Estado do MCP de navegador; padrão `~/.flow-batch/flow-browser`.     |
-| `FLOW_BROWSER_CHROME`        | Executável absoluto do Chrome dedicado; por padrão, detecção local.  |
-| `FLOW_BROWSER_DOWNLOADS_DIR` | Raiz de downloads do executor local; padrão `~/Downloads`.           |
-| `HOST` / `PORT`              | Endereço interno do servidor; o Compose define `0.0.0.0` e `4319`.   |
-| `DATABASE_PATH`              | Caminho do SQLite; o Compose define `/data/flow-batch.sqlite`.       |
-| `MATERIALS_DIR`              | Pasta de materiais; por padrão `materials` junto ao SQLite.          |
-| `LIBRARY_DIR`                | Pasta de instruções lida pelo servidor; o Compose define `/library`. |
-| `SQLITE_BUSY_TIMEOUT_MS`     | Espera de bloqueio do SQLite; padrão 3000 ms.                        |
+| Variável                     | Uso                                                                      |
+| ---------------------------- | ------------------------------------------------------------------------ |
+| `FLOW_LIBRARY_DIR`           | Pasta de instruções escolhida para o desktop e a CLI.                    |
+| `FLOW_DESKTOP_HOME`          | Raiz local do app desktop; padrão `~/.flow-batch`.                       |
+| `FLOW_API_URL`               | Endereço usado pelo MCP e pela CLI; padrão `http://127.0.0.1:4319`.      |
+| `FLOW_AGENT_WORKSPACE`       | Pasta de trabalho do MCP; padrão `~/.flow-batch/pedidos`.                |
+| `FLOW_AGENT_NAME`            | Identificação usada pela CLI de pedidos; padrão `agente-local`.          |
+| `CODEX_HOME`                 | Pasta de configuração do Codex; padrão `~/.codex`.                       |
+| `LOG_LEVEL`                  | Logs; padrão `warn` no desktop e `info` no servidor de desenvolvimento.  |
+| `FLOW_BROWSER_HOME`          | Estado do MCP de navegador; padrão `~/.flow-batch/flow-browser`.         |
+| `FLOW_BROWSER_CHROME`        | Executável absoluto do Chrome dedicado; por padrão, detecção local.      |
+| `FLOW_BROWSER_DOWNLOADS_DIR` | Raiz de downloads do executor local; padrão `~/Downloads`.               |
+| `HOST` / `PORT`              | API local; somente `127.0.0.1`, porta padrão `4319`.                     |
+| `DATABASE_PATH`              | SQLite do desktop; padrão `<raiz do app>/data/flow-batch.sqlite`.        |
+| `MATERIALS_DIR`              | Materiais do desktop; padrão `<raiz do app>/data/materials`.             |
+| `LIBRARY_DIR`                | Biblioteca do orquestrador; alternativa a `FLOW_LIBRARY_DIR` no desktop. |
+| `SQLITE_BUSY_TIMEOUT_MS`     | Espera de bloqueio do SQLite; padrão 3000 ms.                            |
 
-O Compose lê `.env`. Os comandos locais usam argumentos ou variáveis exportadas.
+O app e os comandos locais usam argumentos ou variáveis do ambiente do processo.
+Não carregam `.env` automaticamente. `.env.example` documenta opções nativas;
+exporte as variáveis no sistema em que o app e os conectores executam. A raiz do
+app usa `FLOW_DESKTOP_HOME` ou `~/.flow-batch`. Alterar esse caminho seleciona
+outra pasta de dados, sem migrar a instalação existente. No servidor de
+desenvolvimento, o SQLite padrão fica em `./data/flow-batch.sqlite` e os materiais
+ficam junto dele.
 Na CLI da biblioteca, a pasta explícita tem precedência; depois são consultadas
 `FLOW_LIBRARY_DIR`, `LIBRARY_DIR` e `~/.flow-batch/biblioteca`.
 
@@ -583,7 +591,6 @@ pnpm check
 pnpm desktop:dev
 pnpm desktop:dev:win
 pnpm desktop:dist:win
-pnpm test:docker
 pnpm test:browser:library
 pnpm test:browser:cloning
 pnpm test:browser:orders-design
@@ -593,8 +600,10 @@ pnpm test:browser:flow-mcp
 ```
 
 `pnpm dev` inicia o servidor no host para desenvolvimento. Os testes usam dados
-sintéticos e perfis isolados de navegador. `test:docker` usa projeto, imagens,
-porta e volume próprios e verifica a persistência após reiniciar os contêineres.
+sintéticos e perfis isolados de navegador. Os testes nativos do orquestrador
+verificam persistência e recuperação da fila após reinício. O teste do desktop
+verifica inicialização da API, biblioteca local, pareamento e instalação dos MCPs
+em diretório temporário.
 As validações com fixtures comprovam os cenários simulados; gerações reais
 exigem autorização específica e validação própria.
 

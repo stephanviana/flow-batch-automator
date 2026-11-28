@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { DEFAULT_PORT } from '@flow-batch/protocol';
 
 const configSchema = z.object({
-  HOST: z.enum(['127.0.0.1', '0.0.0.0']).default('127.0.0.1'),
+  HOST: z.literal('127.0.0.1').default('127.0.0.1'),
   PORT: z.coerce.number().int().min(1024).max(65535).default(DEFAULT_PORT),
   DATABASE_PATH: z.string().min(1).default('./data/flow-batch.sqlite'),
   MATERIALS_DIR: z.string().min(1).optional(),
@@ -21,7 +21,7 @@ const configSchema = z.object({
 });
 
 export interface AppConfig {
-  host: '127.0.0.1' | '0.0.0.0';
+  host: '127.0.0.1';
   port: number;
   databasePath: string;
   materialsDirectory: string;

@@ -12,7 +12,6 @@
     "typecheck": "pnpm --filter @flow-batch/protocol build && pnpm -r typecheck",
     "lint": "eslint .",
     "test": "pnpm --filter @flow-batch/protocol build && pnpm -r --if-present test",
-    "test:docker": "node scripts/validate-docker.mjs",
     "test:browser:cloning": "PLAYWRIGHT_BROWSERS_PATH=.cache/browsers node scripts/validate-browser-cloning.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

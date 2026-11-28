@@ -29,7 +29,7 @@ async function ensurePortFree(port) {
       probe.destroy();
       rejectPort(
         new Error(
-          `A porta 127.0.0.1:${port} já está em uso (ex.: container Docker ou outra instância). Pare-a antes de iniciar ou defina PORT.`,
+          `A porta 127.0.0.1:${port} já está em uso. Encerre a instância que está usando a porta antes de iniciar ou defina PORT.`,
         ),
       );
     });

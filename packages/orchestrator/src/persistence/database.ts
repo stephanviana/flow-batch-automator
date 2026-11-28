@@ -18,7 +18,7 @@ export function openDatabase(
       throw new Error('SQLite WAL is unavailable');
     database.exec('PRAGMA synchronous = NORMAL');
     // Migrations can spill statement journals to disk for large order bodies.
-    // Keep SQLite temporaries in memory when the container root is read-only.
+    // Keep temporary migration data in memory instead of auxiliary disk files.
     database.exec('PRAGMA temp_store = MEMORY');
     migrate(database);
     return database;
