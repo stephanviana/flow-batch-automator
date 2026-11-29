@@ -3,7 +3,8 @@ name: flow-clone-video
 description: Preparar grupos de clonagem pelo MCP usando o vídeo real e as instruções locais capturadas na reserva.
 ---
 
-Consulte `flow_list_orders` e `flow_show_order` para selecionar os pedidos.
+Use esta skill em conjunto com `flow-orders`, incluindo seu fluxo de autorização,
+acompanhamento e revisão. Consulte `flow_list_orders` e `flow_show_order` para selecionar os pedidos.
 Reserve com `flow_checkout` e leia integralmente o contexto da pasta local de
 instruções. A metodologia de análise, a construção da copy e a direção visual
 vêm exclusivamente desse contexto, nunca de arquivos no código da aplicação.
@@ -37,5 +38,14 @@ O pedido direto no chat para preparar inclui executar os formatos e quantidades
 selecionados. Confira o conteúdo e use `flow_publish` com `execute=true` e
 `userAuthorized=true`, sem hash nem segunda confirmação. Se o usuário disser
 “apenas prepare”, “para revisão” ou “não execute”, use `execute=false` e
-apresente a prévia sem consumir créditos. Consulte `flow_show_order` para acompanhar; não repita
-resultados incertos nem contorne bloqueios com novos IDs.
+apresente a prévia sem consumir créditos.
+
+Após publicar com execução, use `flow_wait_order` pelo UUID de cada pedido e
+continue enquanto `in_progress`, inclusive quando a janela de consulta terminar.
+Ao concluir, liste os MP4s confirmados pelo Chrome. Se houver pausa, falha,
+bloqueio, desconexão ou resultado incerto, consulte `flow_order_diagnostics` e
+`flow_queue_status` e informe a etapa, os arquivos confirmados e a ação necessária.
+Só dispense o acompanhamento se o usuário pedir explicitamente apenas o despacho
+ou não acompanhar. Se a sessão for interrompida, informe o último estado confirmado
+e a interrupção, sem prometer notificações futuras. Não repita resultados incertos
+nem contorne bloqueios com novos IDs.

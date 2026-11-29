@@ -10,19 +10,26 @@ coordena a fila; o executor local (`flow-mcp` e app desktop Electron no Windows)
 As instruções locais definem a linguagem, o objetivo e a direção visual de cada
 produção.
 
+Comece por [primeiro uso no Windows](#primeiro-uso-no-windows), configure
+[MCPs](#conectar-o-agente-pelo-mcp) e [Skills](#skills-operacionais) e siga o
+[passo a passo de um pedido](#do-cadastro-aos-mp4s).
+Para manutenção, consulte [biblioteca](#biblioteca-de-instruções),
+[configuração](#configuração) e [desenvolvimento](#desenvolvimento-e-validação).
+
 ## Como funciona
 
 1. **Monte o pedido.** Cadastre as informações e os materiais, escolha os
    formatos e indique a quantidade de variações.
 2. **Prepare o conteúdo.** Peça ao agente para preparar um ou vários números de
    pedido. O MCP entrega os materiais verificados e as instruções correspondentes.
-3. **Valide a preparação.** O servidor confere os campos, as quantidades, os
+3. **Validação automática.** O servidor confere os campos, as quantidades, os
    vínculos de imagem e a autorização de execução. Cada preparação conserva as
    instruções e os materiais usados.
 4. **Execute a fila.** O executor escolhido prepara o projeto do lote no Flow e processa
    um take por vez, registrando as etapas de imagem, vídeo e download.
-5. **Acompanhe e receba os arquivos.** Consulte pelo chat o andamento, as falhas e
-   os MP4s confirmados. Os arquivos ficam nos downloads configurados do Chrome.
+5. **Acompanhe e receba os arquivos.** O agente acompanha no mesmo chat até os
+   MP4s confirmados ou uma interrupção que exija atenção. Os arquivos ficam nos
+   downloads configurados do Chrome.
 
 ### Organização da produção
 
@@ -59,29 +66,40 @@ sessão do Flow em um perfil dedicado do Chrome; as credenciais permanecem no na
 
 ## Instalação e execução
 
-### App Desktop Windows (`packages/desktop`)
+### Primeiro uso no Windows
 
 O aplicativo Windows é o modo de operação do projeto. Ele executa nativamente
 o orquestrador, o SQLite, a biblioteca e o executor Chrome, com controles de
 login, perfis e instalação dos conectores MCP:
 
-```sh
-pnpm install --frozen-lockfile
-pnpm desktop:dist:win
-```
+1. Tenha o Chrome comum e um cliente de agente compatível, Codex ou Antigravity,
+   instalados no Windows. A conta do Google deve ter acesso ao Flow e créditos
+   para as gerações solicitadas.
+2. Execute `Flow-Batch-Setup-0.1.0.exe`, escolha a pasta e conclua a instalação.
+   O usuário atual vem selecionado por padrão. Abra **Flow Batch** ao terminar.
+   Se usar o ZIP, extraia toda a pasta antes de abrir `Flow Batch.exe`.
+   O pacote inclui o runtime; não é preciso compilar o projeto para usá-lo.
+3. Use **MCP Antigravity** ou **MCP Codex** para registrar os dois conectores:
+   `flow-batch` e `flow-browser`. Essa ação preserva as outras configurações e
+   cria backups dos arquivos existentes que forem substituídos; autorize esses
+   backups antes da ação. Reabra o cliente para carregar os MCPs.
+4. Disponibilize as [Skills operacionais](#skills-operacionais) ao agente e
+   abra uma pasta de produção fora do repositório. O workspace padrão dos
+   pedidos é `~/.flow-batch/pedidos`.
+5. Use **Login / Trocar conta** para entrar no Google Flow manualmente.
+   Conclua o login e feche essa janela do Chrome.
+6. Clique em **Conectar Flow** e depois em **Parear executor**. Compare o código
+   e confirme em **Conexões**. O app conecta o worker após a confirmação.
+7. No chat, peça “Liste os pedidos e consulte o estado do executor, sem executar
+   gerações”. O agente deve conseguir consultar `flow_list_orders` e
+   `flow_browser_executor_status`, com executor autorizado e conectado.
+8. Cadastre o primeiro pedido em **Pedidos** e siga o
+   [fluxo de produção](#do-cadastro-aos-mp4s).
 
-O comando gera o instalador `packages/desktop/release/Flow-Batch-Setup-0.1.0.exe`,
-o ZIP `packages/desktop/release/Flow Batch-0.1.0-win.zip` e a pasta
-`packages/desktop/release/win-unpacked/` com `Flow Batch.exe`.
-O instalador seleciona o usuário atual por padrão, permite escolher a pasta e
-preserva os dados locais na desinstalação. A geração não instala nem inicia o app.
-Ao abrir o aplicativo:
-
-1. Use **MCP Antigravity** ou **MCP Codex** na barra superior para registrar `flow-batch` e `flow-browser`.
-2. Use **Login / Trocar conta** para autenticar no Google Flow sem automação e feche o Chrome ao concluir.
-3. Clique em **Conectar Flow** e depois em **Parear executor**. Após confirmar o código em **Conexões**, o app conecta o worker automaticamente.
-4. Use **Perfil Chrome** / **+ Novo perfil** sempre que quiser alternar ou isolar contas mantendo o pareamento local.
-5. Opere a fila pelo chat. Nas próximas sessões, **Conectar Flow** também conecta o worker já autorizado. A barra oferece **Conectar executor** quando ele estiver desconectado.
+Nas próximas sessões, abra o app e use **Conectar Flow** para conectar o worker
+já autorizado. A barra oferece **Conectar executor** quando ele estiver
+desconectado. Use **Perfil Chrome** / **+ Novo perfil** para alternar ou isolar
+contas mantendo o pareamento local.
 
 A conexão aguarda até 30 segundos pela confirmação do executor. Solicitações
 simultâneas compartilham a inicialização. Se o prazo terminar com o processo ainda
@@ -121,6 +139,22 @@ isolado já instalado para os testes; não instala ferramentas no sistema.
 
 O pacote desktop distribui somente os arquivos compilados e as dependências de
 produção, sem incluir fontes, testes, caches ou pacotes de versões anteriores.
+
+### Gerar o pacote a partir do código
+
+Esta etapa é para desenvolvimento ou distribuição. Use Node.js compatível com
+[`package.json`](package.json) (`>=24.22.2 <25` ou `>=26.12.1 <27`) e pnpm 12.15.0:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm desktop:dist:win
+```
+
+O comando gera, em `packages/desktop/release/`, o instalador
+`Flow-Batch-Setup-0.1.0.exe`, o ZIP `Flow Batch-0.1.0-win.zip` e a pasta
+`win-unpacked/` com `Flow Batch.exe`. A geração não instala nem inicia o app.
+O instalador preserva os dados locais na desinstalação.
+
 O instalador é gerado no Windows nativo ou no WSL com interoperabilidade Windows.
 No WSL, o comando usa o runtime Node do próprio aplicativo Windows recém-empacotado
 para concluir o instalador, sem instalar ferramentas globais. As dependências do
@@ -157,17 +191,35 @@ e o Chrome no mesmo sistema operacional.
 
 ### Conectar o agente pelo MCP
 
-Execute o comando correspondente ao cliente utilizado:
+O MCP fornece as ferramentas que o agente chama. A instalação pelo botão do
+desktop registra os dois servidores no cliente escolhido:
+
+| Servidor       | Responsabilidade e ferramentas principais                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `flow-batch`   | Pedidos, materiais, preparação e fila: `flow_checkout`, `flow_publish`, `flow_approve` e `flow_wait_order`. |
+| `flow-browser` | Chrome e executor: `flow_browser_connect`, `flow_browser_pair` e `flow_browser_executor_status`.            |
+
+Os MCPs dependem do app aberto. Instalar os conectores não autentica no Google,
+não confirma o pareamento e não autoriza gerações. O agente precisa conseguir
+ler os arquivos locais retornados pelo checkout e editar a preparação. Para
+clonagem, também precisa analisar o MP4 e seu áudio.
+
+Como alternativa para quem trabalha pelo checkout, execute após `pnpm build`
+somente o comando correspondente ao cliente utilizado:
 
 ```sh
 pnpm mcp:install codex
 pnpm mcp:install antigravity
 ```
 
-O instalador registra `flow-batch` no cliente escolhido e guarda o conector em
+Essa CLI registra somente `flow-batch` no cliente escolhido e guarda o conector em
 `~/.flow-batch/mcp/`. Ele preserva os valores das configurações e cria backups
 antes de substituir arquivos; autorize esses backups antes de executá-lo.
 Reabra o cliente para carregar a conexão.
+
+Para registrar também `flow-browser`, prefira o botão do desktop ou a
+[configuração manual do MCP de navegador](#mcp-de-navegador-e-executor-local).
+Nenhum desses instaladores copia ou registra Skills.
 
 Para escolher o workspace de produção e o endereço do servidor:
 
@@ -186,12 +238,41 @@ curl --fail http://127.0.0.1:4319/agent/flow-batch-mcp.mjs -o /CAMINHO/flow-batc
 node /CAMINHO/flow-batch-mcp.mjs --install codex
 ```
 
+### Skills operacionais
+
+As Skills orientam o agente sobre como usar as ferramentas. As regras criativas
+vêm da biblioteca local capturada no checkout; as Skills descrevem a operação.
+
+| Skill                                            | Quando usar                                                                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------- |
+| [`flow-orders`](skills/flow-orders.md)           | Consulta, preparação, execução autorizada, acompanhamento e revisão de pedidos. |
+| [`flow-clone-video`](skills/flow-clone-video.md) | Complemento de `flow-orders` para analisar o MP4 e preparar grupos de clonagem. |
+
+Para disponibilizá-las ao agente:
+
+1. Obtenha os dois arquivos pelos links acima. Eles são mantidos diretamente em
+   `skills/` no repositório; o instalador Windows não os instala no cliente.
+2. Guarde-os em uma pasta acessível ao agente, por exemplo `C:/Flow/skills/`,
+   e disponibilize seu conteúdo pelo mecanismo de Skills do cliente. Se não
+   houver esse mecanismo, peça explicitamente a leitura dos arquivos no chat.
+3. Antes de operar pedidos, use uma instrução como: “Leia
+   `C:/Flow/skills/flow-orders.md` para operar os pedidos. Para clonagem, leia
+   também `C:/Flow/skills/flow-clone-video.md`. Use os MCPs locais e as instruções
+   retornadas pelo checkout.” Ajuste os caminhos para sua pasta.
+4. Ao atualizar o projeto, confira se o cliente está lendo as versões atuais
+   desses arquivos. Atualizar o app ou reinstalar os MCPs não atualiza Skills
+   já copiadas nem substitui a biblioteca criativa local.
+
+A leitura das Skills não inicia produção. A solicitação do usuário no chat
+define os pedidos e a autorização para executar.
+
 ### MCP de navegador e executor local
 
 O pacote `packages/flow-mcp` contém um servidor MCP próprio para consultar e
 executar no Flow pela interface, usando Playwright/CDP em um Chrome com perfil dedicado.
 A implementação foi orientada pela arquitetura do
-[GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp); não exige instalar esse
+[GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp); não exige instalar esse projeto
+separadamente.
 O agente continua criando copys e prompts pelo MCP `flow-batch`; o executor local
 recebe da fila os takes já preparados e autorizados.
 
@@ -325,7 +406,8 @@ ou para `FLOW_BROWSER_DOWNLOADS_DIR/Flow/Videos/...`, sem sobrescrever arquivos.
 As tentativas, checkpoints, autorizações, pausas e resultados incertos ficam
 registrados no orquestrador e podem ser consultados pelo chat.
 
-Configure o cliente MCP para executar `node /CAMINHO/flow-batch-automator/packages/flow-mcp/dist/main.js`,
+Como alternativa manual pelo checkout já compilado, configure o cliente MCP para
+executar `node /CAMINHO/flow-batch-automator/packages/flow-mcp/dist/main.js`,
 com o nome de servidor `flow-browser`, ao lado do conector de pedidos `flow-batch`.
 O comando não modifica configurações dos clientes automaticamente.
 
@@ -376,7 +458,33 @@ para a preparação criativa.
 Cada produto admite até 30 materiais. Imagens e documentos podem ter até 8 MB;
 o MP4 de referência para clonagem pode ter até 64 MB.
 
-Depois de salvar, envie ao agente uma solicitação com os números desejados:
+### Do cadastro aos MP4s
+
+1. **Cadastre o produto em Pedidos.** Informe nome, detalhes e materiais reais.
+   Selecione a foto **Principal no Flow**; as demais referências também ficam
+   disponíveis para o agente.
+2. **Escolha a produção.** Marque os formatos, a quantidade de variações e o
+   modelo de vídeo. Veo 3.1 Lite vem selecionado nos novos pedidos. Para clonar,
+   anexe o MP4 e escolha **Adaptar formato** ou **Preservar copy**.
+3. **Salve e anote o número.** No chat do agente configurado, indique os números
+   e se quer executar ou apenas preparar para revisão, conforme os exemplos abaixo.
+4. **O agente prepara.** Ele consulta os pedidos, reserva cada um, lê todos os
+   materiais e as instruções capturadas e preenche as falas e os prompts. Na
+   clonagem, analisa também o vídeo, o áudio e a associação das cenas.
+5. **O servidor valida e despacha.** Quando a solicitação inclui execução,
+   a publicação validada entra na fila do executor autorizado. Se você pediu
+   apenas revisão, a preparação fica salva, sem enviar gerações ao Flow.
+6. **O executor gera e o agente acompanha.** O executor prepara o projeto do
+   lote, gera os takes em sequência e confirma os downloads. O agente acompanha
+   pelo UUID de cada pedido até a conclusão ou uma pausa, falha, desconexão,
+   bloqueio ou resultado incerto. Nesses casos, informa o diagnóstico e a ação
+   necessária. Uma repetição exige a autorização correspondente no chat.
+7. **Confira a entrega.** Cada variação produz `01-Gancho.mp4`, `02-Body.mp4` e
+   `03-CTA.mp4` em `~/Downloads/Flow/Videos/<produto>--<formato>--<identificador>/`.
+   A entrega são os três takes separados. O agente lista os arquivos confirmados
+   pelo Chrome; uma geração visível no Flow, sozinha, não confirma a entrega.
+
+Exemplos de solicitação no chat:
 
 - **“Prepare o pedido 12.”** Autoriza a preparação e a execução dos formatos e
   quantidades desse pedido, incluindo o consumo de créditos correspondente.
@@ -384,11 +492,21 @@ Depois de salvar, envie ao agente uma solicitação com os números desejados:
   consultar a prévia antes da execução.
 - **“Execute o pedido 12.”** Autoriza executar uma preparação já existente.
 
-O agente usa `flow_list_orders`, `flow_show_order`, `flow_checkout`,
-`flow_publish` e `flow_approve`. A reserva de preparação dura 30 minutos e pode
-ser renovada com `flow_renew`. O checkout entrega os arquivos verificados,
-as instruções capturadas e os campos que precisam ser preenchidos.
-Quando há várias extensões autorizadas, escolha a que executará o pedido.
+O fluxo técnico correspondente usa estas ferramentas, sem exigir que o usuário
+escreva as chamadas manualmente:
+
+| Etapa                         | Ferramentas e comportamento do agente                                                                                      |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Consultar                     | `flow_list_orders`, `flow_show_order` e `flow_browser_executor_status`; fixa os pedidos e o executor escolhidos.           |
+| Reservar e ler                | `flow_checkout`; lê o contexto integral e os materiais, usando os caminhos retornados. Renova com `flow_renew` se preciso. |
+| Preparar                      | Preenche `preparacao.json`, preservando IDs, materiais, modelo, formatos e quantidades do pedido.                          |
+| Publicar e executar           | `flow_publish` com `execute=true` e `userAuthorized=true` para o pedido direto de preparação e execução.                   |
+| Publicar somente para revisão | `flow_publish` com `execute=false`; uma execução posterior autorizada usa `flow_approve`.                                  |
+| Acompanhar                    | `flow_wait_order` por UUID enquanto `in_progress`; em interrupções, `flow_order_diagnostics` e `flow_queue_status`.        |
+
+A reserva dura 30 minutos. Quando houver vários executores autorizados, escolha
+qual executará o pedido. Mantenha o app e o Chrome dedicado abertos durante a
+execução; o acompanhamento pelo agente depende da sessão ativa no chat.
 
 ### Formatos e imagens
 
@@ -548,7 +666,8 @@ A edição versionada fica em [`instrucoes/`](instrucoes). `base.md` reúne as s
 dos oito formatos. Copy, identidade visual, composição, apoio físico e movimento
 são definidos nessa biblioteca.
 
-A biblioteca ativa é a pasta escolhida em `FLOW_LIBRARY_DIR`. Cada reserva
+A biblioteca ativa usa `FLOW_LIBRARY_DIR`, depois `LIBRARY_DIR`, ou a pasta
+`~/.flow-batch/biblioteca` por padrão no desktop. Cada reserva
 captura os arquivos usados na preparação. Edições posteriores valem para novas
 reservas; preparações existentes conservam suas capturas. Atualizar a aplicação
 preserva as instruções locais.
