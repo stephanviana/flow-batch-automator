@@ -47,10 +47,12 @@ Mantenha as laterais livres para a equipe e a descarga diretamente no coletor.
 ## Equipe e ambiente
 
 Warehouse amplo, luz industrial uniforme e profundidade legível. Equipe adulta
-mista, com mulheres no primeiro plano, uniforme coeso e fileiras próximas dos
-dois lados da esteira. Todos olham para a câmera; alguns apontam ou apresentam
-uma unidade mantendo rosto frontal. Trabalhadores próximos cabem inteiros no
-quadro, preferencialmente de corpo inteiro, sem braços isolados nas bordas.
+mista, com mulheres no primeiro plano, fileiras próximas dos dois lados da
+esteira e uniforme coletivo único conforme a base, em cor viva e chamativa e
+peça simples sem sobreposições (sem avental, colete, jaleco ou jaqueta aberta).
+Todos olham para a câmera; alguns apontam ou apresentam uma unidade mantendo
+rosto frontal. Trabalhadores próximos cabem inteiros no quadro,
+preferencialmente de corpo inteiro, sem braços isolados nas bordas.
 
 ## Movimento do gancho
 
@@ -72,7 +74,9 @@ Confira uma única esteira, duas fileiras, correia contínua escura, saída acim
 da borda e equipe próxima olhando para a câmera. Exclua roletes expostos,
 malha, correntes, ripas, placas segmentadas, superfície inox, correia verde ou
 brilhante, rampa rígida, segunda esteira, mesa ao fundo, coletor opaco/pequeno,
-borda bloqueando descarga, trabalhadores distantes/cortados e uniformes misturados.
+borda bloqueando descarga, trabalhadores distantes/cortados, uniformes
+misturados, cores apagadas e peças sobrepostas (aventais, coletes, jalecos,
+jaquetas abertas).
 
 ## Regras compartilhadas
 

@@ -33,7 +33,9 @@ internas. Não agrupe componentes soltos por cor.
 ## Grupo, ambiente e câmera
 
 - Aproximadamente 8 a 16 adultos, conforme espaço e produto, unidos e centralizados.
-  Use diversidade e equilíbrio de gênero com mulheres na primeira fileira.
+  Use diversidade e equilíbrio de gênero com mulheres na primeira fileira e
+  uniforme coletivo único conforme a base, em cor viva e chamativa e peça
+  simples sem sobreposições (sem avental, colete, jaleco ou jaqueta aberta).
 - A primeira fileira começa na borda traseira da exposição, sem corredor ou faixa
   de chão entre pessoas e produtos. Todos ou quase todos olham para a câmera.
 - Grupo ocupa a faixa imediatamente acima dos produtos. Cabeças, rostos, ombros,
@@ -56,7 +58,8 @@ inteiros no balcão. Não introduza bases portáteis.
 Confira uma arquitetura escolhida, frente contínua de produto e proximidade do
 grupo. Exclua pessoas nas duas laterais de mesa longa, esteira, pallets, caixa
 única gigante, caixas vazias dominantes, ilhas de produtos, grupo disperso,
-corredor atrás da exposição, pessoas cortadas e uniformes misturados.
+corredor atrás da exposição, pessoas cortadas, uniformes misturados, cores
+apagadas e peças sobrepostas (aventais, coletes, jalecos, jaquetas abertas).
 
 ## Regras compartilhadas
 

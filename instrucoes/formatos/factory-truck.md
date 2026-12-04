@@ -23,9 +23,11 @@ no Gancho, Vendedora no Body e CTA. Caminhão fica estacionado durante o take.
 - Caminhão baú visto pela traseira totalmente aberta, alinhado à mesa e em tamanho
   legível. Compartimento cheio do produto de referência, com carga reconhecível.
   Pessoas e caixas não bloqueiam sua abertura.
-- Equipe adulta mista nas duas laterais, com centro livre, uniforme coeso e
-  presença feminina relevante. Rostos, troncos e braços legíveis, sem fragmentos
-  humanos nas bordas. Pessoas olham para câmera ou produto em postura positiva.
+- Equipe adulta mista nas duas laterais, com centro livre, presença feminina
+  relevante e uniforme coletivo único conforme a base, em cor viva e chamativa e
+  peça simples sem sobreposições (sem avental, colete, jaleco ou jaqueta
+  aberta). Rostos, troncos e braços legíveis, sem fragmentos humanos nas bordas.
+  Pessoas olham para câmera ou produto em postura positiva.
 - Mesa e carga repetem somente PRODUCT UNITS completos. Unidades podem ser
   alinhadas ou empilhadas com segurança, preservando a estrutura de cada kit.
   Para itens pequenos, caixas abertas podem organizar a carga sem escondê-la.
@@ -47,7 +49,8 @@ produto e apoio entre esses takes.
 Confira alinhamento produto–mesa–caminhão e leitura da carga. Exclua caminhão
 fechado, vazio, lateral, distante ou oculto, segundo veículo, carga escura ou de
 produto diferente, produto inflado, pessoas bloqueando o eixo, uniformes
-misturados, mãos isoladas e efeitos de movimento no frame estático.
+misturados, cores apagadas, peças sobrepostas (aventais, coletes, jalecos,
+jaquetas abertas), mãos isoladas e efeitos de movimento no frame estático.
 
 ## Regras compartilhadas
 

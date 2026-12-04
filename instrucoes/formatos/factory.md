@@ -22,7 +22,9 @@ pessoa, voz, roupa, apoio e cenário entre Body e CTA.
 - Produtos completos expostos em fila única ou fileiras alinhadas. Use quantidade
   moderada, espaçamento regular e superfície visível entre unidades.
 - Equipe adulta numerosa nas duas laterais, do primeiro plano ao fundo, com
-  mulheres também na frente e uniforme coletivo conforme a base.
+  mulheres também na frente e uniforme coletivo único conforme a base, em cor
+  viva e chamativa e peça simples sem sobreposições (sem avental, colete,
+  jaleco ou jaqueta aberta).
 - Trabalhadores próximos inteiros dentro das bordas, com margem lateral. Não
   criar pessoas reduzidas a braços ou mãos nas bordas.
 - Alguns podem estar em postura de inspecionar, alinhar ou apresentar uma unidade.
@@ -40,8 +42,9 @@ Kits grandes ficam no balcão. Preserve escala, unidade completa e contato físi
 Confira profundidade, mesa longa, presença da equipe, unidades completas e
 espaçamento legível. Exclua oficina compacta, mesa/correia verde dominante,
 esteira inclinada, grupo compacto atrás de mesa curta, produtos amontoados ou
-escondidos em caixas, trabalhadores cortados, uniformes misturados e anatomia
-incorreta. O warehouse deve ser reconhecível sem depender da fala.
+escondidos em caixas, trabalhadores cortados, uniformes misturados, cores
+apagadas, peças sobrepostas (aventais, coletes, jalecos, jaquetas abertas) e
+anatomia incorreta. O warehouse deve ser reconhecível sem depender da fala.
 
 ## Regras compartilhadas
 

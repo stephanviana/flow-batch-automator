@@ -180,17 +180,19 @@ Body e CTA de POV + Vendedora (`pov`), remova crachás, prendedores e cordões
 (`lanyards`), mantendo apenas o estilo de roupa definido e o peito/pescoço
 livres de identificação.
 
-Em fábrica/warehouse, escolha um único padrão para toda a equipe entre macacão,
-camisa de trabalho com calça utilitária, polo ou camiseta funcional com calça de
-trabalho, colete operacional/refletivo com camada-base igual ou jaqueta de
-warehouse com calça. Outro uniforme industrial simples e plausível pode ser
-usado com o mesmo padrão coletivo.
+Em fábrica/warehouse, escolha um único padrão coletivo de peça simples sem
+sobreposições para toda a equipe: camiseta funcional, polo, camisa de trabalho
+fechada com calça utilitária/de trabalho ou macacão fechado de peça única. Não
+use aventais, coletes operacionais/refletivos, jalecos, jaquetas abertas,
+sobrecamisas ou múltiplas camadas visíveis no tronco.
 
-Todos usam o mesmo tipo de uniforme, combinação de peças e paleta contextual.
-Se houver coletes, todos usam o mesmo modelo e camada-base. Ajustes naturais,
-desgaste, luz e pequenos acessórios podem variar. O padrão e a cor podem mudar
-entre imagens independentes. Escolha cores conforme produto, ambiente e contraste,
-sem fixar uma paleta permanente.
+Todos usam o mesmo tipo de uniforme, peça única e cor viva e chamativa (como
+azul-royal/cobalto vivo, laranja vibrante, amarelo-ouro, vermelho vivo,
+verde-esmeralda ou turquesa intenso), evitando tons neutros apagados para a
+equipe. Ajustes naturais, desgaste e luz podem variar, mantendo o padrão
+coletivo idêntico na cena. A cor viva pode mudar entre imagens independentes e
+deve manter contraste claro com o produto e com o fundo do warehouse, sem fixar
+uma única paleta permanente.
 
 Nos quatro formatos de fábrica, use elenco adulto misto, próximo de equilíbrio
 entre homens e mulheres ou leve maioria feminina, incluindo mulheres no primeiro
@@ -238,11 +240,12 @@ como “nas mãos ou no balcão” no prompt final. Descreva roupa e pessoa uma 
 com atributos coerentes. Em POV, confira dono, quantidade e origem dos braços.
 
 Use `negative_prompt` para erros específicos de anatomia, produto, apoio,
-composição e formato. Em equipe, inclua uniformes incompatíveis ou misturados.
-Em Full Vendedora e Body/CTA de POV + Vendedora, inclua exclusão de crachás e
-cordões (`name badge, ID badge, lanyard`). Em kits, inclua falhas de integridade
-do conjunto. Evite acumular exclusões que contradigam a composição ou removam
-elementos físicos legítimos.
+composição e formato. Em equipe, exclua uniformes incompatíveis ou misturados,
+cores apagadas e peças sobrepostas como aventais, coletes, jalecos e jaquetas
+abertas. Em Full Vendedora e Body/CTA de POV + Vendedora, inclua exclusão de
+crachás e cordões (`name badge, ID badge, lanyard`). Em kits, inclua falhas de
+integridade do conjunto. Evite acumular exclusões que contradigam a composição
+ou removam elementos físicos legítimos.
 
 A interface do anúncio não pertence ao produto. Exclua botões, carrinho, preço,
 comissão, cronômetros, legendas, selos, gráficos, colagem e storyboard. Preserve
