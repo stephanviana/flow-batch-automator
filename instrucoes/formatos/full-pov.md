@@ -21,8 +21,9 @@ ou recebe o produto.
 
 Descreva concretamente pele, dedos, unhas naturais e discretas e punhos das
 mangas quando visíveis. Esses atributos permanecem iguais na imagem e nos três
-vídeos. Não acrescente joias ou marcas para criar identidade. Mãos parcialmente
-ocultas reaparecem com a mesma identidade, sem duplicação ou substituição.
+vídeos. Não acrescente joias ou marcas para criar identidade. Mantenha os dois
+antebraços continuamente visíveis e ancorados nas bordas inferiores do lado da
+câmera, sem saída e reentrada ou oclusão que induza mãos extras no vídeo.
 
 Produto em primeiro plano e escala realista, central ou levemente deslocado,
 fundo comercial plausível e discretamente desfocado. Uma mão sustenta e outra
@@ -32,21 +33,25 @@ configuração concreta de apoio no prompt.
 
 ## Movimento e áudio
 
-Escolha um gesto simples por take e preserve o mesmo par de mãos. Não encadeie
-trocas de pegada, passagens entre pessoas ou revelações de áreas não documentadas.
-Mantenha câmera estável durante o contato, com oscilação natural mínima.
+Escolha um gesto simples e localizado por take e preserve estritamente o mesmo
+par de mãos continuamente ancorado nas bordas inferiores esquerda e direita. Não
+encadeie trocas de pegada, saída e reentrada das mãos, passagens entre pessoas
+ou revelações de áreas não documentadas. Mantenha câmera estável durante o
+contato e bordas superior e laterais desobstruídas, com oscilação natural
+mínima.
 
 A demonstradora fala fora de câmera em português brasileiro. Preserve timbre,
 estilo e distância aparente da voz nos três takes. Rosto, boca, lip-sync visível,
-coro, fala de ajudante e pessoa ao fundo não pertencem à cena, inclusive em
-espelhos, vitrines ou telas.
+coro, fala de ajudante, braços extras e pessoa ao fundo não pertencem à cena,
+inclusive em espelhos, vitrines ou telas.
 
 ## Revisão
 
-Confira um único par de mãos com cinco dedos por mão, origem dos braços no lado
-da câmera e identidade constante. Confira unidade comercial, apoio e anatomia.
-Use as exclusões POV da base para mãos extras, braços duplicados, mudança de
-pele/unhas/punhos, mãos do lado oposto, rosto refletido e demonstradora adicional.
+Confira estritamente um único par de mãos com cinco dedos por mão, origem dos
+braços nos cantos inferiores do lado da câmera e identidade constante. Confira
+unidade comercial, apoio e anatomia. Use as exclusões POV da base para mãos
+extras, braços adicionais, mudança de pele/unhas/punhos, mãos do lado oposto,
+rosto refletido e demonstradora adicional.
 
 ## Regras compartilhadas
 

@@ -303,8 +303,11 @@ reconhecível, conforme o método acima.
 
 Quando a composição for primeira pessoa com mãos, aplique a
 [continuidade das mãos](../base.md#continuidade-das-mãos-em-pov) tanto à imagem
-quanto a `cloneVideo.directions`. Identifique uma única demonstradora, a mão
-esquerda e a direita, seus atributos visíveis e uma ação principal. Preserve
-esse par e sua voz nos takes da mesma pessoa. Não reproduza mãos de ajudante,
-passagens entre pessoas ou cortes da referência que introduzam outro par na
-mesma cena. Registre na análise a simplificação necessária ao plano contínuo.
+quanto a `cloneVideo.directions`. Identifique uma única demonstradora, estritamente
+sua mão esquerda e direita continuamente ancoradas nos cantos inferiores
+esquerdo e direito, seus atributos visíveis e uma ação simples no mesmo lugar.
+Preserve esse par e sua voz nos takes da mesma pessoa, mantendo bordas superior
+e laterais livres e sem saída/reentrada que induza mãos extras no vídeo. Não
+reproduza mãos de ajudante, passagens entre pessoas ou cortes da referência que
+introduzam outro par na mesma cena. Registre na análise a simplificação
+necessária ao plano contínuo.
