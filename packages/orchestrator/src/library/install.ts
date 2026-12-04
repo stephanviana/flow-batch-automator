@@ -16,7 +16,7 @@ export function bundledInstructions(source: string): LibraryFiles {
     Object.keys(instructions).length !== modulePaths.length ||
     modulePaths.some((path) => instructions[path] === undefined)
   )
-    throw new Error('A edição distribuída exige base.md e os oito formatos.');
+    throw new Error('A edição distribuída exige base.md e todos os formatos.');
   validateLibrary(instructions);
   return instructions;
 }

@@ -30,7 +30,7 @@ export function splitFiles(files: LibraryFiles): LibraryFiles {
         ...Object.fromEntries(
           preparationFormatSchema.options.map((format) => [
             format,
-            combine(config.formats[format]),
+            combine(config.formats[format] ?? []),
           ]),
         ),
       }

@@ -10,11 +10,13 @@ export function readAnimationTemplates(
   markdown: string,
   requireClone = false,
   requireInclined = false,
+  requireTrio = false,
 ): Map<string, string> {
   const templates = new Map<string, string>();
   for (const [heading, name] of [
     ['Fábrica', 'factory'],
     ['Esteira inclinada', 'factory-inclined'],
+    ['Fábrica Trio', 'factory-trio'],
     ['Vendedora', 'seller'],
     ['POV', 'pov'],
     ['Clonagem', 'clone'],
@@ -23,7 +25,8 @@ export function readAnimationTemplates(
     if (
       !section &&
       ((name === 'clone' && !requireClone) ||
-        (name === 'factory-inclined' && !requireInclined))
+        (name === 'factory-inclined' && !requireInclined) ||
+        (name === 'factory-trio' && !requireTrio))
     )
       continue;
     const template = section?.match(/```text\n([\s\S]*?)\n```/)?.[1];

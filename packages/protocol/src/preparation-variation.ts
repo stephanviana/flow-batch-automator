@@ -16,6 +16,7 @@ function animationRole(format: Variation['format'], stage: Stage): string {
     return 'pov';
   if (stage === 'hook' && format === 'factory-inclined')
     return 'factory-inclined';
+  if (stage === 'hook' && format === 'factory-trio') return 'factory-trio';
   if (stage === 'hook' && format.startsWith('factory')) return 'factory';
   return 'seller';
 }
@@ -62,7 +63,9 @@ export async function compileVariation(
     const role = animationRole(variation.format, stage);
     const template =
       templates.get(role) ??
-      (role === 'factory-inclined' ? templates.get('factory') : undefined);
+      (role === 'factory-inclined' || role === 'factory-trio'
+        ? templates.get('factory')
+        : undefined);
     if (!template)
       throw new Error(`Template de animação indisponível: ${role}.`);
     return {

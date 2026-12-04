@@ -12,6 +12,7 @@ import {
 for (const format of [
   'factory',
   'factory-inclined',
+  'factory-trio',
   'pov',
   'full-pov',
   'seller',
@@ -69,7 +70,9 @@ for (const format of [
           : format.startsWith('factory') && stage === 'hook'
             ? format === 'factory-inclined'
               ? 'factory-inclined'
-              : 'factory'
+              : format === 'factory-trio'
+                ? 'factory-trio'
+                : 'factory'
             : 'seller';
       assert.match(prompt, new RegExp(`Role: ${role}\\.`));
       assert.match(prompt.split('\n').at(-1)!, /^Visual exclusions:/);

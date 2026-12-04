@@ -38,7 +38,7 @@ sem execução não inicia acompanhamento. A consulta é somente leitura, não a
 repetições e depende da sessão ativa no chat. Se o cliente interromper a sessão ou
 limitar a espera, informe o último estado confirmado e a interrupção; não prometa
 acompanhamento ou notificações futuras.
-A biblioteca criativa versionada está em `instrucoes/`: base.md e oito arquivos
+A biblioteca criativa versionada está em `instrucoes/`: base.md e nove arquivos
 `formatos/*.md`. `pnpm library seed [PASTA]` inicia a edição do checkout
 na pasta escolhida apenas quando nova ou com scaffold modular vazio sem capturas.
 Conteúdo local existente, incompleto ou legado é preservado. O runtime usa

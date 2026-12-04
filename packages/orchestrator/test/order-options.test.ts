@@ -110,7 +110,7 @@ for (const videoModel of [
     const takes = prepared.preparation!.manifests.flatMap(
       (manifest) => manifest.tasks,
     );
-    assert.equal(takes.length, 24);
+    assert.equal(takes.length, preparationFormatSchema.options.length * 3);
     for (const take of takes) {
       assert.equal(take.videoModel, videoModel ?? 'abra_i2v_8s');
       assert.equal(take.imageModel, 'GEM_PIX_2');

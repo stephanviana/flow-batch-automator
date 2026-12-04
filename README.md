@@ -510,13 +510,13 @@ execução; o acompanhamento pelo agente depende da sessão ativa no chat.
 
 ### Formatos e imagens
 
-| Formatos disponíveis                                                          | Imagens por variação                                                                     |
-| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Fábrica Padrão, Fábrica Grupo, Fábrica + Caminhão e Fábrica Esteira Inclinada | Uma para o gancho e outra para o Body; o CTA reutiliza a imagem do Body.                 |
-| POV + Vendedora                                                               | Gancho com mãos e voz fora de câmera; Body e CTA compartilham a imagem da apresentadora. |
-| Full POV                                                                      | Uma imagem compartilhada pelos três takes, com mãos e voz fora de câmera.                |
-| Full Vendedora                                                                | Uma imagem compartilhada pelos três takes.                                               |
-| Clonagem                                                                      | Uma a três imagens, conforme o plano de cenas da referência.                             |
+| Formatos disponíveis                                                                                  | Imagens por variação                                                                     |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Fábrica Padrão, Fábrica Grupo, Fábrica + Caminhão, Fábrica Esteira Inclinada e Fábrica Trio + Esteira | Uma para o gancho e outra para o Body; o CTA reutiliza a imagem do Body.                 |
+| POV + Vendedora                                                                                       | Gancho com mãos e voz fora de câmera; Body e CTA compartilham a imagem da apresentadora. |
+| Full POV                                                                                              | Uma imagem compartilhada pelos três takes, com mãos e voz fora de câmera.                |
+| Full Vendedora                                                                                        | Uma imagem compartilhada pelos três takes.                                               |
+| Clonagem                                                                                              | Uma a três imagens, conforme o plano de cenas da referência.                             |
 
 Na clonagem, o agente analisa o MP4 e associa os takes às cenas observadas.
 Cenas repetidas reutilizam a imagem do primeiro take que a gerou; cenas distintas
@@ -663,7 +663,7 @@ ciclo de numeração começa em #1.
 
 A edição versionada fica em [`instrucoes/`](instrucoes). `base.md` reúne as seções
 `[common]`, `[copy]`, `[image]` e `[animation]`; `formatos/` contém as orientações
-dos oito formatos. Copy, identidade visual, composição, apoio físico e movimento
+dos nove formatos. Copy, identidade visual, composição, apoio físico e movimento
 são definidos nessa biblioteca.
 
 A biblioteca ativa usa `FLOW_LIBRARY_DIR`, depois `LIBRARY_DIR`, ou a pasta

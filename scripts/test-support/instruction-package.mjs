@@ -6,6 +6,7 @@ const formats = [
   'factory-group',
   'factory-truck',
   'factory-inclined',
+  'factory-trio',
   'pov',
   'full-pov',
   'seller',
@@ -14,6 +15,7 @@ const formats = [
 export const animationTemplates = Object.entries({
   factory: 'Fábrica',
   'factory-inclined': 'Esteira inclinada',
+  'factory-trio': 'Fábrica Trio',
   seller: 'Vendedora',
   pov: 'POV',
   clone: 'Clonagem',

@@ -13,7 +13,7 @@ export {
   materialFilename,
   type Material,
 } from './materials.js';
-export const ORDER_GROUP_LIMIT = 8;
+export const ORDER_GROUP_LIMIT = preparationFormatSchema.options.length;
 export const orderProductSchema = z
   .strictObject({
     id: z.uuid(),

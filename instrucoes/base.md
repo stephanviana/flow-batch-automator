@@ -19,7 +19,7 @@ nesse frame, independentemente do último frame do vídeo anterior.
 
 | Formato | Imagens novas por variação | Composição e voz |
 | --- | --- | --- |
-| Quatro formatos de fábrica | `hookImage` e `presenterImage`; CTA reutiliza Body | Equipe em coro no gancho; vendedora no Body e CTA |
+| Cinco formatos de fábrica | `hookImage` e `presenterImage`; CTA reutiliza Body | Equipe em coro no gancho; vendedora no Body e CTA |
 | POV + Vendedora (`pov`) | `hookImage` e `presenterImage`; CTA reutiliza Body | Mãos e voz fora de câmera no gancho; vendedora no Body e CTA |
 | Full POV (`full-pov`) | Somente `hookImage`; Body e CTA reutilizam Gancho | Uma demonstradora, o mesmo par de mãos e voz fora de câmera nos três takes |
 | Full Vendedora (`seller`) | Somente `hookImage`; Body e CTA reutilizam Gancho | A mesma apresentadora nos três takes |
@@ -195,7 +195,7 @@ coletivo idêntico na cena. A cor viva pode mudar entre imagens independentes e
 deve manter contraste claro com o produto e com o fundo do warehouse, sem fixar
 uma única paleta permanente.
 
-Nos quatro formatos de fábrica, use elenco adulto misto, próximo de equilíbrio
+Nos cinco formatos de fábrica, use elenco adulto misto, próximo de equilíbrio
 entre homens e mulheres ou leve maioria feminina, incluindo mulheres no primeiro
 plano. Preserve rostos e corpos legíveis conforme o enquadramento do formato.
 
@@ -329,8 +329,9 @@ precisa de esclarecimento, sem reescrita ou aceleração artificial.
 
 ## Fábrica — gancho com trabalhadores visíveis
 
-Aplicável aos quatro formatos de fábrica quando o frame contém a equipe. A
-coreografia preserva a composição e a lógica física específica do formato.
+Aplicável aos formatos de fábrica quando o frame contém a equipe sem esteira
+inclinada nem trio frontal com esteira horizontal. A coreografia preserva a
+composição e a lógica física específica do formato.
 
 ```text
 Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot with a fully locked static camera, preserving the exact framing, perspective, and viewing angle of the reference image.
@@ -360,6 +361,27 @@ Context & Style: Preserve the original product identity, scale, physical labels,
 Soundstage:
 Dialogue: Every visible worker starts promptly and shouts in perfect unison in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Natural conveyor hum, soft realistic contact of products settling into the bin, and warehouse acoustics; no background music or added effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while presenting the products, without stretching syllables, rushing, adding, omitting, or repeating words.
+
+Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+```
+
+## Fábrica Trio — gancho com trio, esteira horizontal e caminhão
+
+Usar este template no gancho de `factory-trio`. O trio frontal segura os produtos
+ao falar em coro enquanto a esteira horizontal de roletes avança continuamente da
+esquerda para a direita no primeiro plano, mantendo o caminhão aberto e a carga
+estacionários atrás.
+
+```text
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot with a fully locked static camera, preserving the exact framing, perspective, and viewing angle of the reference image.
+
+Subject & Action: The three presenters in the foreground trio look directly at the camera, hold their complete product units securely at torso height with natural energetic posture and brief expressive gestures that preserve the products' exact shape and grip, and speak together in enthusiastic unison. Simultaneously, the horizontal roller conveyor across the lower foreground advances smoothly and steadily from left to right throughout the shot, carrying the aligned complete product units and closed cardboard shipping boxes across the rollers without bouncing, merging, rotating abruptly, or teleporting. Keep the open box truck, its stacked cargo, and the warehouse structure completely stationary.
+
+Context & Style: Preserve the trio's exact faces, vibrant single-layer uniforms, held products, foreground conveyor units, open truck cargo, warehouse lighting, and physical product labels from the reference image as the complete physical world. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
+
+Soundstage:
+Dialogue: The three presenters start promptly and speak together in energetic unison in Brazilian Portuguese, "{{fala}}"
+Ambient noise: Subtle mechanical hum of the horizontal roller conveyor and natural warehouse room acoustics; no background music, no added sound effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while holding the products, without stretching syllables, rushing, adding, omitting, or repeating words.
 
 Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```

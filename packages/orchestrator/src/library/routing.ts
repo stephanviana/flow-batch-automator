@@ -21,7 +21,7 @@ const routingSchema = z.strictObject({
   version: z.literal(2).optional(),
   animation: instructionFileSchema.default('instrucoes/animacao.md'),
   common: paths,
-  formats: z.record(preparationFormatSchema, paths),
+  formats: z.partialRecord(preparationFormatSchema, paths),
 });
 export function emptyRouting(): z.infer<typeof routingSchema> {
   return routingSchema.parse({
@@ -58,7 +58,7 @@ export function instructionPaths(
   files = resolvedFiles(files);
   const config = routing(files);
   const missingBases = formats.filter(
-    (format) => !config.formats[format].length,
+    (format) => !config.formats[format]?.length,
   );
   if (!config.common.length || missingBases.length)
     throw new HttpError(
@@ -72,7 +72,7 @@ export function instructionPaths(
   const selected = [
     ...new Set([
       ...config.common,
-      ...formats.flatMap((format) => config.formats[format]),
+      ...formats.flatMap((format) => config.formats[format] ?? []),
     ]),
   ];
   const missing = selected.filter((path) => !files[path]?.trim());
@@ -113,7 +113,7 @@ export function consolidatedDocument(files: LibraryFiles): string {
     ...Object.fromEntries(
       preparationFormatSchema.options.map((format) => [
         format,
-        combine(config.formats[format]),
+        combine(config.formats[format] ?? []),
       ]),
     ),
     animation: animationText(files),
@@ -131,6 +131,7 @@ export function validateLibrary(
       animationText(files),
       true,
       routing(files).version === 2,
+      Boolean(files['formatos/factory-trio.md']?.trim()),
     );
   } catch (error) {
     if (error instanceof HttpError) throw error;
