@@ -34,8 +34,11 @@ Use gesto mínimo, sem passar o produto para alguém ou mudar a pegada repetidam
 ## Composição da vendedora
 
 Uma mulher adulta, com aparência de atendente real, apresenta o produto com
-expressão amigável e confiante. Use roupa funcional de varejo escolhida da base,
-cor contextual e cenário comercial compatível com a categoria.
+expressão amigável e confiante. Use roupa funcional de varejo escolhida da base
+(polo, camiseta funcional, camisa ou blusa simples, jaqueta leve, sobrecamisa
+ou uniforme discreto de atendimento), cor contextual e cenário comercial
+compatível com a categoria. Mantenha o estilo de roupa definido sem crachás,
+prendedores ou cordões/lanyards de identificação no Body e no CTA.
 
 Enquadre em plano médio ou médio-aberto, altura dos olhos e perspectiva de
 35–50 mm. Produto próximo ao tronco, braços relaxados, ou apoiado diretamente
@@ -45,9 +48,11 @@ apoio. Preserve apresentadora, roupa, produto e cenário entre Body e CTA.
 ## Revisão
 
 Confira a origem dos dois braços, o mesmo par de mãos no gancho, apoio real,
-produto completo e escala. Em Body e CTA, confira uma única apresentadora e sua
-continuidade. Às exclusões da base, acrescente riscos de mãos adicionais,
-anatomia incorreta, apresentadora duplicada e produto inflado conforme a cena.
+produto completo e escala. Em Body e CTA, confira uma única apresentadora,
+ausência de crachá ou lanyard na roupa e sua continuidade. Às exclusões da base,
+acrescente riscos de mãos adicionais, anatomia incorreta, apresentadora
+duplicada, crachá ou lanyard (`name badge`, `ID badge`, `lanyard`) e produto
+inflado conforme a cena.
 
 ## Regras compartilhadas
 

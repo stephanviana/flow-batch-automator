@@ -175,7 +175,10 @@ do formato. Varie ambiente e aparência entre variações independentes.
 
 Descreva a roupa em termos positivos e concretos. Em varejo/apresentação, escolha
 polo, camiseta funcional, camisa ou blusa simples, jaqueta leve, sobrecamisa ou
-uniforme discreto de atendimento. Crachá ou lanyard podem ser discretos.
+uniforme discreto de atendimento. Em Full Vendedora (`seller`) e nos takes de
+Body e CTA de POV + Vendedora (`pov`), remova crachás, prendedores e cordões
+(`lanyards`), mantendo apenas o estilo de roupa definido e o peito/pescoço
+livres de identificação.
 
 Em fábrica/warehouse, escolha um único padrão para toda a equipe entre macacão,
 camisa de trabalho com calça utilitária, polo ou camiseta funcional com calça de
@@ -236,8 +239,10 @@ com atributos coerentes. Em POV, confira dono, quantidade e origem dos braços.
 
 Use `negative_prompt` para erros específicos de anatomia, produto, apoio,
 composição e formato. Em equipe, inclua uniformes incompatíveis ou misturados.
-Em kits, inclua falhas de integridade do conjunto. Evite acumular exclusões que
-contradigam a composição ou removam elementos físicos legítimos.
+Em Full Vendedora e Body/CTA de POV + Vendedora, inclua exclusão de crachás e
+cordões (`name badge, ID badge, lanyard`). Em kits, inclua falhas de integridade
+do conjunto. Evite acumular exclusões que contradigam a composição ou removam
+elementos físicos legítimos.
 
 A interface do anúncio não pertence ao produto. Exclua botões, carrinho, preço,
 comissão, cronômetros, legendas, selos, gráficos, colagem e storyboard. Preserve
