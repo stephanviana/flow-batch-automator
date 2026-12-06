@@ -17,7 +17,7 @@ export function registerTakeRevisionTools(
     'flow_review_take',
     {
       description:
-        'Consulta um take com falha, a imagem registrada, os textos efetivamente usados, tentativas, materiais e a captura integral de instruções da preparação. Leia todo o contexto. ' +
+        'Consulta um take com falha ou concluído, a imagem registrada, os textos efetivamente usados, tentativas, materiais e a captura integral de instruções da preparação. Leia todo o contexto. ' +
         TAKE_REVISION_EXECUTION_POLICY,
       inputSchema: task,
       annotations: { readOnlyHint: true },
@@ -28,7 +28,7 @@ export function registerTakeRevisionTools(
     'flow_prepare_take_revision',
     {
       description:
-        'Salva uma nova versão de copy e prompt de vídeo para um take com falha confirmada e imagem existente. Use o expectedRevision de flow_review_take e um requestId novo. Leia a captura local, preserve fatos do produto, composição da imagem, continuidade e falas de preserve-copy. ' +
+        'Salva uma nova versão de copy e prompt de vídeo para um take com falha confirmada ou concluído e imagem existente. A revisão de concluído exige fila pausada e sem takes ativos ou incertos; cria um registro vinculado com replacementTaskId, zero imagens, um vídeo e nome de arquivo próprio, preservando o resultado anterior. Use o expectedRevision de flow_review_take e um requestId novo. Leia a captura local, preserve fatos do produto, composição da imagem, continuidade e falas de preserve-copy. ' +
         TAKE_REVISION_EXECUTION_POLICY,
       inputSchema: task.extend(flowRevisionPreparationSchema.shape).extend({
         execute: z.boolean().default(false),

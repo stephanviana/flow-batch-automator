@@ -404,6 +404,11 @@ mudanças apenas documentais não exigem criar testes de código.
   sem confirmação adicional. “Apenas revisar”, “preparar”, “para aprovação” ou “não execute”
   exige `execute=false`; `flow_approve_take_revision` executa a versão preparada
   quando o usuário pedir. Uma nova falha exige nova decisão no chat.
+  Revisão explícita de take concluído exige fila pausada e sem takes ativos ou
+  incertos. Cria um registro substituto vinculado por `replacementTaskId`, com
+  zero imagens, um vídeo e saída `--revisao-<identificador>.mp4`, preservando o
+  registro, os checkpoints e o MP4 anteriores. O substituto usa a imagem do
+  gerador original e ocupa sua posição na fila, sem reenfileirar o concluído.
   Preserve a entrada original e
   resolva os textos por tentativa no despacho e no diagnóstico. Falas de
   `preserve-copy` continuam idênticas à referência conferida.

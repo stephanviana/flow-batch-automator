@@ -150,7 +150,7 @@ os demais grupos, admite somente falha anterior à criação do projeto sem take
 registrados e não permite repetição de resultados incertos. Uma revisão não
 retoma o grupo nem autoriza consumo por si mesma.
 
-## Revisar um take recusado pelo Flow
+## Revisar um take recusado pelo Flow ou concluído
 
 Quando receber uma solicitação identificando um take com falha, use
 `flow_review_take` com seu `taskId`. O pedido direto de revisão no chat autoriza
@@ -158,6 +158,13 @@ revisar e gerar uma nova tentativa do vídeo com a imagem existente, dentro do
 take selecionado e dos parâmetros registrados. Leia integralmente a captura de instruções,
 os materiais, a imagem vinculada e os textos efetivamente usados. Confira a
 continuidade com os outros takes da variação e os fatos do produto.
+
+Um take concluído com defeito de conteúdo também pode ser revisado após pedido
+explícito no chat. A fila precisa estar pausada e sem takes ativos ou incertos.
+O mesmo fluxo cria um substituto vinculado, retornado em `replacementTaskId`,
+com zero imagens e um vídeo, reutilizando a imagem do gerador original. Preserve
+o resultado anterior: o novo MP4 recebe nome com `--revisao-<identificador>`.
+Não marque uma geração concluída como falha de envio para contornar o contrato.
 
 Use `flow_prepare_take_revision` com `requestId` novo, `expectedRevision` do
 contexto, `content` contendo `copy`, `videoPrompt` completo e `reason`,

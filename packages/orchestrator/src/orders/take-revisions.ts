@@ -12,6 +12,7 @@ import {
 import { QueueDatabase, type TaskRecord } from '../queue/database.js';
 import { FlowRevisionStore } from '../queue/flow-revisions.js';
 import { FlowRetries } from '../queue/flow-retries.js';
+import { CompletedRevisions } from '../queue/completed-revisions.js';
 import type { LibraryStore } from '../library/store.js';
 import { instructionPaths } from '../library/routing.js';
 import { resolvedFiles } from '../library/resolution.js';
@@ -75,6 +76,16 @@ export class TakeRevisions {
     order: ProductionOrder,
     record: TaskRecord,
   ): Promise<Variation> {
+    const previous = this.orders.database
+      .prepare(
+        'SELECT original_task_id FROM queue_task_substitutions WHERE replacement_task_id=?',
+      )
+      .get(record.summary.id);
+    if (previous)
+      return this.variation(
+        order,
+        this.queue.task(String(previous.original_task_id), record.clientId),
+      );
     for (const manifest of order.preparation?.manifests ?? [])
       for (const take of manifest.tasks) {
         const key = await stableImportId([
@@ -101,7 +112,7 @@ export class TakeRevisions {
     let sourceImage: FlowExecute['sourceImage'];
     let blockedReason: string | null = null;
     try {
-      sourceImage = new FlowRetries(this.queue).revisionImage(record);
+      sourceImage = this.revisionImage(record);
     } catch (error) {
       blockedReason =
         error instanceof Error ? error.message : 'Revisão indisponível.';
@@ -170,6 +181,14 @@ export class TakeRevisions {
     return false;
   }
 
+  private revisionImage(
+    record: TaskRecord,
+  ): NonNullable<FlowExecute['sourceImage']> {
+    return record.summary.state === 'completed'
+      ? new CompletedRevisions(this.queue).image(record)
+      : new FlowRetries(this.queue).revisionImage(record);
+  }
+
   private validateContent(
     variation: Variation,
     record: TaskRecord,
@@ -209,7 +228,7 @@ export class TakeRevisions {
           409,
           'O take mudou. Consulte o diagnóstico novamente.',
         );
-      const sourceImage = new FlowRetries(this.queue).revisionImage(record);
+      const sourceImage = this.revisionImage(record);
       this.validateContent(variation, record, input);
       const attempt = this.queue
         .detail(taskId, record.clientId)
@@ -259,13 +278,17 @@ export class TakeRevisions {
     const { record } = this.task(taskId);
     const revision = this.revisions.get(taskId, input.revisionId);
     if (revision.approvedAt !== null) return revision;
-    const image = new FlowRetries(this.queue).revisionImage(record);
+    const image = this.revisionImage(record);
     this.revisions.assertPending(record, input.revisionId);
     if (contentHash(image) !== contentHash(revision.sourceImage))
       throw new HttpError(
         409,
         'A imagem de origem mudou. Prepare uma nova versão.',
       );
+    if (record.summary.state === 'completed') {
+      new CompletedRevisions(this.queue).authorize(record, revision);
+      return this.revisions.get(taskId, input.revisionId);
+    }
     new FlowRetries(this.queue).schedule(
       record,
       {

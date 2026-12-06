@@ -12,9 +12,12 @@ export class FlowRevisionStore {
   list(taskId: string): FlowTakeRevision[] {
     return this.database.connection
       .prepare(
-        `SELECT v.*,r.approved_at,r.attempt_number FROM queue_flow_revisions v
+        `SELECT v.*,COALESCE(r.approved_at,s.authorized_at) AS approved_at,
+         COALESCE(r.attempt_number,CASE WHEN s.replacement_task_id IS NOT NULL THEN 1 END) AS attempt_number,
+         s.replacement_task_id FROM queue_flow_revisions v
        LEFT JOIN queue_flow_retry_authorizations r ON r.revision_id=v.id
          AND r.attempt_number=(SELECT MIN(a.attempt_number) FROM queue_flow_retry_authorizations a WHERE a.revision_id=v.id)
+       LEFT JOIN queue_task_substitutions s ON s.request_id=v.id AND s.original_task_id=v.task_id
        WHERE v.task_id=? ORDER BY v.created_at,v.rowid`,
       )
       .all(taskId)
@@ -30,6 +33,9 @@ export class FlowRevisionStore {
           createdAt: row.created_at,
           approvedAt: row.approved_at ?? null,
           attemptNumber: row.attempt_number ?? null,
+          ...(row.replacement_task_id
+            ? { replacementTaskId: row.replacement_task_id }
+            : {}),
         }),
       );
   }

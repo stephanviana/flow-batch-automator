@@ -260,10 +260,13 @@ export class QueueRepository {
                LEFT JOIN queue_tasks current_source ON current_source.id=replacement.replacement_task_id
                WHERE s.client_id=q.client_id
                  AND s.task_key=json_extract(q.input,'$.flow.imageSourceTaskKey')
-                 AND COALESCE(current_source.state,s.state) IN ('completed','cancelled')
+                 AND CASE WHEN current_source.id=q.id THEN s.state
+                   ELSE COALESCE(current_source.state,s.state) END IN ('completed','cancelled')
              )
            )
-         ORDER BY q.sequence LIMIT 1`,
+         ORDER BY COALESCE((SELECT original.sequence FROM queue_task_substitutions s
+           JOIN queue_tasks original ON original.id=s.original_task_id
+           WHERE s.replacement_task_id=q.id),q.sequence),q.sequence LIMIT 1`,
       )
       .get(
         ...clientIds,

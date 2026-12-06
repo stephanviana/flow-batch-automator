@@ -57,14 +57,19 @@ export class FlowImages {
       );
     const replacement = this.sql
       .prepare(
-        'SELECT q.id,q.state FROM queue_task_substitutions r JOIN queue_tasks q ON q.id=r.replacement_task_id WHERE r.original_task_id=?',
+        'SELECT q.id,q.state,q.task_key FROM queue_task_substitutions r JOIN queue_tasks q ON q.id=r.replacement_task_id WHERE r.original_task_id=?',
       )
       .get(String(row.id));
+    // A completed-take revision reuses its original generator, not itself.
+    const current =
+      replacement?.task_key === input.taskKey && row.state === 'completed'
+        ? undefined
+        : replacement;
     return {
-      id: String(replacement?.id ?? row.id),
+      id: String(current?.id ?? row.id),
       originalId: String(row.id),
       take: source.take,
-      state: taskStateSchema.parse(replacement?.state ?? row.state),
+      state: taskStateSchema.parse(current?.state ?? row.state),
     };
   }
 

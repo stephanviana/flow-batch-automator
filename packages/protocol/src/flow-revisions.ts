@@ -42,6 +42,7 @@ export const flowTakeRevisionSchema = z.strictObject({
   createdAt: z.number().int().nonnegative(),
   approvedAt: z.number().int().nonnegative().nullable(),
   attemptNumber: z.number().int().positive().nullable(),
+  replacementTaskId: z.uuid().optional(),
 });
 export type FlowRevisionContent = z.infer<typeof flowRevisionContentSchema>;
 export type FlowTakeRevision = z.infer<typeof flowTakeRevisionSchema>;

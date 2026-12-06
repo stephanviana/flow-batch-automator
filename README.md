@@ -629,6 +629,14 @@ Para revisar sem executar, a versão fica preparada; a execução posterior usa
 original permanecem vinculados ao histórico. Quando a imagem ainda não foi
 confirmada, o diagnóstico mostra por que essa revisão está indisponível.
 
+Um vídeo concluído também pode receber uma revisão de conteúdo solicitada no
+chat. Com a fila pausada e sem takes ativos ou incertos, a autorização cria um
+take substituto vinculado, indicado por `replacementTaskId`, que reutiliza a
+imagem pelo ID e gera somente um vídeo. O registro concluído, seus checkpoints
+e o MP4 anterior permanecem preservados. A nova saída usa o mesmo diretório e
+um nome com `--revisao-<identificador>.mp4`. O substituto ocupa a posição do
+original na fila; retome a execução quando solicitado no chat.
+
 Repetir o conteúdo da última tentativa exige conferir a falha no Flow e
 autorizar no chat o orçamento informado no diagnóstico.
 As proteções contra repetição abrangem imagens e vídeos: uma imagem já confirmada
