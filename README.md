@@ -362,7 +362,9 @@ Os novos takes desse executor registram `driver: browser-ui` e `seed: null`,
 pois a interface não oferece controle de seed. Contratos anteriores mantêm seus
 valores. O executor confere modelo, proporção, duração, resolução e quantidade
 antes de enviar, exige custo zero para imagem e limita o vídeo a 25 créditos
-por take. Se uma opção ou cotação não puder ser confirmada, interrompe o envio.
+por take. A proporção é confirmada pelo menu `Aspect ratio` do Flow ou pelos
+botões de opção da interface anterior. Se uma opção ou cotação não puder ser
+confirmada, interrompe o envio.
 Os prompts são preservados sem edição. Imagens reutilizadas são conferidas pelo ID;
 não existe geração de substituição.
 

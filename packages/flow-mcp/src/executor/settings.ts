@@ -56,7 +56,7 @@ async function isRadioSelected(target: Locator): Promise<boolean> {
   });
 }
 
-async function selectRadio(
+async function waitForSetting(
   target: Locator,
   name: string,
   missingCode = 'flow_setting_missing',
@@ -70,6 +70,14 @@ async function selectRadio(
         true,
       );
     });
+}
+
+async function selectRadio(
+  target: Locator,
+  name: string,
+  missingCode = 'flow_setting_missing',
+): Promise<void> {
+  await waitForSetting(target, name, missingCode);
   if (await isRadioSelected(target)) return;
   await target.click({ timeout: FLOW_ACTION_TIMEOUT_MS });
   const deadline = Date.now() + 5000;
@@ -87,6 +95,34 @@ async function selectRadio(
 async function radio(page: Page, name: string): Promise<void> {
   const target = page.getByRole('radio', { name, exact: true });
   await selectRadio(target, name);
+}
+
+async function aspectRatio(
+  page: Page,
+  aspect: GenerationSettings['aspect'],
+): Promise<void> {
+  const legacy = page.getByRole('radio', { name: aspect, exact: true });
+  const trigger = page.getByRole('button', { name: /^Aspect ratio:/ });
+  await waitForSetting(legacy.or(trigger).first(), aspect);
+  if (await legacy.isVisible()) return selectRadio(legacy, aspect);
+  const selected = page.getByRole('button', {
+    name: `Aspect ratio: ${aspect}`,
+    exact: true,
+  });
+  if (await selected.isVisible()) return;
+  await trigger.click({ timeout: FLOW_ACTION_TIMEOUT_MS });
+  const choice = page.getByRole('menuitemradio', {
+    name: new RegExp(`^${aspect}(?:\\s|$)`),
+  });
+  await waitForSetting(choice, aspect);
+  await choice.click({ timeout: FLOW_ACTION_TIMEOUT_MS });
+  await selected.waitFor({ state: 'visible', timeout: 5000 }).catch(() => {
+    throw new ExecutionError(
+      'flow_setting_unconfirmed',
+      `A configuração (${aspect}) não foi confirmada na interface.`,
+      true,
+    );
+  });
 }
 
 async function closeSettings(page: Page): Promise<void> {
@@ -183,7 +219,7 @@ export async function applyGenerationSettings(
     await radio(page, settings.kind === 'image' ? 'Image' : 'Video');
     if (settings.kind === 'video') await radio(page, 'Frames');
     await model(page, settings.model);
-    await radio(page, settings.aspect);
+    await aspectRatio(page, settings.aspect);
     if (settings.resolution) {
       const resolution = page.getByRole('radio', {
         name: new RegExp(`^${settings.resolution}(?:\\s|$)`),
