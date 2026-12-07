@@ -29,15 +29,15 @@ function folder(t: { after(callback: () => void): void }): string {
   t.after(() => rmSync(path, { recursive: true, force: true }));
   return path;
 }
-test('library seeding installs ten unchanged creative files only into new or pristine scaffolds, without archives', (t) => {
+test('library seeding installs eleven unchanged creative files only into new or pristine scaffolds, without archives', (t) => {
   const root = folder(t);
-  assert.equal(Object.keys(bundledInstructions(edition)).length, 10);
+  assert.equal(Object.keys(bundledInstructions(edition)).length, 11);
   for (const scaffold of [false, true]) {
     const destination = join(root, `${scaffold} with spaces`);
     if (scaffold) new LibraryStore(destination);
     assert.deepEqual(installInstructions(edition, destination), {
       status: 'installed',
-      files: 10,
+      files: 11,
     });
     assert.deepEqual(draftFiles(destination), draftFiles(edition));
     assert.equal(

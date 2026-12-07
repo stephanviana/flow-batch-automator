@@ -122,7 +122,7 @@ test('split preview is read-only, conversion preserves every section and previou
   const files = draftFiles(root);
   const preview = previewSplit(files, filesHash(files));
   assert.equal(preview.preview, true);
-  assert.equal(preview.files.length, 10);
+  assert.equal(preview.files.length, 11);
   assert.deepEqual(readdirSync(root), ['biblioteca.md']);
   const result = execFileSync(
     process.execPath,
@@ -156,6 +156,7 @@ test('split preview is read-only, conversion preserves every section and previou
         'factory-truck',
         'factory-inclined',
         'factory-trio',
+        'factory-cascade',
         'pov',
         'full-pov',
         'clone',

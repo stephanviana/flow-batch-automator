@@ -21,7 +21,7 @@ test('mixed and full formats publish and authorize their exact image counts with
   const input = draft(material.id);
   input.products = [input.products[0]!];
   input.products[0]!.groups = (
-    ['factory', 'pov', 'full-pov', 'seller'] as const
+    ['factory', 'factory-cascade', 'pov', 'full-pov', 'seller'] as const
   ).map((format) => ({ id: randomUUID(), format, count: 1 }));
   const order = repository.create(input);
   const lease = repository.claim(order.id, 'fixture');
@@ -35,8 +35,8 @@ test('mixed and full formats publish and authorize their exact image counts with
   assert.equal(published.statusCode, 200, published.body);
   const before = repository.get(order.id);
   assert.deepEqual(repository.list()[0]!.generationCounts, {
-    images: 6,
-    videos: 12,
+    images: 8,
+    videos: 15,
   });
   assert.equal(
     f.database.prepare('SELECT count(*) AS n FROM dispatch_commands').get()?.n,
@@ -61,14 +61,14 @@ test('mixed and full formats publish and authorize their exact image counts with
       (sum, command) => sum + command.authorization.imageGenerations,
       0,
     ),
-    6,
+    8,
   );
   assert.equal(
     commands.reduce(
       (sum, command) => sum + command.authorization.videoGenerations,
       0,
     ),
-    12,
+    15,
   );
   for (const manifest of before.preparation!.manifests) {
     for (let index = 0; index < manifest.tasks.length; index += 3) {

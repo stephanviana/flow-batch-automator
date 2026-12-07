@@ -132,6 +132,7 @@ export function validateLibrary(
       true,
       routing(files).version === 2,
       Boolean(files['formatos/factory-trio.md']?.trim()),
+      formats.includes('factory-cascade'),
     );
   } catch (error) {
     if (error instanceof HttpError) throw error;

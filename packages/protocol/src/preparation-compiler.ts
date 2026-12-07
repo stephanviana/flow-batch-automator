@@ -11,12 +11,14 @@ export function readAnimationTemplates(
   requireClone = false,
   requireInclined = false,
   requireTrio = false,
+  requireCascade = false,
 ): Map<string, string> {
   const templates = new Map<string, string>();
   for (const [heading, name] of [
     ['Fábrica', 'factory'],
     ['Esteira inclinada', 'factory-inclined'],
     ['Fábrica Trio', 'factory-trio'],
+    ['Fábrica Cascata', 'factory-cascade'],
     ['Vendedora', 'seller'],
     ['POV', 'pov'],
     ['Clonagem', 'clone'],
@@ -26,7 +28,8 @@ export function readAnimationTemplates(
       !section &&
       ((name === 'clone' && !requireClone) ||
         (name === 'factory-inclined' && !requireInclined) ||
-        (name === 'factory-trio' && !requireTrio))
+        (name === 'factory-trio' && !requireTrio) ||
+        (name === 'factory-cascade' && !requireCascade))
     )
       continue;
     const template = section?.match(/```text\n([\s\S]*?)\n```/)?.[1];

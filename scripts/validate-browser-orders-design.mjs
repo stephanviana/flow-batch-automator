@@ -38,6 +38,7 @@ async function saveOrderFromEditor() {
     'Jogo de 30 marmitas',
     'Garrafa térmica',
   ];
+  const formats = ['factory', 'seller', 'factory-cascade'];
   for (let index = 0; index < names.length; index++) {
     if (index)
       await page
@@ -52,7 +53,7 @@ async function saveOrderFromEditor() {
       .setInputFiles('scripts/fixtures/reference.png');
     await product
       .getByLabel('Formato', { exact: true })
-      .selectOption(index === 1 ? 'seller' : 'factory');
+      .selectOption(formats[index]);
     await product
       .getByLabel('Variações', { exact: true })
       .fill(index === 2 ? '6' : '3');
@@ -103,11 +104,15 @@ async function prepareFixture() {
   );
   const api = await localClient(base);
   const { order } = await api('/manage/orders/1');
+  assert.deepEqual(
+    order.products.map((product) => product.groups[0].format),
+    ['factory', 'seller', 'factory-cascade'],
+  );
   const { leaseId } = await api(`/manage/orders/${order.id}/claim`, {
     worker: 'design-fixture',
   });
   const { variationPlan } = await api('/manage/orders/1');
-  await api(`/manage/orders/${order.id}/prepare`, {
+  const prepared = await api(`/manage/orders/${order.id}/prepare`, {
     leaseId,
     products: order.products.map((product) => ({
       id: product.id,
@@ -139,6 +144,11 @@ async function prepareFixture() {
         })),
     })),
   });
+  const cascade = prepared.preparation.manifests
+    .flatMap((manifest) => manifest.tasks)
+    .filter((take) => take.video.startsWith('factory-cascade'));
+  assert.equal(cascade.length, 18);
+  assert.match(cascade[0].original.videoPrompt, /Role: factory-cascade\./);
   await page.getByRole('button', { name: 'Atualizar', exact: true }).click();
   assert.deepEqual(
     await page.locator('.order-products li').allTextContents(),

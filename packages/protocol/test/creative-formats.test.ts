@@ -13,6 +13,7 @@ for (const format of [
   'factory',
   'factory-inclined',
   'factory-trio',
+  'factory-cascade',
   'pov',
   'full-pov',
   'seller',
@@ -72,7 +73,9 @@ for (const format of [
               ? 'factory-inclined'
               : format === 'factory-trio'
                 ? 'factory-trio'
-                : 'factory'
+                : format === 'factory-cascade'
+                  ? 'factory-cascade'
+                  : 'factory'
             : 'seller';
       assert.match(prompt, new RegExp(`Role: ${role}\\.`));
       assert.match(prompt.split('\n').at(-1)!, /^Visual exclusions:/);
@@ -112,7 +115,13 @@ test('preparation requires exactly one image for full formats and a presenter im
     product: 'Fixture',
     reference: 'ref.png',
   };
-  for (const format of ['full-pov', 'seller', 'pov', 'factory'] as const) {
+  for (const format of [
+    'full-pov',
+    'seller',
+    'pov',
+    'factory',
+    'factory-cascade',
+  ] as const) {
     const parse = (presenterImage?: typeof hookImage): boolean =>
       preparationSchema.safeParse({
         ...plan,
@@ -128,4 +137,39 @@ test('preparation requires exactly one image for full formats and a presenter im
     assert.equal(parse(), singleImage);
     assert.equal(parse(hookImage), !singleImage);
   }
+});
+
+test('cascade requires its own animation template while previous formats accept older captures', async () => {
+  const image = {
+    prompt: 'Static complete product reference.',
+    negative_prompt: 'No graphics.',
+    aspect_ratio: '9:16',
+  };
+  const plan = {
+    version: 1,
+    id: randomUUID(),
+    product: 'Fixture',
+    reference: 'ref.png',
+    variations: [
+      {
+        id: randomUUID(),
+        name: 'Fixture',
+        format: 'factory-cascade',
+        hookImage: image,
+        presenterImage: image,
+        copy: { hook: 'Gancho.', body: 'Body.', cta: 'CTA.' },
+      },
+    ],
+  };
+  const olderTemplates = animationTemplates.replace(
+    /## Fábrica Cascata — [\s\S]*?(?=\n## )/,
+    '',
+  );
+  await assert.rejects(
+    compilePreparation(plan, olderTemplates),
+    /Template de animação indisponível: factory-cascade/,
+  );
+  plan.variations[0]!.format = 'factory';
+  const manifest = await compilePreparation(plan, olderTemplates);
+  assert.equal(manifest.tasks.length, 3);
 });

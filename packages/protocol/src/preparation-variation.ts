@@ -17,6 +17,8 @@ function animationRole(format: Variation['format'], stage: Stage): string {
   if (stage === 'hook' && format === 'factory-inclined')
     return 'factory-inclined';
   if (stage === 'hook' && format === 'factory-trio') return 'factory-trio';
+  if (stage === 'hook' && format === 'factory-cascade')
+    return 'factory-cascade';
   if (stage === 'hook' && format.startsWith('factory')) return 'factory';
   return 'seller';
 }

@@ -19,7 +19,8 @@ nesse frame, independentemente do último frame do vídeo anterior.
 
 | Formato | Imagens novas por variação | Composição e voz |
 | --- | --- | --- |
-| Cinco formatos de fábrica | `hookImage` e `presenterImage`; CTA reutiliza Body | Equipe em coro no gancho; vendedora no Body e CTA |
+| Cinco formatos de fábrica em equipe (`factory`, `factory-group`, `factory-truck`, `factory-inclined`, `factory-trio`) | `hookImage` e `presenterImage`; CTA reutiliza Body | Equipe em coro no gancho; vendedora no Body e CTA |
+| Fábrica Cascata (`factory-cascade`) | `hookImage` e `presenterImage`; CTA reutiliza Body | A mesma apresentadora nos três takes (calha e montanha no gancho; corredor no Body e CTA) |
 | POV + Vendedora (`pov`) | `hookImage` e `presenterImage`; CTA reutiliza Body | Mãos e voz fora de câmera no gancho; vendedora no Body e CTA |
 | Full POV (`full-pov`) | Somente `hookImage`; Body e CTA reutilizam Gancho | Uma demonstradora, o mesmo par de mãos e voz fora de câmera nos três takes |
 | Full Vendedora (`seller`) | Somente `hookImage`; Body e CTA reutilizam Gancho | A mesma apresentadora nos três takes |
@@ -93,8 +94,10 @@ variações, evitando fórmulas preenchidas com nomes diferentes.
 
 ## Adequação à pessoa e à cena
 
-Em fábrica, o gancho tem energia coletiva e apresenta volume e operação. Body e
-CTA usam a autoridade prática da vendedora e detalhes reais do produto.
+Em fábrica, o gancho tem energia coletiva e apresenta volume e operação (com
+exceção de `factory-cascade`, conduzido pela mesma apresentadora nos três
+takes). Body e CTA usam a autoridade prática da vendedora e detalhes reais do
+produto.
 Em POV, a fala acompanha a percepção da única demonstradora e o gesto das suas
 mãos. No formato misto, a vendedora continua o argumento nos takes seguintes.
 Em Full Vendedora, a mesma apresentadora conduz os três momentos.
@@ -207,9 +210,11 @@ coletivo idêntico na cena. A cor viva pode mudar entre imagens independentes e
 deve manter contraste claro com o produto e com o fundo do warehouse, sem fixar
 uma única paleta permanente.
 
-Nos cinco formatos de fábrica, use elenco adulto misto, próximo de equilíbrio
-entre homens e mulheres ou leve maioria feminina, incluindo mulheres no primeiro
-plano. Preserve rostos e corpos legíveis conforme o enquadramento do formato.
+Nos cinco formatos de fábrica em equipe, use elenco adulto misto, próximo de
+equilíbrio entre homens e mulheres ou leve maioria feminina, incluindo mulheres
+no primeiro plano. Em `factory-cascade`, mantenha apenas a apresentadora no
+gancho e no corredor do Body e CTA. Preserve rostos e corpos legíveis conforme
+o enquadramento do formato.
 
 ## Continuidade das mãos em POV
 
@@ -407,6 +412,26 @@ Context & Style: Preserve the trio's exact faces, vibrant single-layer uniforms,
 Soundstage:
 Dialogue: All three presenters start promptly and speak every word together in energetic, synchronized unison in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Subtle mechanical hum of the horizontal roller conveyor and natural warehouse room acoustics; no background music, no added sound effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while holding the products, without stretching syllables, rushing, adding, omitting, or repeating words.
+
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+```
+
+## Fábrica Cascata — gancho na calha com montanha de produtos
+
+Usar este template somente no gancho de `factory-cascade`. A única apresentadora
+sentada na pilha segura o produto rígido à frente enquanto a câmera realiza um
+push-in suave até o plano próximo e unidades descem pela calha metálica atrás.
+
+```text
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot starting from the wide, slightly elevated frontal framing of the reference image and performing a smooth, steady continuous push-in toward a close medium shot centered on the presenter's face and the complete product unit she holds forward, with no scene cuts.
+
+Subject & Action: The single adult female presenter seated in the mountain of products maintains direct eye contact with the camera with lively, expressive energy, speaking solo in accurate lip-sync while keeping the complete product unit held securely and rigidly at chest level with unobstructed outer contours. Behind her, additional complete units slide smoothly and steadily down the inclined stainless-steel chute onto the pile without bouncing out, floating, or distorting. Keep the surrounding pile of products stable.
+
+Context & Style: Preserve the presenter's exact identity, vibrant single-layer uniform, held product unit, surrounding product pile, stainless-steel chute, warehouse structure, lighting, and physical product labels from the reference image as the complete physical world. Every visible product remains completely rigid and solid, keeping its exact outer silhouette, endpoints, hardware, and proportions unchanged throughout the camera push-in. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
+
+Soundstage:
+Dialogue: The single presenter speaks clearly and energetically in Brazilian Portuguese with accurate lip-sync, saying, "{{fala}}"
+Ambient noise: Subtle natural sound of sliding units along the metal chute and warehouse room acoustics; no background music, no added sound effects, and no chorus. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Begin promptly and finish with only a brief natural pause without stretching syllables, rushing, adding, omitting, or repeating words.
 
 Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
