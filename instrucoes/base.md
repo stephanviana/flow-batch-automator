@@ -152,8 +152,20 @@ sua legibilidade.
 
 Escolha um apoio concreto. Produto compacto pode ficar nas mãos; kit amplo ou
 pesado fica diretamente em balcão fixo. Não invente bandeja, cesta, tábua ou base
-portátil para sustentá-lo. Preserve acessórios comprovados como parte do produto.
-Mãos, apoio, sombras e pontos de contato precisam ser coerentes.
+portátil para sustentá-lo. Preserve acessórios comprovados como parte do produto,
+acomodando alças ou cabos rentes ao corpo da peça sobre o apoio, sem pontas
+soltas projetadas para fora do contorno. Mãos, apoio, sombras e pontos de
+contato precisam ser coerentes.
+
+Quando o produto repousar no balcão ou na esteira, mantenha todas as
+extremidades, pontas, tampas, cabos, alças e contornos externos 100% visíveis e
+desobstruídos no frame inicial. As mãos da apresentadora ficam apoiadas ao lado
+do produto ou tocam suavemente uma superfície frontal aberta — nunca pousadas
+sobre pontas, extremidades ou cantos ocultando a silhueta, para que o vídeo não
+precise reconstruir partes escondidas nem invente apoios ou ganchos extras. Se o
+cenário tiver prateleiras ou estoque visível ao fundo, preencha-os apenas com
+réplicas idênticas do mesmo `PRODUCT UNIT`, nunca com variações genéricas da
+categoria.
 
 ## Escala e fotografia
 
@@ -235,22 +247,32 @@ hands, extra fingers, visible face, reflected face, background demonstrator”.
 
 ## Redação e revisão do prompt
 
-Organize a descrição com enquadramento, sujeito identificado, postura/contato,
-contexto e estilo/iluminação. Comece com “Create”, “Generate” ou “Recreate”,
-explique o uso da referência para preservar o produto e descreva uma composição
-final concreta. Encerre com a orientação vertical 9:16.
+Seguindo a estrutura multimodal do Nano Banana (`[Reference images] +
+[Relationship instruction] + [New scenario]`), inicie vinculando explicitamente
+a foto de referência do produto como planta estrutural e material exata (ex.:
+“Using the attached product reference image as the exact structural and material
+blueprint...”), descrevendo de forma positiva e concreta a silhueta exata,
+extremidades, alças, ferragens, materiais, texturas de superfície e acabamentos.
+Organize em seguida o enquadramento/lente, o sujeito identificado, a
+postura/contato, o cenário e o estilo/iluminação, encerrando com a orientação
+vertical `9:16`.
 
-Selecione uma pose simples compatível com a futura ação. Não deixe alternativas
-como “nas mãos ou no balcão” no prompt final. Descreva roupa e pessoa uma vez,
+Use formulação positiva no campo `prompt` (descrevendo contornos limpos,
+extremidades fechadas/desobstruídas e formato exato em vez de negações como “sem
+X”). Selecione uma pose simples compatível com a futura ação, sem deixar
+alternativas como “nas mãos ou no balcão”. Descreva roupa e pessoa uma vez,
 com atributos coerentes. Em POV, confira dono, quantidade e origem dos braços.
 
-Use `negative_prompt` para erros específicos de anatomia, produto, apoio,
-composição e formato. Em equipe, exclua uniformes incompatíveis ou misturados,
-cores apagadas e peças sobrepostas como aventais, coletes, jalecos e jaquetas
-abertas. Em Full Vendedora e Body/CTA de POV + Vendedora, inclua exclusão de
-crachás e cordões (`name badge, ID badge, lanyard`). Em kits, inclua falhas de
-integridade do conjunto. Evite acumular exclusões que contradigam a composição
-ou removam elementos físicos legítimos.
+Use `negative_prompt` para erros específicos de anatomia, deformação estrutural
+do produto, apoio, composição e formato. Inclua exclusões para peças inventadas
+ou silhueta alterada (`warped product, deformed silhouette, extra leg, extra
+stand, invented handle, extra hook, extra attachment, protruding strap, occluded
+product ends, generic lookalike products`). Em equipe, exclua uniformes
+incompatíveis ou misturados, cores apagadas e peças sobrepostas como aventais,
+coletes, jalecos e jaquetas abertas. Em Full Vendedora e Body/CTA de POV +
+Vendedora, inclua exclusão de crachás e cordões (`name badge, ID badge,
+lanyard`). Em kits, inclua falhas de integridade do conjunto. Evite acumular
+exclusões que contradigam a composição ou removam elementos físicos legítimos.
 
 A interface do anúncio não pertence ao produto. Exclua botões, carrinho, preço,
 comissão, cronômetros, legendas, selos, gráficos, colagem e storyboard. Preserve
@@ -276,15 +298,18 @@ Use duração e parâmetros do pedido, com 8 segundos no padrão.
 
 ## Movimento e som
 
-Escolha uma ação principal simples por take. Preserve forma, escala, espessura,
-textura, estampa, costuras, bordas, rótulos, componentes e pontos de contato.
+Escolha uma ação principal simples por take. Preserve forma, silhueta externa,
+extremidades, escala, espessura, textura, estampa, costuras, bordas, rótulos,
+componentes e pontos de contato como estrutura rígida fiel ao frame inicial.
 Considere o comportamento comprovado do material, sem inventar rigidez,
-elasticidade, resistência ou mecanismos.
+elasticidade, resistência, pernas, apoios, alças ou mecanismos.
 
-Prefira apontar, tocar ou deslocar pouco um objeto já apoiado. Use amplitude
-pequena, ritmo uniforme, apoio estável e contato leve. Durante a manipulação,
-mantenha câmera estável. Com produto em repouso, um movimento de câmera sutil
-pode dar dinamismo. Não acumule rotação, troca de pegada e movimento de câmera.
+Prefira apontar ou tocar levemente uma região frontal já aberta de um objeto
+apoiado, mantendo todas as suas pontas, tampas e extremidades completamente
+visíveis e livres de cobertura ou deslocamento pelas mãos. Use amplitude pequena,
+ritmo uniforme, apoio estável e contato leve. Durante a manipulação, mantenha
+câmera estável. Com produto em repouso, um movimento de câmera sutil pode dar
+dinamismo. Não acumule rotação, troca de pegada e movimento de câmera.
 
 Dobrar, torcer, esticar, comprimir, abrir ou virar só entram quando essenciais,
 sustentados pelas referências e compatíveis com o frame. Preserve apoio e
@@ -338,13 +363,13 @@ Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action
 
 Subject & Action: All visible workers in the reference image look directly at the camera, point toward the products, and move naturally while speaking together in energetic unison. Keep static structural elements stable, and let any visible functional mechanism and its interacting products operate realistically.
 
-Context & Style: Preserve the exact warehouse environment, products, people, clothing, lighting, and physical labels from the reference image as the complete physical scene. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
+Context & Style: Preserve the exact warehouse environment, products, people, clothing, lighting, and physical labels from the reference image as the complete physical scene. Every visible product remains completely rigid and solid, preserving its exact outer silhouette, endpoints, handles, and proportions unchanged throughout the shot. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
 
 Soundstage:
 Dialogue: Every visible worker starts promptly and shouts in perfect unison in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Natural warehouse room acoustics and subtle authentic presence; no background music, no added sound effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while presenting the products, without stretching syllables, rushing, adding, omitting, or repeating words.
 
-Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
 ## Esteira inclinada — gancho com descarga no recipiente
@@ -354,15 +379,15 @@ Usar este template somente no gancho de `factory-inclined`. A correia avança pa
 ```text
 Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot with a fully locked static camera, preserving the exact framing, perspective, and viewing angle of the reference image.
 
-Subject & Action: All visible workers look directly at the camera, point at the products, and move naturally while speaking together in energetic unison. Simultaneously, starting immediately as they speak, the inclined conveyor belt runs continuously downhill from the elevated rear toward the lower foreground discharge. Clearly show the belt surface advancing in that direction while the metal frame, rails, camera, and collection bin remain stationary. The existing complete product units travel smoothly with the belt in their two organized lanes without rotating in place or sticking to a frozen surface. At the lower discharge lip, successive units lose support and fall a short distance under gravity directly into the existing transparent acrylic collection bin, showing believable contact, brief settling, and accumulation inside the bin without interpenetration, bouncing out, floating, reversing direction, teleporting, spawning duplicates, or breaking apart complete kits. Preserve the existing discharge height above the bin rim and keep the opening unobstructed in a steady, readable flow throughout the shot.
+Subject & Action: All visible workers look directly at the camera, point at the products, and move naturally while speaking together in energetic unison. Simultaneously, starting immediately as they speak, the inclined conveyor belt runs continuously downhill from the elevated rear toward the lower foreground discharge. Clearly show the belt surface advancing in that direction while the metal frame, rails, camera, and collection bin remain stationary. The existing complete product units travel smoothly and rigidly with the belt in their two organized lanes without rotating in place, flexing, or sticking to a frozen surface. At the lower discharge lip, successive units lose support and fall a short distance under gravity directly into the existing transparent acrylic collection bin, showing believable contact, brief settling, and accumulation inside the bin without interpenetration, bouncing out, floating, reversing direction, teleporting, spawning duplicates, or breaking apart complete kits. Preserve the existing discharge height above the bin rim and keep the opening unobstructed in a steady, readable flow throughout the shot.
 
-Context & Style: Preserve the original product identity, scale, physical labels, materials, workers, clothing, and warehouse setting from the reference image as the complete physical scene. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
+Context & Style: Preserve the original product identity, exact rigid outer silhouette, endpoints, scale, physical labels, materials, workers, clothing, and warehouse setting from the reference image as the complete physical scene. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
 
 Soundstage:
 Dialogue: Every visible worker starts promptly and shouts in perfect unison in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Natural conveyor hum, soft realistic contact of products settling into the bin, and warehouse acoustics; no background music or added effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while presenting the products, without stretching syllables, rushing, adding, omitting, or repeating words.
 
-Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
 ## Fábrica Trio — gancho com trio, esteira horizontal e caminhão
@@ -399,15 +424,15 @@ Não aproximar o produto da lente nem trocar identidade, roupa ou cenário.
 ```text
 Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action UGC smartphone shot, subtle natural handheld framing at eye level with no scene cuts, preserving the composition and perspective of the reference image.
 
-Subject & Action: The presenter maintains natural eye contact with the camera and uses subtle, realistic gestures synchronized with her speech. Match her expression and energy to the line's function: an immediate expressive reaction for an opening, a clear explanatory delivery for product details, or a direct confident delivery for a closing invitation. Keep the product's support and placement from the reference image: products resting on the fixed counter remain on that counter; products held in her hands stay close to her torso with relaxed arms. Keep the complete product unit intact at its original physical scale, without lifting the counter display, extending products toward the lens, or introducing any tray, basket, serving board, portable base, or extra item absent from the reference.
+Subject & Action: The presenter maintains natural eye contact with the camera and uses subtle, realistic gestures synchronized with her speech. Match her expression and energy to the line's function: an immediate expressive reaction for an opening, a clear explanatory delivery for product details, or a direct confident delivery for a closing invitation. Keep the product's support and placement from the reference image: products resting on the fixed counter stay completely stationary, rigid, and physically locked in place on that counter; products held in her hands stay close to her torso with relaxed arms. Gesture beside the resting product or lightly touch only visible open surfaces while keeping all endpoints, tips, handles, and outer contours completely unobstructed throughout, without covering or uncovering hidden ends, lifting the display, extending products toward the lens, or introducing any extra base, prop, or invented attachment.
 
-Context & Style: Preserve the presenter's exact identity, clothing, physical environment, lighting, and product labels from the reference image as the complete physical world. Raw, unedited live-action smartphone footage with natural skin texture and a completely clean, unobstructed camera frame.
+Context & Style: Preserve the presenter's exact identity, clothing, physical environment, lighting, and product labels from the reference image as the complete physical world. Every visible product remains completely rigid and solid, keeping its exact outer silhouette, endpoints, hardware, and proportions unchanged from the reference frame. Raw, unedited live-action smartphone footage with natural skin texture and a completely clean, unobstructed camera frame.
 
 Soundstage:
 Dialogue: The presenter speaks naturally in Brazilian Portuguese with accurate lip-sync, saying, "{{fala}}"
 Ambient noise: Quiet, natural indoor acoustics with subtle realistic presence; no background music, no chime or UI sounds. Keep the spoken line strictly as audio and lip-sync direction so every spoken word remains dialogue only without creating visual elements in the scene. Begin promptly, speak at a clear natural pace across most of the shot, and finish with a brief natural pause without adding, omitting, repeating, or rushing words.
 
-Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
 ## POV — primeira pessoa no gancho ou nos três takes
@@ -420,15 +445,15 @@ identidade das mãos e dos punhos, conforme [continuidade POV](#continuidade-das
 ```text
 Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action first-person POV smartphone shot from a single adult woman's eyes, keeping a steady viewpoint with minimal natural sway, stable framing during contact, clear unobstructed upper and side frame borders, and no scene cuts.
 
-Subject & Action: Strictly two hands total exist in the entire shot: the lone demonstrator's single left hand and single right hand. Her left forearm remains anchored to the bottom-left edge and her right forearm remains anchored to the bottom-right edge throughout the entire shot, never exiting and re-entering the frame. Keep each hand's exact identity from the reference image unchanged: matching skin tone, finger proportions, natural nail shape and color, sleeve cuffs, and any existing accessories, with five anatomically correct fingers per hand. Only these two anchored hands gently present the complete product using small, localized gestures in place: products resting on the fixed counter remain on that counter while her fingers lightly touch or point to visible details; handheld products stay naturally held near their initial position without switching hands, lifting a large supported kit, or separating components.
+Subject & Action: Strictly two hands total exist in the entire shot: the lone demonstrator's single left hand and single right hand. Her left forearm remains anchored to the bottom-left edge and her right forearm remains anchored to the bottom-right edge throughout the entire shot, never exiting and re-entering the frame. Keep each hand's exact identity from the reference image unchanged: matching skin tone, finger proportions, natural nail shape and color, sleeve cuffs, and any existing accessories, with five anatomically correct fingers per hand. Only these two anchored hands gently present the complete product using small, localized gestures in place: products resting on the fixed counter stay completely stationary and rigid on that counter while her fingers lightly touch or point near visible front details, keeping all endpoints, tips, and outer contours unobstructed; handheld products stay naturally held near their initial position without switching hands, lifting a large supported kit, or separating components.
 
-Context & Style: The demonstrator is completely alone in the space around the product, with no bystander, mirror reflection, or other person nearby. Preserve the exact product identity, complete kit structure, true-to-life scale, physical labels, and real environment from the reference image. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
+Context & Style: The demonstrator is completely alone in the space around the product, with no bystander, mirror reflection, or other person nearby. Preserve the exact product identity, rigid outer silhouette, endpoints, complete kit structure, true-to-life scale, physical labels, and real environment from the reference image. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
 
 Soundstage:
 Dialogue: The lone woman demonstrating the product speaks naturally off-camera in Brazilian Portuguese, saying, "{{fala}}"
 Ambient noise: Quiet natural room acoustics and subtle authentic handling sounds; no background music, no added sound effects. Use one consistent natural female voice at a clear conversational pace across most of the shot, finishing with a brief natural pause without adding, omitting, repeating, or rushing words. Keep the spoken line strictly as off-camera audio without visualizing words in the frame.
 
-Visual exclusions: pure unedited solo POV camera footage showing only the demonstrator's two anchored hands, with no extra hands, no additional arms, no other people, no visible face, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited solo POV camera footage preserving the exact rigid product geometry and showing only the demonstrator's two anchored hands, with no extra hands, no additional arms, no other people, no visible face, no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
 ## Clonagem — direção adaptada do vídeo de referência
@@ -446,14 +471,14 @@ Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action
 Subject & Action:
 {{direcao}}
 
-Keep one simple primary product interaction with a small range of motion, slow even speed, stable support, and light consistent contact. Preserve continuous geometry, thickness, surface patterns, texture, edges, labels, and components, allowing only material behavior supported by the product references. Use only the people and physical objects already visible in the initial frame, keeping the product on its counter or in the same hands without lifting a large supported kit or inventing trays, baskets, or portable bases. For a first-person hands-only scene, maintain strictly two hands total — the lone demonstrator's single left and right hands continuously anchored to the bottom-left and bottom-right edges with unchanged skin tone, fingers, nails, and cuffs, keeping upper and side borders clear, with no extra hands, additional arms, other people, or visible face.
+Keep one simple primary product interaction with a small range of motion, slow even speed, stable support, and light consistent contact. Preserve rigid, continuous geometry, outer silhouette, endpoints, thickness, surface patterns, texture, edges, labels, and components, keeping resting product ends unobstructed and allowing only material behavior supported by the product references. Use only the people and physical objects already visible in the initial frame, keeping the product on its counter or in the same hands without lifting a large supported kit or introducing any extra base, prop, or invented attachment. For a first-person hands-only scene, maintain strictly two hands total — the lone demonstrator's single left and right hands continuously anchored to the bottom-left and bottom-right edges with unchanged skin tone, fingers, nails, and cuffs, keeping upper and side borders clear, with no extra hands, additional arms, other people, or visible face.
 
-Context & Style: Preserve the exact physical world, environment, lighting, scale, and product labels from the reference image. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
+Context & Style: Preserve the exact physical world, environment, lighting, scale, rigid product contour, and product labels from the reference image. Raw, unedited live-action smartphone footage with a completely clean, unobstructed camera frame.
 
 Soundstage:
 Dialogue: The speaker identified in the direction begins promptly and speaks naturally in Brazilian Portuguese, saying, "{{fala}}"
 Ambient noise: Natural room acoustics matching the physical setting; no background music or added sound effects. Speak at a clear natural pace across most of the shot with only a brief natural pause at the end, without adding, omitting, repeating, or rushing words. Keep the spoken line strictly as audio direction without visualizing spoken concepts in the frame.
 
-Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
