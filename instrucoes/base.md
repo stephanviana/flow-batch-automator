@@ -393,22 +393,22 @@ Visual exclusions: pure unedited camera footage preserving the exact rigid produ
 ## Fábrica Trio — gancho com trio, esteira horizontal e caminhão
 
 Usar este template no gancho de `factory-trio`. O trio frontal segura os produtos
-ao falar em coro enquanto a esteira horizontal de roletes avança continuamente da
-esquerda para a direita no primeiro plano, mantendo o caminhão aberto e a carga
-estacionários atrás.
+e todos os três articulam a fala em coro sincronizado enquanto a esteira
+horizontal de roletes avança continuamente no primeiro plano, mantendo o
+caminhão aberto e a carga estacionários atrás.
 
 ```text
-Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot with a fully locked static camera, preserving the exact framing, perspective, and viewing angle of the reference image.
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 live-action smartphone shot with a locked, tight medium framing and static camera, preserving the exact close perspective, waist-up crop, and viewing angle of the reference image.
 
-Subject & Action: The three presenters in the foreground trio look directly at the camera, hold their complete product units securely at torso height with natural energetic posture and brief expressive gestures that preserve the products' exact shape and grip, and speak together in enthusiastic unison. Simultaneously, the horizontal roller conveyor across the lower foreground advances smoothly and steadily from left to right throughout the shot, carrying the aligned complete product units and closed cardboard shipping boxes across the rollers without bouncing, merging, rotating abruptly, or teleporting. Keep the open box truck, its stacked cargo, and the warehouse structure completely stationary.
+Subject & Action: All three presenters in the foreground trio look directly at the camera with lively, welcoming expressions, holding their complete product units securely at chest height with relaxed, natural posture. All three presenters visibly articulate every word together in synchronized chorus lip-sync with subtle natural nods and brief expressive reactions that keep their held products stable and solid. Simultaneously, the horizontal roller conveyor across the bottom foreground advances slowly, smoothly, and steadily, translating the exposed aligned product units rigidly as solid, unchanging objects across the rollers without bouncing, flexing, merging, rotating abruptly, or teleporting. Keep the open box truck, its illuminated stacked product cargo, and the warehouse structure completely stationary.
 
-Context & Style: Preserve the trio's exact faces, vibrant single-layer uniforms, held products, foreground conveyor units, open truck cargo, warehouse lighting, and physical product labels from the reference image as the complete physical world. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
+Context & Style: Preserve the trio's exact faces, vibrant single-layer uniforms, held products, foreground conveyor units, exposed open-truck cargo, bold cyan and magenta warehouse LED lighting, and physical product labels from the reference image as the complete physical world. Every visible product remains completely rigid and solid, preserving its exact outer silhouette, tucked straps, endpoints, handles, and proportions unchanged throughout the shot. Raw, unedited live-action smartphone footage with realistic physical textures and a completely clean, unobstructed camera frame.
 
 Soundstage:
-Dialogue: The three presenters start promptly and speak together in energetic unison in Brazilian Portuguese, "{{fala}}"
+Dialogue: All three presenters start promptly and speak every word together in energetic, synchronized unison in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Subtle mechanical hum of the horizontal roller conveyor and natural warehouse room acoustics; no background music, no added sound effects. Keep the spoken words strictly as audio and lip-sync direction without adding any visual elements to the frame. Finish with only a brief natural pause while holding the products, without stretching syllables, rushing, adding, omitting, or repeating words.
 
-Visual exclusions: pure unedited camera footage with no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
+Visual exclusions: pure unedited camera footage preserving the exact rigid product geometry from the reference frame, with no shape warping, no stretching, no invented attachments, no on-screen text, no captions, no graphic overlays, no digital icons, and no post-production effects.
 ```
 
 ## Vendedora — gancho, Body e CTA
