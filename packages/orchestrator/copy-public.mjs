@@ -6,6 +6,8 @@ import {
   DEFAULT_CLONE_MODE,
   orderVideoModelLabels,
   DEFAULT_ORDER_VIDEO_MODEL,
+  imageModelLabels,
+  DEFAULT_IMAGE_MODEL,
 } from '@flow-batch/protocol';
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -31,6 +33,8 @@ const browserConfiguration = {
   DEFAULT_CLONE_MODE,
   videoModels: Object.entries(orderVideoModelLabels),
   DEFAULT_ORDER_VIDEO_MODEL,
+  imageModels: Object.entries(imageModelLabels),
+  DEFAULT_IMAGE_MODEL,
 };
 await writeFile(
   resolve(destination, 'orders-config.js'),

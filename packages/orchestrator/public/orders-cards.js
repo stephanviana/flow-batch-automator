@@ -5,6 +5,7 @@ import {
   cloneModes,
   DEFAULT_CLONE_MODE,
   videoModels,
+  imageModels,
 } from './orders-config.js';
 import { referenceVideoPreview } from './orders-video-preview.js';
 
@@ -45,6 +46,14 @@ export function renderOrder(parent, order, api) {
   element(card, 'p', `Pedido #${order.number}`, 'order-number');
   const title = element(card, 'div', '', 'order-title');
   element(title, 'h3', order.name);
+  const imageModel = order.modelReplacement?.imageModel ?? order.imageModel;
+  if (imageModel)
+    element(
+      card,
+      'p',
+      `Imagem: ${imageModels.find(([value]) => value === imageModel)?.[1] ?? imageModel}`,
+      'hint',
+    );
   if (order.videoModel)
     element(
       card,

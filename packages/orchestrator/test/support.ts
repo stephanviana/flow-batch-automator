@@ -13,11 +13,15 @@ import {
   type PairingReceipt,
 } from '@flow-batch/protocol';
 import { createApp } from '../src/app.js';
+import type { ModelCatalogProvider } from '../src/http/models.js';
 import { loadConfig } from '../src/config.js';
 import { instructions } from './instruction-fixture.js';
 import { bodyDigest } from '../src/security/signatures.js';
 
-export async function fixture(context: TestContext): Promise<{
+export async function fixture(
+  context: TestContext,
+  integrations: ModelCatalogProvider = {},
+): Promise<{
   app: ReturnType<typeof createApp>;
   config: ReturnType<typeof loadConfig>;
   database: DatabaseSync;
@@ -33,7 +37,7 @@ export async function fixture(context: TestContext): Promise<{
     LOG_LEVEL: 'silent',
   });
   instructions.installInstructions(config.libraryDirectory);
-  const app = createApp(config);
+  const app = createApp(config, integrations);
   const database = new DatabaseSync(config.databasePath);
   context.after(async (): Promise<void> => {
     await app.close();

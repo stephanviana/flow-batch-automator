@@ -48,6 +48,14 @@
                 maxlength="120"
                 placeholder="Campanha novembro"
             /></label>
+            <label class="order-image-model"
+              >Modelo de imagem no Flow<select
+                name="imageModel"
+                aria-label="Modelo de imagem no Flow"
+                required
+                aria-describedby="models-status"
+              ></select
+            ></label>
             <label class="order-video-model"
               >Modelo de vídeo no Flow<select
                 name="videoModel"
@@ -58,6 +66,12 @@
             ></label>
             <p id="video-model-hint" class="hint">
               Aplicado a todos os vídeos deste pedido.
+            </p>
+            <button id="refresh-models" type="button" class="secondary">
+              <span data-icon="refresh"></span>Atualizar modelos
+            </button>
+            <p id="models-status" class="hint" role="status" aria-live="polite">
+              Consultando os modelos ativos na sessão do Flow…
             </p>
             <button id="refresh-formats" type="button" class="secondary">
               <span data-icon="refresh"></span>Atualizar formatos

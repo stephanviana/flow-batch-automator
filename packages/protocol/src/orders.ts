@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { orderVideoModelSchema } from './flow-models.js';
+import { orderVideoModelSchema, imageSelectionSchema } from './flow-models.js';
 import { takeImageSourcesSchema } from './format-definitions.js';
 import {
   preparationFormatSchema,
@@ -72,6 +72,7 @@ export const orderDraftSchema = z
     name: z.string().trim().min(1).max(120),
     products: z.array(orderProductSchema).min(1).max(30),
     videoModel: orderVideoModelSchema.optional(),
+    imageModel: imageSelectionSchema.optional(),
   })
   .superRefine((order, context) => {
     if (

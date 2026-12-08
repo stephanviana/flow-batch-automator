@@ -6,6 +6,7 @@ import {
   type Preparation,
   materialFilename,
   DEFAULT_CLONE_MODE,
+  DEFAULT_IMAGE_MODEL,
   type CloneMode,
   type ResolvedFormatDefinition,
 } from '@flow-batch/protocol';
@@ -95,6 +96,7 @@ async function compileProduct(
         id,
         product: product.name,
         reference,
+        imageModel: order.imageModel ?? DEFAULT_IMAGE_MODEL,
         videoModel: order.videoModel,
         variations: entries,
       },

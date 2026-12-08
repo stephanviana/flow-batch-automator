@@ -113,7 +113,7 @@ for (const videoModel of [
     assert.equal(takes.length, BUILTIN_FORMAT_IDS.length * 3);
     for (const take of takes) {
       assert.equal(take.videoModel, videoModel ?? 'abra_i2v_8s');
-      assert.equal(take.imageModel, 'GEM_PIX_2');
+      assert.equal(take.imageModel, 'BELUGA_THINKING_MED');
     }
     assert.equal(
       f.database.prepare('SELECT COUNT(*) AS n FROM dispatch_commands').get()!

@@ -3,17 +3,13 @@ export { api };
 import { element, productEditor } from './orders-editor.js';
 import { renderOrder } from './orders-cards.js';
 import { icon } from './ui-icons.js';
-import { videoModels, DEFAULT_ORDER_VIDEO_MODEL } from './orders-config.js';
+import { orderModelSelectors } from './orders-models.js';
 import { reloadFormats } from './orders-formats.js';
 for (const node of document.querySelectorAll('[data-icon]'))
   icon(node, node.dataset.icon);
 const status = document.querySelector('#status'),
   form = document.querySelector('#order-form');
-for (const [value, title] of videoModels) {
-  const option = element(form.elements.videoModel, 'option', title);
-  option.value = value;
-  option.defaultSelected = value === DEFAULT_ORDER_VIDEO_MODEL;
-}
+const models = orderModelSelectors(form);
 const products = [],
   container = document.querySelector('#products');
 const previewDisposers = [];
@@ -74,6 +70,7 @@ form.addEventListener('submit', (event) => {
       name: form.elements.orderName.value,
       products: selection,
       videoModel: form.elements.videoModel.value,
+      imageModel: form.elements.imageModel.value,
     });
     status.textContent = `Pedido ${order.number} salvo. Peça ao agente: “Prepare o pedido ${order.number}”.`;
     draftId = crypto.randomUUID();
@@ -137,4 +134,8 @@ document.querySelector('#refresh-formats').addEventListener('click', () => {
   });
 });
 void refreshFormats().catch((error) => report(error, 'formats'));
+document.querySelector('#refresh-models').addEventListener('click', () => {
+  void action(() => models.refresh(api));
+});
+void models.refresh(api).catch((error) => report(error, 'models'));
 refreshOrders();

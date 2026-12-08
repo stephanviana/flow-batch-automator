@@ -38,6 +38,7 @@ export function registerManagement(
     'orders-format-editor.js',
     'orders-formats.js',
     'orders-config.js',
+    'orders-models.js',
     'orders-video-preview.js',
     'ui-icons.js',
     'orders-cards.js',

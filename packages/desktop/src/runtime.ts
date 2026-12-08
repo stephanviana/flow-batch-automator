@@ -94,7 +94,9 @@ export class DesktopRuntime {
         this.paths.bundledLibraryDir,
         config.libraryDirectory,
       );
-    const app = createApp(config);
+    const app = createApp(config, {
+      readModels: () => this.requireReady().service.models(),
+    });
     app.addHook('onResponse', async (request, reply): Promise<void> => {
       if (
         request.routeOptions.url === '/manage/requests/:id' &&

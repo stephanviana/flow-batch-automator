@@ -33,8 +33,12 @@ import { registerMaterialDownloads } from './http/materials.js';
 import { LibraryStore } from './library/store.js';
 import { LibraryBindings } from './library/bindings.js';
 import { registerLibrary } from './http/library.js';
+import { registerModels, type ModelCatalogProvider } from './http/models.js';
 
-export function createApp(config: AppConfig): FastifyInstance {
+export function createApp(
+  config: AppConfig,
+  integrations: ModelCatalogProvider = {},
+): FastifyInstance {
   const database = openDatabase(config.databasePath, config.busyTimeoutMs);
   const app = Fastify({
     logger: {
@@ -82,6 +86,7 @@ export function createApp(config: AppConfig): FastifyInstance {
   const bindings = new LibraryBindings(database, library);
   registerManagement(app, clients, hub, publicAssets, sessions);
   registerOrders(app, sessions, orders, materials, clients, bindings);
+  registerModels(app, sessions, integrations);
   registerTakeRevisions(app, sessions, orders, library, queueEngine);
   registerDownloadRecovery(
     app,
