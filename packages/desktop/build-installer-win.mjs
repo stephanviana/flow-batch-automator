@@ -1,7 +1,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { access, mkdir, readFile, writeFile, stat } from 'node:fs/promises';
+import { dirname, join, resolve, win32 } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const packageRoot = import.meta.dirname;
@@ -80,7 +80,42 @@ async function compile() {
   await builder.build({ ...${options}, targets: builder.Platform.WINDOWS.createTarget('nsis') });
 }
 compile()
-  .catch((error) => { console.error(error); process.exitCode = 1; });`;
+  .then(() => process.exit(0), (error) => { console.error(error); process.exit(1); });`;
+}
+
+function powershellLiteral(value) {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
+async function windowsLaunch(executable, program) {
+  const scriptFile = join(
+    packageRoot,
+    '.cache',
+    'native-installer-builder.cjs',
+  );
+  const logs = ['stdout', 'stderr'].map((stream) =>
+    join(packageRoot, '.cache', `native-installer-${stream}.log`),
+  );
+  await writeFile(scriptFile, program);
+  const command = [
+    '$ErrorActionPreference = "Stop"',
+    `$child = Start-Process -FilePath ${powershellLiteral(windowsPath(executable))} -ArgumentList ${powershellLiteral(`"${windowsPath(scriptFile)}"`)} -RedirectStandardOutput ${powershellLiteral(windowsPath(logs[0]))} -RedirectStandardError ${powershellLiteral(windowsPath(logs[1]))} -PassThru -Wait`,
+    'exit $child.ExitCode',
+  ].join('\n');
+  const powershell = win32.join(
+    process.env.SystemRoot ?? 'C:\\Windows',
+    'System32',
+    'WindowsPowerShell',
+    'v1.0',
+    'powershell.exe',
+  );
+  return {
+    executable: execFileSync('wslpath', ['-u', powershell], {
+      encoding: 'utf8',
+    }).trim(),
+    args: ['-NoProfile', '-Command', command],
+    logs,
+  };
 }
 
 async function installerCommand() {
@@ -108,15 +143,14 @@ async function installerCommand() {
     );
   const nativeBuilder = await windowsBuilderCli();
   return {
-    executable: join(unpacked, 'Flow Batch.exe'),
-    args: [
-      '-e',
+    ...(await windowsLaunch(
+      join(unpacked, 'Flow Batch.exe'),
       buildProgram(
         windowsPath(dirname(nativeBuilder)),
         windowsPath(unpacked),
         windowsPath(packageRoot),
       ),
-    ],
+    )),
     env: {
       ...process.env,
       ELECTRON_RUN_AS_NODE: '1',
@@ -136,6 +170,7 @@ async function installerCommand() {
 }
 
 const command = await installerCommand();
+const startedAt = Date.now();
 const child = spawn(command.executable, command.args, {
   cwd: packageRoot,
   env: command.env,
@@ -145,3 +180,19 @@ process.exitCode = await new Promise((resolveExit, rejectExit) => {
   child.once('error', rejectExit);
   child.once('exit', (code) => resolveExit(code ?? 1));
 });
+for (const [index, filename] of (command.logs ?? []).entries()) {
+  const contents = await readFile(filename, 'utf8').catch(() => '');
+  (index ? process.stderr : process.stdout).write(contents);
+}
+if (process.exitCode === 0) {
+  const metadata = JSON.parse(
+    await readFile(join(packageRoot, 'package.json'), 'utf8'),
+  );
+  const artifact = await stat(
+    join(packageRoot, 'release', `Flow-Batch-Setup-${metadata.version}.exe`),
+  );
+  if (artifact.mtimeMs < startedAt - 2000 || artifact.size < 1_000_000)
+    throw new Error(
+      'O empacotador não produziu um instalador novo e completo.',
+    );
+}
