@@ -10,6 +10,7 @@ export * from './flow-response-image.js';
 export * from './flow-revisions.js';
 export * from './flow-output.js';
 export * from './flow-models.js';
+export * from './flow-model-catalog.js';
 export * from './batches.js';
 export * from './imports.js';
 export * from './preparations.js';

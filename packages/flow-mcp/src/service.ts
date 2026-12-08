@@ -16,6 +16,8 @@ import {
 } from './session.js';
 import { findExistingImage, listProjectAssets } from './media.js';
 import { manualLoginStatus } from './manual-login.js';
+import { readModelCatalog } from './executor/model-catalog.js';
+import type { FlowModelCatalog } from '@flow-batch/protocol';
 
 export interface BrowserAccess {
   connect: ProfileBrowser['connect'];
@@ -92,6 +94,18 @@ export class FlowBrowserService {
     const validated = assetInputSchema.parse(input);
     return this.exclusive(async () =>
       listProjectAssets(await this.requirePage(validated.projectId), validated),
+    );
+  }
+
+  models(projectId?: string): Promise<FlowModelCatalog> {
+    const validated =
+      projectId === undefined ? undefined : projectIdSchema.parse(projectId);
+    return this.exclusive(async () =>
+      readModelCatalog(
+        await this.requirePage(validated),
+        AbortSignal.timeout(15000),
+        true,
+      ),
     );
   }
 

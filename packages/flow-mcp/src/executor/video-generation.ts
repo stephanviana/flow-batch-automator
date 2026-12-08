@@ -30,6 +30,7 @@ export async function executeVideo(
   const quote = await applyGenerationSettings(
     page,
     videoSettings(command.flow),
+    signal,
   );
   if (quote > (command.flow.maxVideoCredits ?? 0))
     throw new ExecutionError(

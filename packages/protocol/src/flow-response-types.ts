@@ -1,6 +1,15 @@
+import type { FlowModelCatalog } from './flow-model-catalog.js';
+
 export interface FlowRpcRequest {
   rpcId:
-    'maseQ' | 'ogiZ0b' | 'eb1hJf' | 'jwpduf' | 'Zzl0ze' | 'as29s' | 'jHPbke';
+    | 'maseQ'
+    | 'ogiZ0b'
+    | 'eb1hJf'
+    | 'jwpduf'
+    | 'Zzl0ze'
+    | 'as29s'
+    | 'jHPbke'
+    | 'HTrJv';
   projectId: string;
   payload: unknown[];
   operationId?: string | undefined;
@@ -10,6 +19,7 @@ export interface FlowRpcRequest {
   mediaKind?: 'image' | 'video';
 }
 export interface FlowRpcValue {
+  modelCatalog?: FlowModelCatalog;
   projectId?: string;
   projectTitle?: string;
   mediaId?: string | null | undefined;

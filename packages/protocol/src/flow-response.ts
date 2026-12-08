@@ -5,6 +5,7 @@ import type {
 } from './flow-response-types.js';
 
 import { cdnUrl, sameId, validId } from './flow-response-id.js';
+import { parseFlowModelCatalog } from './flow-model-catalog.js';
 import {
   complaint,
   generation,
@@ -167,7 +168,11 @@ export function readFlowPayload(
 ): FlowRpcReply {
   const records = arrays(payload);
   let value: FlowRpcValue | undefined;
-  if (request.mediaKind === 'video') value = readNativeVideo(records, request);
+  if (request.rpcId === 'HTrJv') {
+    const modelCatalog = parseFlowModelCatalog(payload);
+    if (modelCatalog) value = { modelCatalog };
+  } else if (request.mediaKind === 'video')
+    value = readNativeVideo(records, request);
   else if (request.rpcId === 'Zzl0ze' && request.mediaKind === 'image')
     value = locateProjectImage(records, request);
   else if (request.rpcId === 'as29s' && request.mediaKind === 'image')

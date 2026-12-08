@@ -1,7 +1,7 @@
 import type { FlowRpcRequest } from '@flow-batch/protocol';
 
 export type ReadRpcRequest = Omit<FlowRpcRequest, 'rpcId'> & {
-  rpcId: 'jwpduf' | 'Zzl0ze' | 'as29s';
+  rpcId: 'jwpduf' | 'Zzl0ze' | 'as29s' | 'HTrJv';
 };
 export interface PageRpcInput {
   request: ReadRpcRequest;
@@ -20,13 +20,19 @@ export async function executeRpcInPage({
     WIZ_global_data?: Record<string, unknown>;
   };
   let sent = false;
+  const initialPath = location.pathname;
   const fail = (code: string): PageRpcReply => ({ ok: false, code, sent });
   const inProject = (): boolean =>
     location.origin === 'https://flow.google.com' &&
-    location.pathname.replace(/\/$/, '') === `/project/${request.projectId}`;
+    (request.rpcId === 'HTrJv'
+      ? location.pathname === initialPath
+      : location.pathname.replace(/\/$/, '') ===
+        `/project/${request.projectId}`);
   if (!inProject()) return fail('flow_project_changed');
   if (
-    !['jwpduf', 'Zzl0ze', 'as29s'].includes(request.rpcId) ||
+    !['jwpduf', 'Zzl0ze', 'as29s', 'HTrJv'].includes(request.rpcId) ||
+    (request.rpcId === 'HTrJv' &&
+      (!Array.isArray(request.payload) || request.payload.length !== 0)) ||
     'captchaAction' in request
   )
     return fail('flow_rpc_read_only');

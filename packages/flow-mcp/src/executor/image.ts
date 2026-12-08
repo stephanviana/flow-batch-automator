@@ -109,9 +109,10 @@ async function uploadReference(
   const imageSettings = {
     kind: 'image' as const,
     model: imageModelName(command.flow.imageModel),
+    modelKey: command.flow.imageModel,
     aspect: command.flow.aspect,
   };
-  if ((await applyGenerationSettings(page, imageSettings)) !== 0)
+  if ((await applyGenerationSettings(page, imageSettings, signal)) !== 0)
     throw new ExecutionError(
       'image_credit_quote_changed',
       'A imagem deixou de ter custo zero na interface. Confira o custo antes de autorizar a execução.',

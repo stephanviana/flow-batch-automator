@@ -60,7 +60,7 @@ const flowSettingsBaseSchema = z
   .strictObject({
     batchId: z.uuid().optional(),
     projectId: z.uuid(),
-    imageModel: z.enum(['GEM_PIX_2', 'BELUGA', 'HARBOR_SEAL']),
+    imageModel: imageSelectionSchema,
     videoModel: flowVideoModelSchema,
     aspect: z.enum(['9:16', '16:9']),
     seed: z.number().int().min(1).max(1_000_000_000).nullable(),

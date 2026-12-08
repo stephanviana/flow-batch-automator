@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from 'playwright-core';
 import { readFlowPayload, type FlowRpcValue } from '@flow-batch/protocol';
-import { requireProject } from '../contracts.js';
+import { requireProject, isFlowUrl } from '../contracts.js';
 import { ExecutionError } from './errors.js';
 import { decodeEnvelope } from './response.js';
 import { executeRpcInPage, type ReadRpcRequest } from './rpc-page.js';
@@ -13,7 +13,14 @@ export async function readBrowserRpc(
   signal: AbortSignal,
 ): Promise<FlowRpcValue> {
   signal.throwIfAborted();
-  requireProject(page.url(), request.projectId);
+  if (request.rpcId === 'HTrJv') {
+    if (!isFlowUrl(page.url()))
+      throw new ExecutionError(
+        'flow_project_changed',
+        'Abra o Flow para consultar os modelos.',
+        true,
+      );
+  } else requireProject(page.url(), request.projectId);
   const abortKey = `__flowRpcRead_${randomUUID().replaceAll('-', '')}`;
   const abort = (): void => {
     void page

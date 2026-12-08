@@ -15,7 +15,19 @@ export const MP4 = Buffer.concat([
 
 export function envelope(rpcId: string): string {
   let payload: unknown[];
-  if (rpcId === 'maseQ') payload = [['reference-image']];
+  if (rpcId === 'HTrJv') {
+    const config: unknown[] = Array(6).fill(null);
+    config[4] = [
+      ['Omni 1.1 Flash', [['abra_i2v_8s']], true, 'abra'],
+      ['Veo 3.1 - Lite', [['veo_3_1_i2v_lite']], true, 'veo_3_1_lite'],
+    ];
+    config[5] = [
+      ['Nano Banana Pro', [['GEM_PIX_2']], true, 'nano_banana_pro'],
+      ['Nano Banana 3', [['BELUGA_THINKING_MED']], true, 'paper_volcano'],
+      ['Nano Banana 2.1', [['BELUGA']], true, 'beluga_display'],
+    ];
+    payload = [config];
+  } else if (rpcId === 'maseQ') payload = [['reference-image']];
   else if (rpcId === 'ogiZ0b') {
     const details = Array<unknown>(14).fill(null);
     details[13] = 'https://flow-content.google/image/image-file';
@@ -60,7 +72,13 @@ export function generationHtml(
     <div role="radiogroup">${radios(['9:16', '16:9'], '16:9', 'aspect')}</div>
     <button id="model-trigger" aria-label="Select model family" onclick="document.querySelector('#models').hidden=false">Model</button>
     <div id="models" hidden>${(imageModelAvailable ? ['Nano Banana Pro'] : [])
-      .concat(['Nano Banana 2.1', 'Omni 1.1 Flash', 'Veo 3.1 - Lite'])
+      .concat([
+        'Nano Banana 2.1',
+        'Nano Banana 3',
+        'Omni 1.1 Flash',
+        'Omni 1.2 Flash',
+        'Veo 3.1 - Lite',
+      ])
       .map(
         (name) =>
           `<button role="menuitem" onclick="document.querySelector('#model-trigger').textContent=this.textContent;document.querySelector('#models').hidden=true">${name}</button>`,

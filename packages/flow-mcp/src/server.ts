@@ -98,6 +98,18 @@ export function createBrowserMcpServer(
     ({ projectId }) => reply(() => service.openProject(projectId)),
   );
   server.registerTool(
+    'flow_browser_models',
+    {
+      description:
+        'Consulta o catálogo de modelos de imagem e vídeo por RPC somente leitura no projeto aberto, sem abrir seletores, gerar mídia ou alterar modelos registrados.',
+      inputSchema: z.strictObject({
+        projectId: projectInputSchema.shape.projectId.optional(),
+      }),
+      annotations: { readOnlyHint: true },
+    },
+    ({ projectId }) => reply(() => service.models(projectId)),
+  );
+  server.registerTool(
     'flow_browser_assets',
     {
       description:

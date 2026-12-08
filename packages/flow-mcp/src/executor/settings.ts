@@ -1,6 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import type { Locator, Page } from 'playwright-core';
-import type { FlowSettings } from '@flow-batch/protocol';
+import { imageModelLabels, type FlowSettings } from '@flow-batch/protocol';
+import { generationModelName } from './model-catalog.js';
 import { ExecutionError } from './errors.js';
 import { ensureBrowserRendering } from './browser-visibility.js';
 import {
@@ -11,31 +12,61 @@ import {
 export interface GenerationSettings {
   kind: 'image' | 'video';
   model: string;
+  modelKey?: string;
   aspect: '9:16' | '16:9';
   duration?: number;
   resolution?: '360p' | '720p';
 }
 
 export function imageModelName(model: FlowSettings['imageModel']): string {
-  const names = {
-    GEM_PIX_2: 'Nano Banana Pro',
-    BELUGA: 'Nano Banana 2.1',
-    HARBOR_SEAL: 'Nano Banana 2 Lite',
-  };
-  return names[model];
+  return imageModelLabels[model];
 }
 
 export function videoSettings(flow: FlowSettings): GenerationSettings {
-  if (flow.videoModel.startsWith('abra_i2v_'))
+  if (
+    flow.videoModel.startsWith('abra_i2v_') ||
+    flow.videoModel === 'macaron_cookie_i2v_8s'
+  )
     return {
       kind: 'video',
-      model: 'Omni 1.1 Flash',
+      model: flow.videoModel.startsWith('abra_')
+        ? 'Omni 1.1 Flash'
+        : 'Omni 1.2 Flash',
+      modelKey: flow.videoModel,
       aspect: flow.aspect,
-      duration: Number(flow.videoModel.split('_')[2]?.replace('s', '')),
+      duration:
+        flow.videoModel === 'macaron_cookie_i2v_8s'
+          ? 8
+          : Number(flow.videoModel.split('_')[2]?.replace('s', '')),
       resolution: flow.videoModel.endsWith('_360p') ? '360p' : '720p',
     };
   if (flow.videoModel === 'veo_3_1_i2v_lite')
-    return { kind: 'video', model: 'Veo 3.1 - Lite', aspect: flow.aspect };
+    return {
+      kind: 'video',
+      model: 'Veo 3.1 - Lite',
+      modelKey: flow.videoModel,
+      aspect: flow.aspect,
+    };
+  if (
+    ['veo_3_1_i2v_s_fast_portrait_ultra', 'veo_3_1_i2v_s_portrait'].includes(
+      flow.videoModel,
+    )
+  ) {
+    if (flow.aspect !== '9:16')
+      throw new ExecutionError(
+        'flow_model_unsupported',
+        'Este modelo de vídeo registrado exige proporção 9:16.',
+        true,
+      );
+    return {
+      kind: 'video',
+      model: flow.videoModel.includes('fast')
+        ? 'Veo 3.1 - Fast'
+        : 'Veo 3.1 - Quality',
+      modelKey: flow.videoModel,
+      aspect: flow.aspect,
+    };
+  }
   throw new ExecutionError(
     'flow_model_unsupported',
     'O modelo registrado não é suportado por este executor. Os parâmetros não foram alterados.',
@@ -202,7 +233,15 @@ async function model(page: Page, name: string): Promise<void> {
 export async function applyGenerationSettings(
   page: Page,
   settings: GenerationSettings,
+  signal?: AbortSignal,
 ): Promise<number> {
+  const expectedModel = await generationModelName(
+    page,
+    settings.kind,
+    settings.model,
+    settings.modelKey,
+    signal,
+  );
   await ensureBrowserRendering(page);
   await page
     .getByRole('button', { name: 'Settings trigger', exact: true })
@@ -218,7 +257,7 @@ export async function applyGenerationSettings(
   try {
     await radio(page, settings.kind === 'image' ? 'Image' : 'Video');
     if (settings.kind === 'video') await radio(page, 'Frames');
-    await model(page, settings.model);
+    await model(page, expectedModel);
     await aspectRatio(page, settings.aspect);
     if (settings.resolution) {
       const resolution = page.getByRole('radio', {

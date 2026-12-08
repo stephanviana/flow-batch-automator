@@ -204,16 +204,22 @@ test('Omni Frames accepts only supported model encodings and preserves existing 
     original: { imagePrompt: 'Image', videoPrompt: 'Video', copy: '' },
     reference: { name: 'original.png', mime: 'image/png', base64: 'AAAA' },
   };
-  for (const imageModel of ['GEM_PIX_2', 'BELUGA'])
+  for (const imageModel of [
+    'GEM_PIX_2',
+    'BELUGA',
+    'HARBOR_SEAL',
+    'BELUGA_THINKING_MED',
+  ])
     assert.equal(
       flowDraftSchema.safeParse({ ...draft, imageModel }).success,
       true,
     );
   assert.equal(
-    flowDraftSchema.safeParse({ ...draft, imageModel: 'HARBOR_SEAL' }).success,
+    flowDraftSchema.safeParse({ ...draft, imageModel: 'UNREGISTERED_MODEL' })
+      .success,
     false,
   );
-  // Historical Lite tasks still deserialize; the new form offers Pro and 2.1.
+  // Existing Lite tasks and the current supported image models deserialize.
   assert.equal(
     flowSettingsSchema.safeParse({ ...settings, imageModel: 'HARBOR_SEAL' })
       .success,
