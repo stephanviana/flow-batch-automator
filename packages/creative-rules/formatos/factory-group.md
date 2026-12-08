@@ -40,26 +40,31 @@ internas. Não agrupe componentes soltos por cor.
   de chão entre pessoas e produtos. Todos ou quase todos olham para a câmera.
 - Grupo ocupa a faixa imediatamente acima dos produtos. Cabeças, rostos, ombros,
   troncos e braços ficam legíveis. A exposição pode ocultar naturalmente as pernas.
-- Pessoas podem apresentar uma unidade ou manter postura comercial positiva.
-  Evite retrato corporativo rígido e pessoas distraídas trabalhando.
-- Warehouse organizado com prateleiras e estoque ao fundo, sem pallets visíveis.
-  Luz industrial branca, ampla e uniforme.
+- Pessoas que segurarem uma unidade apoiam as duas mãos apenas no meio
+  estrutural da peça unida mantendo todas as pontas visíveis no ar; as demais
+  mantêm postura comercial positiva olhando para a câmera.
+- Warehouse organizado com prateleiras e estoque do mesmo `PRODUCT UNIT` ao
+  fundo, sem pallets em cena. Luz industrial branca, ampla e uniforme.
 - Câmera frontal centralizada na altura dos olhos ou levemente elevada. Minimize
   chão visível e evite grande-angular, diagonal e perspectiva de mesa longa.
 
 ## Apresentação do Body e CTA
 
 Uma vendedora adulta apresenta o produto em escala real, com roupa funcional de
-varejo, plano médio e apoio direto nas mãos ou no balcão. Kits amplos ficam
-inteiros no balcão. Não introduza bases portáteis.
+varejo de peito limpo, plano médio e apoio estável direto no balcão fixo (com
+todas as extremidades e acessórios dobrados 100% visíveis no ar livre e mãos
+apoiadas ao lado do meio) ou nas mãos pelo meio do corpo. Kits amplos ficam
+inteiros no balcão. Preserve fundo coerente com réplicas idênticas do mesmo
+`PRODUCT UNIT`.
 
-## Revisão e exclusões
+## Revisão e regras positivas
 
-Confira uma arquitetura escolhida, frente contínua de produto e proximidade do
-grupo. Exclua pessoas nas duas laterais de mesa longa, esteira, pallets, caixa
-única gigante, caixas vazias dominantes, ilhas de produtos, grupo disperso,
-corredor atrás da exposição, pessoas cortadas, uniformes misturados, cores
-apagadas e peças sobrepostas (aventais, coletes, jalecos, jaquetas abertas).
+Confira uma única arquitetura escolhida (mesa curta ou parede de múltiplas caixas
+alinhadas), frente contínua de `PRODUCT UNITS` completos com acessórios dobrados
+rentes ao corpo, proximidade direta do grupo atrás da exposição e uniforme vivo
+em peça única sem sobreposições. Descreva positivamente todos esses elementos
+no campo `prompt`, mantendo `negative_prompt` restrito à guarda abstrata da base
+(sem listar substantivos concretos de objetos indesejados).
 
 ## Regras compartilhadas
 

@@ -27,24 +27,33 @@ pessoa, voz, roupa, apoio e cenário entre Body e CTA.
   jaleco ou jaqueta aberta).
 - Trabalhadores próximos inteiros dentro das bordas, com margem lateral. Não
   criar pessoas reduzidas a braços ou mãos nas bordas.
-- Alguns podem estar em postura de inspecionar, alinhar ou apresentar uma unidade.
-  O primeiro frame é estático. O coro mantém câmera fixa e cenário estável.
-- Cabos e acessórios ficam organizados junto de cada unidade.
+- Alguns podem estar em postura de inspecionar com mãos livres ao lado da mesa ou
+  segurar uma unidade unificada pelo meio estrutural do corpo com as duas mãos,
+  mantendo todas as extremidades e pontas livres no ar. O primeiro frame é
+  estático. O coro mantém câmera fixa e cenário estável.
+- Cabos, alças, cordões e acessórios flexíveis ficam dobrados ou enrolados
+  rentes ao corpo principal de cada unidade, mantendo todo o perímetro exposto e
+  em apoio estável.
 
 ## Apresentação do Body e CTA
 
-Uma vendedora adulta, com roupa funcional de varejo, mostra o produto próximo
-ao tronco ou diretamente no balcão, em plano médio de perspectiva natural.
-Kits grandes ficam no balcão. Preserve escala, unidade completa e contato físico.
+Uma vendedora adulta, com roupa funcional de varejo de peito limpo, mostra o
+produto segurando o meio do corpo ou diretamente apoiado no balcão fixo com
+todo o perímetro e extremidades 100% visíveis e mãos afastadas das pontas, em
+plano médio de perspectiva natural e fundo comercial com réplicas idênticas do
+mesmo `PRODUCT UNIT`. Kits grandes ficam no balcão. Preserve escala, unidade
+completa e contato físico.
 
-## Revisão e exclusões
+## Revisão e regras positivas
 
-Confira profundidade, mesa longa, presença da equipe, unidades completas e
-espaçamento legível. Exclua oficina compacta, mesa/correia verde dominante,
-esteira inclinada, grupo compacto atrás de mesa curta, produtos amontoados ou
-escondidos em caixas, trabalhadores cortados, uniformes misturados, cores
-apagadas, peças sobrepostas (aventais, coletes, jalecos, jaquetas abertas) e
-anatomia incorreta. O warehouse deve ser reconhecível sem depender da fala.
+Confira profundidade do warehouse com luz branca ampla, mesa longa central de
+metal neutro fosco, presença completa da equipe em peça única viva sem
+sobreposições, unidades completas com espaçamento legível, acessórios
+dobrados rentes ao corpo e extremidades livres no ar. Traduza todos os requisitos
+de enquadramento, roupa, equipe e geometria em **formulação positiva** dentro do
+campo `prompt`, mantendo `negative_prompt` restrito à guarda abstrata da base
+(sem listar substantivos concretos de objetos indesejados). O warehouse deve ser
+reconhecível sem depender da fala.
 
 ## Regras compartilhadas
 

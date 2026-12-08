@@ -26,10 +26,15 @@ antebraços continuamente visíveis e ancorados nas bordas inferiores do lado da
 câmera, sem saída e reentrada ou oclusão que induza mãos extras no vídeo.
 
 Produto em primeiro plano e escala realista, central ou levemente deslocado,
-fundo comercial plausível e discretamente desfocado. Uma mão sustenta e outra
-toca ou aponta; ambas podem sustentar quando necessário. Kits amplos permanecem
-inteiros no balcão, com as duas mãos apenas tocando ou apontando. Defina a
-configuração concreta de apoio no prompt.
+com descrição positiva de todo o perímetro, cores por peça, extremidades
+fechadas e acessórios flexíveis dobrados rentes ao corpo, sobre fundo comercial
+plausível e discretamente desfocado contendo eventuais réplicas idênticas do
+mesmo `PRODUCT UNIT`. Uma mão sustenta o meio estrutural e a outra toca ou
+aponta suavemente uma área central aberta mantendo todas as extremidades livres
+no ar; ambas podem sustentar pelo meio quando necessário. Kits amplos
+permanecem inteiros e estáveis no balcão com as duas mãos apoiadas ao lado do
+meio tocando ou apontando sem cobrir pontas nem cantos. Defina a configuração
+concreta de apoio no prompt.
 
 ## Movimento e áudio
 
@@ -45,13 +50,14 @@ estilo e distância aparente da voz nos três takes. Rosto, boca, lip-sync visí
 coro, fala de ajudante, braços extras e pessoa ao fundo não pertencem à cena,
 inclusive em espelhos, vitrines ou telas.
 
-## Revisão
+## Revisão e regras positivas
 
 Confira estritamente um único par de mãos com cinco dedos por mão, origem dos
-braços nos cantos inferiores do lado da câmera e identidade constante. Confira
-unidade comercial, apoio e anatomia. Use as exclusões POV da base para mãos
-extras, braços adicionais, mudança de pele/unhas/punhos, mãos do lado oposto,
-rosto refletido e demonstradora adicional.
+braços nos cantos inferiores do lado da câmera e identidade constante, além de
+unidade comercial completa, acessórios acomodados rentes ao corpo, apoio estável
+e todas as extremidades expostas no ar livre. Descreva positivamente todos esses
+elementos no campo `prompt` (sem listar mãos extras, rosto ou objetos concretos
+em `negative_prompt`, mantendo apenas a guarda abstrata da base).
 
 ## Regras compartilhadas
 

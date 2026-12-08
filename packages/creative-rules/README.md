@@ -50,7 +50,7 @@ Context & Style: Preserve the product, setting, clothing and lighting of the ini
 Soundstage:
 Dialogue: The presenter speaks naturally in Brazilian Portuguese, "{{fala}}"
 Ambient noise: Quiet natural room tone.
-Visual exclusions: no on-screen text, no captions, no graphic overlays, no invented attachments and no product deformation.
+Visual exclusions: pure uninterrupted single-camera smartphone footage preserving the exact rigid product geometry, static surface details, and physical scene of the reference frame from edge to edge, keeping all corners and borders completely empty and open.
 ```
 ````
 

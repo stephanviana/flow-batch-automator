@@ -254,10 +254,16 @@ reutilizações. Não repetir o prompt como substituto de reutilização nem ger
 fallback.
 
 O MP4 orienta a estrutura e a composição; a foto principal do produto governa
-sua identidade. Se a foto for um print de anúncio, preserve estampa, cores,
-componentes e proporções do produto mostrado, sem reproduzir a interface do
-print. Não trocar a foto principal, importar o produto do vídeo ou inventar uma
-estampa para combinar com o ambiente. Confira todos os materiais do produto.
+sua identidade. Se a foto for um print de anúncio, selecione um único estado
+físico consistente e descreva positivamente no `prompt` de cada cena todo o
+perímetro do produto (cores individuais por parte, ambas as extremidades
+fechadas, acessórios flexíveis dobrados rentes ao corpo e apoio estável com
+pontas livres no ar, mantendo `negative_prompt` apenas com a guarda abstrata da
+base). Em `cloneVideo.directions`, se o item estiver nas mãos, mantenha a pegada
+estável no meio estrutural sem soltar uma mão para revelar ponta oculta; se
+estiver apoiado, mantenha gestos ao lado sem cobrir extremidades. Não trocar a
+foto principal, importar o produto do vídeo ou inventar uma estampa para
+combinar com o ambiente. Confira todos os materiais do produto.
 
 Preencha `cloneVideo.analysis` com uma síntese verificável da estrutura observada
 e das escolhas feitas para o novo produto. Depois prepare uma imagem por cena

@@ -30,14 +30,15 @@ vibrante de roupa sem crachás nem lanyards nos três takes.
   unidades do mesmo produto despejando na pilha ao redor dela.
 - **Apresentadora e produto:** uma única mulher adulta sentada no centro da
   pilha com as pernas juntas à frente, vestindo uniforme em peça única de cor
-  viva e chamativa sem sobreposições nem crachás (por exemplo, macacão fechado
-  ou conjunto uniforme fechado em cor intensa, sem jaqueta aberta, avental ou
-  colete). Ela segura um `PRODUCT UNIT` completo e rígido à altura do
-  peito/colo com as duas mãos apoiadas nas laterais/base, mantendo todas as
-  extremidades, tampas e rótulos 100% visíveis e desobstruídos.
+  viva e chamativa de peito limpo (por exemplo, macacão fechado ou conjunto
+  uniforme fechado em cor intensa). Ela segura um único `PRODUCT UNIT` completo,
+  unificado e rígido na altura do peito **com as duas mãos segurando juntas
+  apenas o meio estrutural do corpo**, mantendo as peças unidas em bloco único,
+  todos os acessórios flexíveis (alças, cordões, cabos) dobrados rentes ao
+  corpo e todas as extremidades e pontas 100% visíveis e livres no ar.
 - **Galpão ao fundo:** estrutura industrial alta com vigas metálicas ao fundo
-  fora de foco, sem outros trabalhadores no primeiro plano nem letreiros de
-  plataforma.
+  fora de foco, com a apresentadora sozinha em primeiro plano em luz branca
+  industrial nítida.
 
 ## Apresentação e estilo visual do Body e CTA
 
@@ -48,29 +49,30 @@ vibrante de roupa sem crachás nem lanyards nos três takes.
 - **Uniforme:** mesma apresentadora com polo ou camiseta funcional de peça única
   na mesma cor viva da equipe (sem crachás, sem lanyards, sem sobreposições).
 - **Produtos no balcão:** uma unidade completa (`PRODUCT UNIT`) centralizada
-  sobre o balcão branco à frente dela, com extremidades 100% visíveis e sem
-  cobertura pelas mãos, acompanhada por réplicas idênticas espaçadas nas
-  laterais do balcão (sem banners ou placas de plataforma).
+  sobre o balcão branco à frente dela em orientação estável com acessórios
+  flexíveis dobrados rentes ao corpo e todas as extremidades 100% visíveis no
+  ar livre (com as mãos da apresentadora apoiadas ao lado nas bordas do balcão),
+  acompanhada por réplicas idênticas espaçadas nas laterais do balcão.
 - **Continuidade no CTA:** o CTA reutiliza diretamente `presenterImage` e aplica
   o template `Vendedora`, mantendo pessoa, roupa, balcão, corredor e produto
   rígido com gestos sutis ao lado da peça apoiada.
 
-## Movimento, revisão e exclusões
+## Movimento, revisão e regras positivas
 
 No Gancho, a câmera inicia no enquadramento amplo da calha e executa um push-in
 contínuo e suave até plano médio-próximo no rosto da apresentadora e no produto
-rígido que ela segura, enquanto unidades descem suavemente pela calha atrás
-dela; a fala pertence exclusivamente a essa apresentadora (sem coro). No Body e
-no CTA, o produto permanece rígido sobre o balcão fixo com gestos sutis ao lado
-das peças.
+rígido que ela segura firme pelo meio com as duas mãos, enquanto unidades
+idênticas descem suavemente pela calha atrás dela; a fala pertence
+exclusivamente a essa apresentadora (sem coro). No Body e no CTA, o produto
+permanece rígido sobre o balcão fixo com gestos sutis ao lado do meio da peça,
+preservando todas as pontas e bordas descobertas.
 
-Confira a continuidade da mesma apresentadora e da cor viva entre Gancho e
-Body/CTA, com calha + montanha no Gancho, balcão branco no corredor alto no
-Body/CTA e extremidades dos produtos desobstruídas. Exclua das imagens e
-vídeos: equipe em coro no gancho, mesa reta sem pilha de produtos no gancho,
-loja clara sem racks no Body/CTA, crachás/lanyards, sobreposições de uniforme
-(jaquetas abertas, aventais, coletes), letreiros de plataformas, caixas de texto
-e setas em overlay, deformação do produto e anatomia incorreta.
+Confira continuidade da mesma apresentadora e da cor viva entre Gancho e
+Body/CTA, calha + montanha do mesmo `PRODUCT UNIT` no Gancho, balcão branco no
+corredor alto no Body/CTA, uniforme em peça única limpo e extremidades expostas.
+Descreva positivamente todos esses requisitos no campo `prompt`, mantendo
+`negative_prompt` restrito à guarda abstrata da base (sem listar substantivos
+concretos de objetos indesejados).
 
 ## Regras compartilhadas
 

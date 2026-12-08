@@ -21,10 +21,15 @@ direita entram pelo lado da câmera, sem ajudante ou pessoa oposta. Descreva
 atributos concretos e constantes de pele, dedos, unhas naturais e punhos visíveis.
 Mantenha anatomia adulta feminina, dedos proporcionais e pegada natural.
 
-Produto fica central ou levemente deslocado, em escala humana e com fundo
-comercial discretamente desfocado. Uma mão sustenta e outra aponta ou toca um
-detalhe conhecido; se o produto exigir duas mãos, ambas sustentam. Kit amplo
-permanece no balcão. Escolha a configuração final e não misture apoios.
+Produto fica central ou levemente deslocado, em escala humana, com descrição
+positiva de todas as partes, cores, extremidades fechadas e acessórios
+flexíveis dobrados rentes ao corpo, sobre fundo comercial discretamente
+desfocado com eventuais réplicas idênticas do mesmo `PRODUCT UNIT`. Uma mão
+sustenta o meio estrutural e a outra aponta ou toca suavemente uma superfície
+central aberta mantendo todas as extremidades visíveis no ar; se o produto
+exigir duas mãos, ambas sustentam o meio. Kit amplo permanece estável no
+balcão, com todo o perímetro livre de cobertura pelas mãos. Escolha a
+configuração final e não misture apoios.
 
 A animação preserva esse mesmo par de mãos continuamente ancorado nas bordas
 inferiores esquerda e direita durante todo o take, sem saída e reentrada no
@@ -42,19 +47,24 @@ ou uniforme discreto de atendimento), cor contextual e cenário comercial
 compatível com a categoria. Mantenha o estilo de roupa definido sem crachás,
 prendedores ou cordões/lanyards de identificação no Body e no CTA.
 
-Enquadre em plano médio ou médio-aberto, altura dos olhos e perspectiva de
-35–50 mm. Produto próximo ao tronco, braços relaxados, ou apoiado diretamente
-no balcão fixo. Kits grandes ficam no balcão, com mãos próximas. Defina um único
-apoio. Preserve apresentadora, roupa, produto e cenário entre Body e CTA.
+Enquadre em plano médio ou médio-aberto na altura dos olhos e perspectiva de
+35–50 mm. Produto segurado firme pelo meio estrutural próximo ao tronco com
+braços relaxados ou apoiado em orientação estável diretamente no balcão fixo,
+com acessórios dobrados rentes ao corpo e todas as extremidades e cantos 100%
+livres no ar (mãos apoiadas ao lado no balcão). Kits grandes ficam no balcão,
+com cenário comercial contendo apenas réplicas idênticas do mesmo `PRODUCT UNIT`.
+Defina um único apoio. Preserve apresentadora, roupa, produto e cenário entre
+Body e CTA.
 
-## Revisão
+## Revisão e regras positivas
 
 Confira a origem dos dois braços, estritamente um único par de mãos no gancho,
-apoio real, produto completo e escala. Em Body e CTA, confira uma única
-apresentadora, ausência de crachá ou lanyard na roupa e sua continuidade. Às
-exclusões da base, acrescente riscos de mãos e braços adicionais, anatomia
-incorreta, apresentadora duplicada, crachá ou lanyard (`name badge`, `ID badge`,
-`lanyard`) e produto inflado conforme a cena.
+apoio único estável, produto completo com todas as extremidades descritas e
+livres no ar, escala real e, em Body e CTA, uma única apresentadora com peito e
+pescoço limpos da roupa escolhida e continuidade completa. Descreva positivamente
+todos esses elementos no campo `prompt`, mantendo `negative_prompt` restrito à
+guarda abstrata da base (sem listar substantivos concretos como crachás ou mãos
+extras).
 
 ## Regras compartilhadas
 

@@ -33,24 +33,31 @@ no Gancho, Vendedora no Body e CTA. Caminhão fica estacionado durante o take.
   Para itens pequenos, caixas abertas podem organizar a carga sem escondê-la.
   Para itens grandes, reduza a quantidade e preserve escala e segurança.
 
-A imagem descreve uma única postura estática. Não reproduzir zoom, blur ou
-transição. Use quantidade plausível, sem pilhas instáveis ou caixas genéricas
-substituindo o produto exposto.
+- Produtos com alças, cabos ou acessórios flexíveis mantêm essas partes
+  dobradas ou enroladas rentes ao corpo da peça na mesa e na carga; qualquer
+  integrante que segurar uma unidade apoia as duas mãos apenas no meio do corpo
+  mantendo todas as extremidades livres no ar.
+
+A imagem descreve uma única postura estática nítida, com quantidade plausível e
+réplicas fiéis do `PRODUCT UNIT` cobrindo mesa e interior do caminhão.
 
 ## Apresentação do Body e CTA
 
-Uma vendedora adulta com roupa funcional de varejo mostra o produto próximo ao
-tronco ou diretamente em balcão fixo, com plano médio e perspectiva natural.
-Kits amplos ficam completos no balcão. Preserve apresentadora, voz, roupa,
-produto e apoio entre esses takes.
+Uma vendedora adulta com roupa funcional de varejo de peito limpo mostra o
+produto segurando pelo meio do corpo ou apoiado diretamente em balcão fixo (com
+todo o perímetro, pontas e acessórios dobrados 100% visíveis e mãos afastadas
+das extremidades), com plano médio, perspectiva natural e fundo com réplicas
+idênticas do mesmo `PRODUCT UNIT`. Kits amplos ficam completos no balcão.
+Preserve apresentadora, voz, roupa, produto e apoio entre esses takes.
 
-## Revisão e exclusões
+## Revisão e regras positivas
 
-Confira alinhamento produto–mesa–caminhão e leitura da carga. Exclua caminhão
-fechado, vazio, lateral, distante ou oculto, segundo veículo, carga escura ou de
-produto diferente, produto inflado, pessoas bloqueando o eixo, uniformes
-misturados, cores apagadas, peças sobrepostas (aventais, coletes, jalecos,
-jaquetas abertas), mãos isoladas e efeitos de movimento no frame estático.
+Confira alinhamento direto mesa–caminhão aberto, carga iluminada repleta de
+réplicas idênticas do `PRODUCT UNIT`, acessórios dobrados rentes ao corpo,
+extremidades visíveis e uniforme vivo em peça única sem sobreposições. Descreva
+positivamente todos esses elementos e o enquadramento completo no campo `prompt`,
+mantendo `negative_prompt` restrito à guarda abstrata da base (sem listar
+substantivos concretos de objetos indesejados).
 
 ## Regras compartilhadas
 

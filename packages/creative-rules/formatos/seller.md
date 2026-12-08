@@ -26,31 +26,37 @@ crachás, prendedores ou cordões/lanyards de identificação. A apresentadora
 permanece a protagonista e a única pessoa que fala.
 
 Contextualize o fundo com elementos reais compatíveis com o produto apresentado
-(como prateleiras organizadas, expositor, balcão comercial ou espaço de uso
-realista), preservando iluminação limpa e fotografia espontânea de smartphone. O
-fundo deve fazer sentido com o produto e manter clareza dele e da apresentadora.
+(como prateleiras organizadas com réplicas idênticas do mesmo `PRODUCT UNIT`,
+expositor, balcão comercial ou espaço de uso realista), preservando iluminação
+limpa e fotografia espontânea de smartphone. O fundo deve fazer sentido com o
+produto e manter clareza dele e da apresentadora.
 
 ## Enquadramento, mãos e apoio
 
 Use plano médio ou médio-aberto na altura dos olhos, com perspectiva de 35–50 mm.
-Mostre contexto corporal suficiente para calibrar a escala. Produto fica próximo
-ao tronco com braços relaxados ou diretamente no balcão fixo à frente. Defina
-um único apoio no prompt. Não estenda o produto para a lente.
+Mostre contexto corporal suficiente para calibrar a escala. Descreva positivamente
+todo o perímetro, as cores por peça, as extremidades fechadas e os acessórios
+flexíveis dobrados rentes ao corpo. Produto segurado fica firme com ambas as
+mãos no meio estrutural próximo ao tronco e extremidades livres no ar, ou
+apoiado em orientação estável diretamente no balcão fixo com todo o perímetro
+visível e mãos apoiadas ao lado. Defina um único apoio no prompt. Não estenda
+o produto para a lente.
 
 Apenas as próprias mãos da apresentadora seguram ou tocam o produto. Preserve
 identidade, roupa, dedos, unhas e acessórios existentes em todos os takes. Kits
 amplos ficam no balcão, completos, sem bandeja, cesta ou base portátil inventada.
-A pegada acompanha a geometria real do produto.
+A pegada acompanha a geometria real do produto mantendo pontas e cantos visíveis.
 
-## Movimento e revisão
+## Movimento e revisão positiva
 
-Gestos sutis acompanham a fala e preservam apoio, escala e contatos. A
-apresentadora usa sua única voz com lip-sync, sem coro ou fala adicional.
-Confira produto completo, escala proporcional ao corpo, apoio, mesma pessoa,
-ausência de crachá ou lanyard na roupa e cenário coerente com o produto nos três
-takes. Acrescente às exclusões da base riscos de braços extras, apresentadora
-duplicada, crachá ou lanyard (`name badge`, `ID badge`, `lanyard`), escala
-inflada e aparência artificial de estúdio.
+Gestos sutis ao lado do meio do produto preservam apoio, escala, contatos e
+todas as extremidades descobertas do início ao fim. A apresentadora usa sua
+única voz com lip-sync, sem coro ou fala adicional. Confira produto completo,
+partes e pontas descritas positivamente, escala proporcional ao corpo, apoio
+estável, mesma pessoa, peito/pescoço limpos da roupa escolhida e cenário
+coerente com réplicas idênticas nos três takes. Descreva todos esses requisitos
+positivamente no `prompt` e mantenha `negative_prompt` restrito à guarda
+abstrata da base (sem listar crachás, braços extras ou objetos concretos).
 
 ## Regras compartilhadas
 

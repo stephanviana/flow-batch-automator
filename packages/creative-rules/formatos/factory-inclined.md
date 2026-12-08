@@ -25,7 +25,9 @@ Body e CTA.
 - A largura do equipamento acomoda as duas fileiras em escala real. Reduza
   quantidade para produtos grandes, sem encolhê-los ou amontoá-los.
 - Frame inicial estático e nítido, sem produtos suspensos em queda ou motion blur.
-- Cabos e acessórios ficam organizados por unidade, sem conectar produtos.
+- Cabos, alças, cordões e acessórios flexíveis ficam dobrados ou enrolados
+  rentes e colados ao corpo principal de cada unidade, tanto na correia quanto no
+  coletor, mantendo contorno compacto e fechado.
 
 ## Descarga e recipiente
 
@@ -50,9 +52,10 @@ Warehouse amplo, luz industrial uniforme e profundidade legível. Equipe adulta
 mista, com mulheres no primeiro plano, fileiras próximas dos dois lados da
 esteira e uniforme coletivo único conforme a base, em cor viva e chamativa e
 peça simples sem sobreposições (sem avental, colete, jaleco ou jaqueta aberta).
-Todos olham para a câmera; alguns apontam ou apresentam uma unidade mantendo
-rosto frontal. Trabalhadores próximos cabem inteiros no quadro,
-preferencialmente de corpo inteiro, sem braços isolados nas bordas.
+Todos olham para a câmera; alguns apontam com mãos livres enquanto trabalhadores
+que seguram uma unidade mantêm as duas mãos firmes apenas no meio do corpo
+unido, deixando todas as extremidades e pontas livres no ar. Trabalhadores
+próximos cabem inteiros no quadro, em corpo inteiro, sem cortes nas bordas.
 
 ## Movimento do gancho
 
@@ -64,19 +67,22 @@ Estrutura, trilhos, coletor e câmera permanecem fixos.
 
 ## Apresentação do Body e CTA
 
-Vendedora adulta em roupa funcional de varejo, produto próximo ao tronco ou
-inteiro no balcão fixo, escala real e plano médio. Preserve pessoa, voz, roupa,
-produto, apoio e cenário entre Body e CTA.
+Vendedora adulta em roupa funcional de varejo de peito limpo, com o produto
+apoiado inteiro no balcão fixo (todas as extremidades, cantos e acessórios
+dobrados 100% visíveis no ar livre, mãos afastadas das pontas) ou segurado pelo
+meio do corpo em escala real e plano médio, em ambiente comercial com réplicas
+idênticas do mesmo `PRODUCT UNIT` nas prateleiras ao fundo. Preserve pessoa,
+voz, roupa, produto, apoio e cenário entre Body e CTA.
 
-## Revisão e exclusões
+## Revisão e regras positivas
 
-Confira uma única esteira, duas fileiras, correia contínua escura, saída acima
-da borda e equipe próxima olhando para a câmera. Exclua roletes expostos,
-malha, correntes, ripas, placas segmentadas, superfície inox, correia verde ou
-brilhante, rampa rígida, segunda esteira, mesa ao fundo, coletor opaco/pequeno,
-borda bloqueando descarga, trabalhadores distantes/cortados, uniformes
-misturados, cores apagadas e peças sobrepostas (aventais, coletes, jalecos,
-jaquetas abertas).
+Confira uma única esteira inclinada de correia contínua escura e fosca, duas
+fileiras regulares de `PRODUCT UNITS` completos com acessórios dobrados rentes
+ao corpo, saída claramente acima da borda de um coletor acrílico transparente
+largo e profundo, e equipe inteira próxima em uniforme vivo de peça única.
+Descreva positivamente todos esses detalhes no campo `prompt`, mantendo
+`negative_prompt` restrito à guarda abstrata da base (sem listar substantivos
+concretos de objetos indesejados).
 
 ## Regras compartilhadas
 
