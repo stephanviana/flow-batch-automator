@@ -61,6 +61,7 @@ test('monitor reports stops and expired polling windows without mutations or ret
   for (status of [
     'in_progress',
     'completed',
+    'partially_completed',
     'paused',
     'needs_review',
     'executor_disconnected',

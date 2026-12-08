@@ -10,6 +10,7 @@ import {
 import type { QueueDatabase, TaskRecord } from './database.js';
 import { HttpError } from '../security/errors.js';
 import { BatchStore } from '../persistence/batches.js';
+import { assertBatchDispatchOpen } from '../persistence/dispatch-closure-guard.js';
 import { VISIBLE_QUEUE_TASK } from './visibility.js';
 import { CURRENT_QUEUE_TASK } from './task-links.js';
 import { FlowImages } from './flow-images.js';
@@ -90,17 +91,7 @@ export class QueueRepository {
     const batchId =
       input.executor === 'google-flow' ? input.flow.batchId : undefined;
     if (batchId && input.executor === 'google-flow') {
-      if (
-        sql
-          .prepare(
-            'SELECT 1 FROM order_dispatches d JOIN dispatch_closures x ON x.dispatch_id=d.dispatch_id WHERE d.batch_id=?',
-          )
-          .get(batchId)
-      )
-        throw new HttpError(
-          409,
-          'Este grupo foi encerrado após revisão. Nenhum take pode ser acrescentado.',
-        );
+      assertBatchDispatchOpen(sql, batchId);
       if (
         sql
           .prepare(

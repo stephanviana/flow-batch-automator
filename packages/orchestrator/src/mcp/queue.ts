@@ -149,7 +149,7 @@ function registerOrderControls(server: McpServer, api: AgentApi): void {
     'flow_close_dispatch',
     {
       description:
-        'Encerra um grupo bloqueado a pedido do usuário, preservando os resultados e impedindo novas gerações nesse grupo. Consulte flow_order_diagnostics ou flow_review_dispatch e use os hashes atuais. A operação recusa grupos com trabalho pendente, ativo ou incerto.',
+        'Encerra a pedido do usuário um grupo bloqueado, um grupo pendente sem projeto iniciado nem takes, ou um grupo já despachado cujos takes estejam todos concluídos, cancelados ou com falha confirmada. Preserva os resultados e impede novas gerações nesse grupo. Consulte flow_review_dispatch e use os hashes atuais. Recusa criação de projeto em andamento e takes pendentes, ativos ou incertos.',
       inputSchema: z.object({
         order,
         dispatchId: z.uuid(),

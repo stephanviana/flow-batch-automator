@@ -10,8 +10,9 @@ import { BatchStore } from '../src/persistence/batches.js';
 import { ClientStore } from '../src/persistence/clients.js';
 import { DispatchRecovery } from '../src/orders/dispatch-recovery.js';
 
-export async function blockedFixture(
+export async function pendingFixture(
   t: Parameters<typeof fixture>[0],
+  variations = 1,
 ): Promise<{
   f: Awaited<ReturnType<typeof fixture>>;
   repository: OrderRepository;
@@ -32,7 +33,7 @@ export async function blockedFixture(
   const material = await files.import(Readable.from(image), 'produto.png'),
     input = draft(material.id);
   input.products = [input.products[1]!];
-  input.products[0]!.groups[0]!.count = 1;
+  input.products[0]!.groups[0]!.count = variations;
   const order = repository.create(input),
     lease = repository.claim(order.id, 'fixture');
   const response = await f.app.inject({
@@ -45,29 +46,44 @@ export async function blockedFixture(
   await dispatchOrder(repository, order.id, receipt.clientId);
   const row = f.database
     .prepare(
-      'SELECT dispatch_id,batch_id FROM order_dispatches WHERE order_id=?',
+      'SELECT d.dispatch_id,d.batch_id FROM order_dispatches d JOIN dispatch_commands c ON c.id=d.dispatch_id WHERE d.order_id=? ORDER BY c.rowid LIMIT 1',
     )
     .get(order.id)!;
-  const commandId = String(row.dispatch_id),
-    batchId = String(row.batch_id),
-    batches = new BatchStore(f.database);
-  batches.action(receipt.clientId, {
+  return {
+    f,
+    repository,
+    recovery: new DispatchRecovery(repository, new ClientStore(f.database)),
+    order,
+    commandId: String(row.dispatch_id),
+    batchId: String(row.batch_id),
+    headers,
+  };
+}
+
+export async function blockedFixture(
+  t: Parameters<typeof fixture>[0],
+): ReturnType<typeof pendingFixture> {
+  const context = await pendingFixture(t);
+  const { f, recovery, order, commandId, batchId } = context;
+  const clientId = recovery.review(order.number, commandId).clientId;
+  const batches = new BatchStore(f.database);
+  batches.action(clientId, {
     action: 'prepare',
     draft: { id: batchId, name: 'Fixture', mode: 'new-project' },
   });
-  const claimed = batches.action(receipt.clientId, {
+  const claimed = batches.action(clientId, {
     action: 'claim',
     id: batchId,
     expectedRevision: 0,
   });
-  batches.action(receipt.clientId, {
+  batches.action(clientId, {
     action: 'settle',
     id: batchId,
     attemptId: claimed.attemptId!,
     outcome: 'not-created',
   });
   new DispatchStore(f.database).update(
-    receipt.clientId,
+    clientId,
     commandId,
     'blocked',
     'O projeto não foi criado. Confira o acesso ao Flow e solicite revisão do pedido pelo chat.',
@@ -77,13 +93,5 @@ export async function blockedFixture(
       sent: false,
     },
   );
-  return {
-    f,
-    repository,
-    recovery: new DispatchRecovery(repository, new ClientStore(f.database)),
-    order,
-    commandId,
-    batchId,
-    headers,
-  };
+  return context;
 }

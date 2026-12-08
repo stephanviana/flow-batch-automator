@@ -547,12 +547,23 @@ O executor continua em segundo plano enquanto o app e o Chrome dedicado estivere
 | `flow_cancel_take`, `flow_cancel_order`                               | Cancelam um take pendente ou um pedido ainda sem despacho.                                           |
 | `flow_resolve_take`, `flow_retry_take`                                | Registram a revisão de um resultado ou autorizam outra tentativa com o conteúdo da última tentativa. |
 | `flow_authorize_download_recovery`, `flow_download_recovery_status`   | Autorizam e consultam a recuperação do download de um vídeo existente no Flow, sem gerar mídia.      |
-| `flow_review_dispatch`, `flow_resume_dispatch`, `flow_close_dispatch` | Consultam, retomam ou encerram um grupo bloqueado conforme o diagnóstico.                            |
+| `flow_review_dispatch`, `flow_resume_dispatch`, `flow_close_dispatch` | Consultam grupos, retomam bloqueios elegíveis ou encerram grupos conforme o diagnóstico.             |
 | `flow_set_auto_retry`, `flow_clear_orders`                            | Gerenciam a autorização de tentativa automática e removem pedidos elegíveis da lista.                |
 
 A pausa fica gravada no orquestrador, inclusive após reconexão. Ela impede novos
 takes e novas reservas de criação de projeto. Uma tentativa ativa pode terminar.
 A fila executa um take por vez e espera 45 segundos após um download confirmado.
+
+Para retirar produtos restantes sem gerar seus próximos takes, pause a fila e
+consulte cada grupo com `flow_review_dispatch`. `flow_close_dispatch` aceita
+grupos pendentes sem projeto iniciado nem takes, além de grupos bloqueados ou
+despachados com todos os takes concluídos, cancelados ou com falha confirmada.
+O encerramento preserva materiais, autorização, histórico e arquivos; criação
+de projeto em andamento e takes pendentes, ativos ou incertos impedem a operação.
+Grupos encerrados saem da contagem de despachos pendentes. O acompanhamento
+continua nos grupos mantidos e informa encerramento parcial quando todos os
+MP4s restantes forem confirmados, preservando as falhas e os cancelamentos no histórico.
+
 As interações com o editor aguardam até 30 segundos, o upload até 60 segundos e
 a resposta de envio até 3 minutos. Há 10 segundos de estabilização entre o upload
 e a geração da imagem e entre a imagem confirmada e o envio do vídeo. Esses prazos

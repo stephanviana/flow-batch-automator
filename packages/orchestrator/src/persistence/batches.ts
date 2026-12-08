@@ -6,6 +6,7 @@ import {
   type BatchAction,
 } from '@flow-batch/protocol';
 import { HttpError } from '../security/errors.js';
+import { assertBatchDispatchOpen } from './dispatch-closure-guard.js';
 
 export class BatchStore {
   constructor(private readonly database: DatabaseSync) {}
@@ -41,6 +42,11 @@ export class BatchStore {
     clientId: string,
     input: BatchAction,
   ): { batch: Batch; attemptId?: string } {
+    if (input.action !== 'settle')
+      assertBatchDispatchOpen(
+        this.database,
+        input.action === 'prepare' ? input.draft.id : input.id,
+      );
     if (input.action === 'prepare') {
       this.prepare(clientId, input);
       return { batch: this.get(clientId, input.draft.id) };

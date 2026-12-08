@@ -141,9 +141,15 @@ resultado confirmado exige revisão; reconectar ou atingir um timeout não autor
 repetir imagem ou vídeo. Após autorizar outra tentativa, siga o acompanhamento
 obrigatório acima.
 
-## Revisar um despacho bloqueado
+## Revisar ou encerrar um despacho
 
-Use `flow_review_dispatch` com número e ID do despacho. Apresente o grupo, os
+Use `flow_review_dispatch` com número e ID do despacho. Para retirar um grupo a
+pedido do usuário, `flow_close_dispatch` também aceita um despacho pendente sem
+projeto iniciado nem takes, ou despachado com todos os takes concluídos,
+cancelados ou com falha confirmada. Pause antes de retirar vários grupos e
+preserve a pausa até terminar a seleção. Takes pendentes devem ser cancelados
+separadamente; trabalho ativo ou incerto continua impedindo o encerramento.
+Apresente o grupo, os
 hashes, as quantidades máximas e a razão registrada. Só use `flow_resume_dispatch`
 após autorização explícita no chat para essa retomada exata. A operação preserva
 os demais grupos, admite somente falha anterior à criação do projeto sem takes

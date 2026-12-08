@@ -129,7 +129,7 @@ function executorState(
     pendingDispatches: Number(
       sql
         .prepare(
-          "SELECT COUNT(*) AS total FROM dispatch_commands WHERE client_id=? AND state='pending'",
+          "SELECT COUNT(*) AS total FROM dispatch_commands c WHERE c.client_id=? AND c.state='pending' AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=c.id)",
         )
         .get(client.id)?.total ?? 0,
     ),

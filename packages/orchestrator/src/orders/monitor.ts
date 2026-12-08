@@ -12,6 +12,7 @@ import type { OrderRepository, ProductionOrder } from './repository.js';
 type MonitoringStatus =
   | 'in_progress'
   | 'completed'
+  | 'partially_completed'
   | 'needs_review'
   | 'paused'
   | 'executor_disconnected'
@@ -75,7 +76,7 @@ function pendingExecutors(
      FROM order_dispatches d
      JOIN dispatch_commands c ON c.id=d.dispatch_id
      LEFT JOIN queue_controls control ON control.client_id=c.client_id
-     WHERE d.order_id=? AND
+     WHERE d.order_id=? AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=c.id) AND
        (c.state='pending' OR EXISTS (SELECT 1 FROM queue_tasks q
           WHERE q.batch_id=d.batch_id AND q.state='queued'))
      GROUP BY c.client_id`,
@@ -96,7 +97,21 @@ function monitoringStatus(
     OrderMonitoringSnapshot,
     'expectedDownloads' | 'confirmedDownloads' | 'activeTake'
   >,
+  openFailure: boolean,
 ): Pick<OrderMonitoringSnapshot, 'status' | 'reason'> {
+  if (
+    order.state === 'failed' &&
+    order.dispatches.some((dispatch) => dispatch.closure) &&
+    !openFailure &&
+    !snapshot.activeTake &&
+    !pending.length &&
+    snapshot.expectedDownloads === snapshot.confirmedDownloads.length
+  )
+    return {
+      status: 'partially_completed',
+      reason:
+        'Os grupos restantes foram encerrados pelo operador; todos os vídeos mantidos foram confirmados pelo Chrome.',
+    };
   if (order.state === 'completed') {
     if (
       snapshot.expectedDownloads > 0 &&
@@ -111,10 +126,7 @@ function monitoringStatus(
   }
   if (order.state === 'cancelled')
     return { status: 'cancelled', reason: 'O pedido foi cancelado.' };
-  if (
-    ['uncertain', 'blocked', 'failed'].includes(order.state) ||
-    order.counts.failed
-  )
+  if (['uncertain', 'blocked', 'failed'].includes(order.state) || openFailure)
     return {
       status: 'needs_review',
       reason:
@@ -152,6 +164,36 @@ function monitoringStatus(
   return { status: 'in_progress', reason: null };
 }
 
+function closedDownloads(
+  repo: OrderRepository,
+  orderId: string,
+): { omitted: number; openFailure: boolean } {
+  const rows = repo.database
+    .prepare(
+      `SELECT json_array_length(c.body,'$.manifest.tasks') AS planned,
+       (SELECT COUNT(*) FROM queue_tasks q WHERE q.batch_id=d.batch_id AND ${CURRENT_QUEUE_TASK} AND q.state='completed') AS completed
+       FROM order_dispatches d JOIN dispatch_commands c ON c.id=d.dispatch_id
+       JOIN dispatch_closures x ON x.dispatch_id=c.id WHERE d.order_id=?`,
+    )
+    .all(orderId);
+  const openFailure = Boolean(
+    repo.database
+      .prepare(
+        `SELECT 1 FROM queue_tasks q JOIN order_dispatches d ON d.batch_id=q.batch_id
+     WHERE d.order_id=? AND ${CURRENT_QUEUE_TASK} AND q.state='failed'
+     AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=d.dispatch_id) LIMIT 1`,
+      )
+      .get(orderId),
+  );
+  return {
+    omitted: rows.reduce(
+      (sum, row) => sum + Number(row.planned) - Number(row.completed),
+      0,
+    ),
+    openFailure,
+  };
+}
+
 export function monitorOrder(
   repo: OrderRepository,
   queue: QueueRepository,
@@ -166,6 +208,7 @@ export function monitorOrder(
     )
     .get(order.id, ...ACTIVE_TASK_STATES);
   const task = active ? queue.database.task(String(active.id)).summary : null;
+  const closed = closedDownloads(repo, order.id);
   const snapshot = {
     activeTake: task && {
       id: task.id,
@@ -176,10 +219,10 @@ export function monitorOrder(
       step: task.step,
     },
     expectedDownloads:
-      order.preparation?.manifests.reduce(
+      (order.preparation?.manifests.reduce(
         (sum, manifest) => sum + manifest.tasks.length,
         0,
-      ) ?? 0,
+      ) ?? 0) - closed.omitted,
     confirmedDownloads: confirmedDownloads(repo, order.id),
   };
   return {
@@ -194,6 +237,7 @@ export function monitorOrder(
       hub,
       pendingExecutors(repo, order.id),
       snapshot,
+      closed.openFailure,
     ),
   };
 }

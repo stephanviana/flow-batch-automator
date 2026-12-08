@@ -140,11 +140,13 @@ Só admite falha comprovadamente anterior ao envio da criação do projeto, sem
 qualquer take registrado no lote; mantém materiais e preparações imutáveis,
 registra a autorização e preserva o corpo anterior. Resultados incertos, grupos
 já enfileirados e identidades revogadas nunca são retomados por essa operação.
-`flow_close_dispatch` encerra grupos bloqueados após solicitação explícita no
-chat. `dispatch_closures` registra a decisão sem alterar corpo,
+`flow_close_dispatch` encerra, após solicitação explícita no chat, grupos
+bloqueados, pendentes sem projeto iniciado nem takes, ou despachados com todos
+os takes em estado terminal confirmado. `dispatch_closures` registra a decisão
+sem alterar corpo,
 materiais, autorização ou falha originais. Grupos com takes pendentes, ativos ou
 incertos e criação de projeto em andamento não podem ser encerrados. Grupos
-encerrados deixam a fila e não podem receber novas gerações;
+encerrados deixam a fila e não podem reservar projetos ou receber novas gerações;
 os resultados confirmados permanecem registrados. Pedidos encerrados com parte
 dos vídeos pronta são informados como “Encerrado parcialmente”. `flow_clear_orders` persiste
 para pedidos sem envio ou já encerrados. Nenhuma limpeza apaga materiais,

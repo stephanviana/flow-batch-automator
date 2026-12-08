@@ -94,8 +94,10 @@ export class DispatchRecovery {
     };
   }
   private closeReason(context: RecoveryContext): string {
-    if (context.record.state !== 'blocked')
-      return 'Este grupo não está bloqueado ou já foi encerrado.';
+    if (context.record.state === 'pending')
+      return this.pendingCloseReason(context);
+    if (!['blocked', 'queued'].includes(context.record.state))
+      return 'Este grupo já foi encerrado ou não admite encerramento.';
     if (context.batch?.status === 'creating')
       return 'A criação do projeto ainda está em andamento. Confira o resultado antes de encerrar.';
     if (
@@ -104,6 +106,20 @@ export class DispatchRecovery {
       )
     )
       return 'Há takes pendentes, em execução ou com resultado incerto. Revise-os antes de encerrar o grupo.';
+    return '';
+  }
+
+  private pendingCloseReason(context: RecoveryContext): string {
+    const { batch, queuedTasks } = context;
+    if (
+      queuedTasks ||
+      (batch &&
+        (batch.status !== 'draft' ||
+          batch.project_id ||
+          batch.creation_attempt_id ||
+          batch.revision !== 0))
+    )
+      return 'O grupo pendente já iniciou preparação de projeto ou possui takes. Confira o resultado antes de encerrar.';
     return '';
   }
 

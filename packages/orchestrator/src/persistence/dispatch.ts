@@ -88,7 +88,7 @@ export class DispatchStore {
   ): void {
     const result = this.database
       .prepare(
-        "UPDATE dispatch_commands SET state=?,message=?,failure=? WHERE id=? AND client_id=? AND state='pending'",
+        "UPDATE dispatch_commands SET state=?,message=?,failure=? WHERE id=? AND client_id=? AND state='pending' AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=dispatch_commands.id)",
       )
       .run(
         state,
