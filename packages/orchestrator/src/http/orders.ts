@@ -6,6 +6,8 @@ import { autoRetrySummary, updateAutoRetry } from '../orders/auto-retry.js';
 import {
   orderSubmissionSchema,
   VIDEO_MATERIAL_LIMIT,
+  orderDraftSchema,
+  takeImageSourcesSchema,
 } from '@flow-batch/protocol';
 import type { LocalSessions } from '../security/local-session.js';
 import type { ClientStore } from '../persistence/clients.js';
@@ -15,6 +17,7 @@ import { prepareOrder, variationPlan } from '../orders/preparation.js';
 import { dispatchOrder } from '../orders/dispatch.js';
 import { HttpError } from '../security/errors.js';
 import type { LibraryBindings } from '../library/bindings.js';
+import { localFormats } from '../library/formats.js';
 
 export function registerOrders(
   app: FastifyInstance,
@@ -48,7 +51,31 @@ export function registerOrders(
   });
   app.post('/manage/orders', { bodyLimit: 262144 }, async (request) => {
     sessions.require(request);
-    return repository.create(request.body);
+    const input = orderDraftSchema.parse(request.body);
+    const definitions = localFormats(bindings.library.draft().files);
+    for (const product of input.products)
+      for (const group of product.groups) {
+        const entry = definitions.find(
+          (entry) => entry.definition.id === group.format,
+        );
+        if (!entry)
+          throw new HttpError(
+            409,
+            `Formato não encontrado nas instruções locais: ${group.format}. Atualize os formatos.`,
+          );
+        if (
+          group.imageSources &&
+          JSON.stringify(takeImageSourcesSchema.parse(group.imageSources)) !==
+            JSON.stringify(entry.definition.images)
+        )
+          throw new HttpError(
+            409,
+            `O mapa de imagens de ${group.format} mudou. Atualize os formatos.`,
+          );
+        if (entry.metadataPath && group.format !== 'clone')
+          group.imageSources = entry.definition.images;
+      }
+    return repository.create(input);
   });
   app.get('/manage/orders/:number', async (request) => {
     sessions.require(request);
@@ -117,7 +144,18 @@ export function registerOrders(
       const prepared = await prepareOrder(
         order,
         input,
-        bindings.templates(revision),
+        bindings.templates(
+          revision,
+          order.products.flatMap((product) =>
+            product.groups.map((group) => group.format),
+          ),
+        ),
+        bindings.formats(
+          revision,
+          order.products.flatMap((product) =>
+            product.groups.map((group) => group.format),
+          ),
+        ),
       );
       prepared.library = {
         libraryId: revision.libraryId,

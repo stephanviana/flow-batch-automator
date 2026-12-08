@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   instructionFileSchema,
-  preparationFormatSchema,
+  BUILTIN_FORMAT_IDS,
   readAnimationTemplates,
   type LibraryFiles,
   type PreparationFormat,
@@ -9,6 +9,7 @@ import {
 import { HttpError } from '../security/errors.js';
 import { documentText, LIBRARY_DOCUMENT } from './document.js';
 import { resolvedFiles } from './resolution.js';
+import { localFormats, resolveLocalFormats } from './formats.js';
 import {
   BASE_DOCUMENT,
   baseSections,
@@ -21,7 +22,7 @@ const routingSchema = z.strictObject({
   version: z.literal(2).optional(),
   animation: instructionFileSchema.default('instrucoes/animacao.md'),
   common: paths,
-  formats: z.partialRecord(preparationFormatSchema, paths),
+  formats: z.record(z.string(), paths),
 });
 export function emptyRouting(): z.infer<typeof routingSchema> {
   return routingSchema.parse({
@@ -29,7 +30,7 @@ export function emptyRouting(): z.infer<typeof routingSchema> {
     animation: 'instrucoes/animacao.md',
     common: [],
     formats: Object.fromEntries(
-      preparationFormatSchema.options.map((format) => [format, []]),
+      BUILTIN_FORMAT_IDS.map((format) => [format, []]),
     ),
   });
 }
@@ -102,6 +103,11 @@ export function animationText(files: LibraryFiles): string {
 }
 export function consolidatedDocument(files: LibraryFiles): string {
   validateLibrary(files);
+  if (localFormats(files).some((entry) => entry.metadataPath))
+    throw new HttpError(
+      409,
+      'A biblioteca contém definições locais de formatos. Exporte em JSON para preservar os contratos e templates dos formatos.',
+    );
   if (files[LIBRARY_DOCUMENT] !== undefined) return files[LIBRARY_DOCUMENT];
   const config = routing(files);
   const combine = (paths: string[]): string =>
@@ -111,7 +117,7 @@ export function consolidatedDocument(files: LibraryFiles): string {
       ? baseSections(files[BASE_DOCUMENT]!)
       : { common: combine(config.common) }),
     ...Object.fromEntries(
-      preparationFormatSchema.options.map((format) => [
+      BUILTIN_FORMAT_IDS.map((format) => [
         format,
         combine(config.formats[format] ?? []),
       ]),
@@ -123,9 +129,18 @@ export function consolidatedDocument(files: LibraryFiles): string {
 }
 export function validateLibrary(
   files: LibraryFiles,
-  formats = preparationFormatSchema.options,
+  formats: string[] = localFormats(files).map((entry) => entry.definition.id),
 ): void {
   instructionPaths(files, formats);
+  const declared = localFormats(files).filter((entry) =>
+    formats.includes(entry.definition.id),
+  );
+  resolveLocalFormats(files, formats);
+  if (
+    declared.length === formats.length &&
+    declared.every((entry) => entry.metadataPath)
+  )
+    return;
   try {
     readAnimationTemplates(
       animationText(files),

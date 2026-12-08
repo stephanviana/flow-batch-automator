@@ -1,6 +1,7 @@
 import { type Preparation, variationImagePlan } from './preparations.js';
 import type { ImportManifest } from './imports.js';
 import { stableImportId } from './import-identity.js';
+import type { ResolvedFormatDefinition } from './format-definitions.js';
 
 type Variation = Preparation['variations'][number];
 type Stage = 'hook' | 'body' | 'cta';
@@ -47,6 +48,7 @@ export async function compileVariation(
   preparation: Preparation,
   variation: Variation,
   templates: Map<string, string>,
+  format?: ResolvedFormatDefinition,
 ): Promise<ImportManifest['tasks']> {
   const ids = await Promise.all(
     stages.map(([stage]) =>
@@ -64,6 +66,7 @@ export async function compileVariation(
     const { image, sourceIndex } = images[index]!;
     const role = animationRole(variation.format, stage);
     const template =
+      format?.templates[stage] ??
       templates.get(role) ??
       (role === 'factory-inclined' || role === 'factory-trio'
         ? templates.get('factory')

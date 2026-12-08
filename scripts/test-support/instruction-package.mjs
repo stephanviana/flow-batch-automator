@@ -57,3 +57,30 @@ export function installInstructions(root) {
     writeFileSync(destination, text, { mode: 0o600 });
   }
 }
+
+export function dynamicFormatFiles(
+  id = 'local-demo',
+  images = { hook: 'hook', body: 'hook', cta: 'hook' },
+  marker = 'captured fixture',
+) {
+  const file = `formatos/${id}.md`;
+  return {
+    [file]: `# Formato local sintético\n\nInstruções de fixture.\n\n## Demonstração — fixture\n\n\`\`\`text\n${marker}. Duration: {{duracao_segundos}}.\nDialogue: {{fala}}\nVisual exclusions: synthetic fixture.\n\`\`\`\n`,
+    [`formatos/${id}.json`]: JSON.stringify(
+      {
+        version: 1,
+        id,
+        name: `Formato local ${id}`,
+        images,
+        templates: Object.fromEntries(
+          ['hook', 'body', 'cta'].map((stage) => [
+            stage,
+            { file, heading: 'Demonstração' },
+          ]),
+        ),
+      },
+      null,
+      2,
+    ),
+  };
+}

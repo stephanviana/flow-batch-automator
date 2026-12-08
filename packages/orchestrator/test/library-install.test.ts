@@ -23,21 +23,21 @@ import { draftFiles, writeDraft } from '../src/library/files.js';
 import { emptyModules } from '../src/library/modular.js';
 import { documentText } from '../src/library/document.js';
 
-const edition = resolve('../../instrucoes');
+const edition = resolve('../creative-rules');
 function folder(t: { after(callback: () => void): void }): string {
   const path = mkdtempSync(join(tmpdir(), 'flow-install-edition-'));
   t.after(() => rmSync(path, { recursive: true, force: true }));
   return path;
 }
-test('library seeding installs eleven unchanged creative files only into new or pristine scaffolds, without archives', (t) => {
+test('library seeding installs unchanged creative text and ten format definitions only into new or pristine scaffolds, without archives', (t) => {
   const root = folder(t);
-  assert.equal(Object.keys(bundledInstructions(edition)).length, 11);
+  assert.equal(Object.keys(bundledInstructions(edition)).length, 21);
   for (const scaffold of [false, true]) {
     const destination = join(root, `${scaffold} with spaces`);
     if (scaffold) new LibraryStore(destination);
     assert.deepEqual(installInstructions(edition, destination), {
       status: 'installed',
-      files: 11,
+      files: 21,
     });
     assert.deepEqual(draftFiles(destination), draftFiles(edition));
     assert.equal(

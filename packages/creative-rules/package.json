@@ -1,0 +1,12 @@
+{
+  "name": "@flow-batch/creative-rules",
+  "version": "1.0.0",
+  "private": true,
+  "files": [
+    "base.md",
+    "formatos"
+  ],
+  "scripts": {
+    "validate": "node ../../scripts/library.mjs validate ."
+  }
+}

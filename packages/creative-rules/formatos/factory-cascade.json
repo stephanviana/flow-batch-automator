@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "factory-cascade",
+  "name": "Fábrica Cascata",
+  "images": {
+    "hook": "hook",
+    "body": "body",
+    "cta": "body"
+  },
+  "templates": {
+    "hook": {
+      "file": "base.md",
+      "heading": "Fábrica Cascata"
+    },
+    "body": {
+      "file": "base.md",
+      "heading": "Vendedora"
+    },
+    "cta": {
+      "file": "base.md",
+      "heading": "Vendedora"
+    }
+  }
+}

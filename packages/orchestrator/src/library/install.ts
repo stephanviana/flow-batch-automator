@@ -1,10 +1,17 @@
-import { lstatSync, readdirSync, mkdirSync, rmdirSync } from 'node:fs';
+import {
+  lstatSync,
+  readdirSync,
+  mkdirSync,
+  rmdirSync,
+  unlinkSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 import { type LibraryFiles } from '@flow-batch/protocol';
 import { atomicWrite, draftFiles, readText } from './files.js';
 import { emptyModules, modulePaths } from './modular.js';
 import { validateLibrary } from './routing.js';
 import { filesHash, LibraryStore } from './store.js';
+import { localFormats } from './formats.js';
 
 export interface InstructionInstallResult {
   status: 'installed' | 'preserved';
@@ -13,8 +20,9 @@ export interface InstructionInstallResult {
 export function bundledInstructions(source: string): LibraryFiles {
   const instructions = draftFiles(source);
   if (
-    Object.keys(instructions).length !== modulePaths.length ||
-    modulePaths.some((path) => instructions[path] === undefined)
+    (!localFormats(instructions).some((entry) => entry.metadataPath) &&
+      modulePaths.some((path) => instructions[path] === undefined)) ||
+    instructions['base.md'] === undefined
   )
     throw new Error('A edição distribuída exige base.md e todos os formatos.');
   validateLibrary(instructions);
@@ -41,9 +49,10 @@ function populateScaffold(
 ): void {
   const written: string[] = [];
   try {
-    for (const path of modulePaths) {
+    for (const path of Object.keys(edition)) {
       const destination = join(root, path);
-      if (readText(destination) !== original[path])
+      const existing = lstatSync(destination, { throwIfNoEntry: false });
+      if ((existing ? readText(destination) : undefined) !== original[path])
         throw new Error(
           'As instruções mudaram durante a inicialização; preserve as edições e tente novamente.',
         );
@@ -55,8 +64,10 @@ function populateScaffold(
     for (const path of written.reverse()) {
       try {
         const destination = join(root, path);
-        if (readText(destination) === edition[path])
-          atomicWrite(destination, original[path]!);
+        if (readText(destination) === edition[path]) {
+          if (original[path] === undefined) unlinkSync(destination);
+          else atomicWrite(destination, original[path]!);
+        }
       } catch (error) {
         failures.push(error);
       }

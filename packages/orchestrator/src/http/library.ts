@@ -4,9 +4,6 @@ import {
   PREPARATION_CONTRACT,
   instructionFileSchema,
   orderSubmissionSchema,
-  preparationFormatLabels,
-  preparationFormatSchema,
-  usesSingleImage,
 } from '@flow-batch/protocol';
 import type { LocalSessions } from '../security/local-session.js';
 import type { LibraryStore } from '../library/store.js';
@@ -15,26 +12,41 @@ import {
   defaultInstructionPath,
   resolvedFiles,
 } from '../library/resolution.js';
+import { catalogue, type FormatCatalogueEntry } from '../library/formats.js';
+
+function formatCapabilities(library: LibraryStore): {
+  formats: FormatCatalogueEntry[];
+  formatsProblem: string | null;
+} {
+  try {
+    return { formats: catalogue(library.draft().files), formatsProblem: null };
+  } catch (error) {
+    return {
+      formats: [],
+      formatsProblem:
+        error instanceof Error
+          ? error.message
+          : 'Catálogo de formatos inválido.',
+    };
+  }
+}
 
 export function registerLibrary(
   app: FastifyInstance,
   sessions: LocalSessions,
   library: LibraryStore,
 ): void {
+  app.get('/manage/formats', async (request) => {
+    sessions.require(request);
+    const draft = library.draft();
+    return { hash: draft.hash, formats: catalogue(draft.files) };
+  });
   app.get('/manage/agent/capabilities', async (request) => {
     sessions.require(request);
     return {
       contract: PREPARATION_CONTRACT,
       library: library.status(),
-      formats: preparationFormatSchema.options.map((format) => ({
-        format,
-        label: preparationFormatLabels[format],
-        images: format === 'clone' ? 3 : usesSingleImage(format) ? 1 : 2,
-        ...(format === 'clone'
-          ? { scenePlan: { minImages: 1, maxImages: 3 } }
-          : {}),
-        videos: 3,
-      })),
+      ...formatCapabilities(library),
       publicationSchema: z.toJSONSchema(orderSubmissionSchema),
       workflow:
         'Reserve o pedido, leia o contexto e os materiais reais, crie e publique a preparação. As instruções vêm exclusivamente da pasta local configurada. Cada reserva captura seus arquivos automaticamente. Não analise o código da aplicação. ' +

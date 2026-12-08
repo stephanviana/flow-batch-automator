@@ -3,22 +3,22 @@ import { resolve, dirname, relative, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
   materialFilename,
-  usesSingleImage,
-  DEFAULT_CLONE_MODE,
   libraryFileSchema,
   orderPublicationSchema,
-  type OrderPublication,
   type OrderExecution,
+  type FormatDefinition,
 } from '@flow-batch/protocol';
 import type { ProductionOrder } from '../orders/repository.js';
 import type { variationPlan as plan } from '../orders/preparation.js';
 import { requireContract, type AgentApi } from './http.js';
+import { draftProducts } from './workspace-draft.js';
 
 type Lease = { leaseId: string; order: ProductionOrder };
 type Context = {
   revision: string;
   instructions: { path: string; text: string }[];
   rules: string;
+  formats?: FormatDefinition[];
 };
 export interface CheckoutResult {
   number: number;
@@ -82,58 +82,6 @@ async function writeMaterials(
     });
   }
 }
-function draftProducts(
-  order: ProductionOrder,
-  variationPlan: Awaited<ReturnType<typeof plan>>,
-): OrderPublication['products'] {
-  const products = order.products.map((product) => ({
-    id: product.id,
-    variations: variationPlan
-      .filter((variation) => variation.productId === product.id)
-      .map(({ id, name, format, videoReferenceId, cloneMode }) => ({
-        id,
-        name,
-        format,
-        ...(videoReferenceId
-          ? {
-              cloneVideo: {
-                materialId: videoReferenceId,
-                mode: cloneMode ?? DEFAULT_CLONE_MODE,
-                scenePlan: {
-                  scenes: [],
-                  takes: { hook: '', body: '', cta: '' },
-                },
-                ...(cloneMode === 'preserve-copy'
-                  ? { transcript: { hook: '', body: '', cta: '' } }
-                  : {}),
-                analysis: '',
-                directions: { hook: '', body: '', cta: '' },
-              },
-            }
-          : {}),
-        ...(format !== 'clone'
-          ? {
-              hookImage: {
-                prompt: '',
-                negative_prompt: '',
-                aspect_ratio: '9:16' as const,
-              },
-            }
-          : {}),
-        ...(format !== 'clone' && !usesSingleImage(format)
-          ? {
-              presenterImage: {
-                prompt: '',
-                negative_prompt: '',
-                aspect_ratio: '9:16' as const,
-              },
-            }
-          : {}),
-        copy: { hook: '', body: '', cta: '' },
-      })),
-  }));
-  return products;
-}
 export function orderWorkspace(
   directory: string,
   order: ProductionOrder,
@@ -176,7 +124,7 @@ export async function checkout(
   });
   await jsonFile(resolve(directory, 'contexto.json'), context);
   await writeMaterials(api, order, context, directory);
-  const products = draftProducts(order, variationPlan);
+  const products = draftProducts(order, variationPlan, context.formats);
   const previous = await optionalJson(resolve(directory, 'preparacao.json'));
   const preparation = {
     ...(existing?.order.id === order.id && previous

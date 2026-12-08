@@ -6,4 +6,5 @@ release
 data
 
 # Conteúdo criativo e templates devem permanecer intactos.
-instrucoes/**
+packages/creative-rules/base.md
+packages/creative-rules/formatos/*.md

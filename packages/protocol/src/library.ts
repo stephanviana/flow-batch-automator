@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const PREPARATION_CONTRACT = 'flow-orders/5';
+export const PREPARATION_CONTRACT = 'flow-orders/6';
 export const libraryFileSchema = z
   .string()
   .max(180)

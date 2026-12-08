@@ -144,7 +144,7 @@ export function importOutput(
     take.video.split(' · ', 1)[0],
   );
   const formatName = format.success
-    ? preparationFormatLabels[format.data]
+    ? (preparationFormatLabels[format.data] ?? format.data)
     : take.video;
   const variation = `${batch.id.slice(0, 8)}-${take.output.groupId.replaceAll('-', '')}`;
   return {

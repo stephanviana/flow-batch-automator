@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "clone",
+  "name": "Clonar formato de vídeo",
+  "images": {
+    "hook": "hook",
+    "body": "body",
+    "cta": "body"
+  },
+  "templates": {
+    "hook": {
+      "file": "base.md",
+      "heading": "Clonagem"
+    },
+    "body": {
+      "file": "base.md",
+      "heading": "Clonagem"
+    },
+    "cta": {
+      "file": "base.md",
+      "heading": "Clonagem"
+    }
+  }
+}

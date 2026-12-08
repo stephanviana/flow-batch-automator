@@ -686,9 +686,10 @@ ciclo de numeração começa em #1.
 
 ## Biblioteca de instruções
 
-A edição versionada fica em [`instrucoes/`](instrucoes). `base.md` reúne as seções
+A edição distribuída fica em [`packages/creative-rules/`](packages/creative-rules),
+um pacote de dados independente no monorepo. `base.md` reúne as seções
 `[common]`, `[copy]`, `[image]` e `[animation]`; `formatos/` contém as orientações
-dos dez formatos. Copy, identidade visual, composição, apoio físico e movimento
+dos formatos, acompanhadas de definições `formatos/*.json`. Copy, identidade visual, composição, apoio físico e movimento
 são definidos nessa biblioteca.
 
 A biblioteca ativa usa `FLOW_LIBRARY_DIR`, depois `LIBRARY_DIR`, ou a pasta
@@ -710,16 +711,53 @@ biblioteca em documento único. Importação, exportação, conversão e restaur
 continuam disponíveis:
 
 ```sh
-pnpm library export /CAMINHO/Biblioteca-Flow /CAMINHO/biblioteca.md
-pnpm library import /CAMINHO/Biblioteca-Flow /CAMINHO/biblioteca.md
+pnpm library export /CAMINHO/Biblioteca-Flow /CAMINHO/biblioteca.json
+pnpm library import /CAMINHO/Biblioteca-Flow /CAMINHO/biblioteca.json
 pnpm library convert /CAMINHO/Biblioteca-Flow
 pnpm library restore /CAMINHO/Biblioteca-Flow REVISAO
 ```
 
-A exportação em JSON inclui as capturas históricas. Operações que arquivam
+A exportação em JSON inclui as capturas históricas e as definições dos formatos.
+Importação e exportação Markdown continuam disponíveis para bibliotecas legadas;
+bibliotecas com definições locais usam JSON para preservar todos os contratos. Operações que arquivam
 conteúdo substituído e `split --preserve-originals` exigem autorização explícita
 para o backup. `instrucoes.json`, `.historico/` e `.rascunhos/` pertencem à
 biblioteca ativa e devem ser preservados junto de seus textos.
+
+### Adicionar e atualizar formatos
+
+Na biblioteca ativa, crie `formatos/<id>.md` com as instruções e os templates e
+`formatos/<id>.json` com sua definição. O ID é estável, em minúsculas com hífens,
+e precisa coincidir com o nome dos dois arquivos. No painel, **Atualizar formatos**
+relê e valida o catálogo, preservando produtos, anexos e seleções do rascunho.
+Um formato novo dentro desse contrato não exige atualizar o app ou o MCP.
+
+A definição contém `version: 1`, `id`, `name`, `images` e `templates`. Cada formato
+mantém os três takes. Em `images`, o gancho aponta para `hook`; Body aponta para
+`hook` ou `body`; CTA aponta para `hook`, `body` ou `cta`. A origem deve ser o
+gerador original. A preparação recebe `hookImage`, `presenterImage` e/ou
+`ctaImage` somente para os geradores previstos. Clonagem mantém seu plano de cenas.
+
+Cada template aponta para um arquivo local (`base.md` ou `formatos/<id>.md`) e
+um título `## Nome — descrição` contendo um bloco `text`. O bloco usa `{{fala}}`,
+`{{duracao_segundos}}` e, na clonagem, `{{direcao}}`; termina com `Visual exclusions:`.
+O [pacote de instruções](packages/creative-rules/README.md) contém um exemplo completo.
+
+A reserva captura instruções, definições e templates. Preparações publicadas e
+seus takes conservam essa captura. Alterar o mapa de imagens de um formato exige
+um novo cadastro para pedidos ainda não reservados, sem reinterpretar o anterior.
+
+O instalador continua incluindo uma edição inicial em `resources/instrucoes`.
+Atualizações do software preservam a biblioteca ativa. Durante o desenvolvimento,
+`FLOW_LIBRARY_DIR` pode apontar para `packages/creative-rules` usando um caminho
+absoluto do sistema em que o app roda; assim código e conteúdo são editados no
+mesmo checkout. O empacotamento inclui somente `base.md` e os arquivos dos formatos,
+excluindo metadados locais e capturas.
+
+A primeira instalação desta funcionalidade usa o contrato MCP `flow-orders/6`;
+app e conector precisam dessa versão. Adicionar outros formatos depois ocorre
+somente pela biblioteca local. `pnpm test:browser:formats` valida o fluxo em
+Chromium isolado, sem geração paga, usando a porta 4394.
 
 ## Configuração
 
@@ -753,16 +791,16 @@ Na CLI da biblioteca, a pasta explícita tem precedência; depois são consultad
 
 ## Desenvolvimento e validação
 
-| Pasta                   | Conteúdo                                                  |
-| ----------------------- | --------------------------------------------------------- |
-| `packages/protocol`     | Contratos Zod, tipos e compilação das preparações.        |
-| `packages/orchestrator` | API Fastify, SQLite, fila, biblioteca e MCP.              |
-| `packages/desktop`      | App Electron para Windows com orquestrador e controles.   |
-| `packages/flow-mcp`     | MCP do Flow e executor da fila via Chrome dedicado e CDP. |
-| `shared/styles`         | Tema compartilhado pelo painel e pelo app desktop.        |
-| `instrucoes`            | Edição de regras criativas e templates.                   |
-| `skills`                | Orientações operacionais para o agente.                   |
-| `scripts`               | Ferramentas de manutenção, desenvolvimento e validação.   |
+| Pasta                     | Conteúdo                                                    |
+| ------------------------- | ----------------------------------------------------------- |
+| `packages/protocol`       | Contratos Zod, tipos e compilação das preparações.          |
+| `packages/orchestrator`   | API Fastify, SQLite, fila, biblioteca e MCP.                |
+| `packages/desktop`        | App Electron para Windows com orquestrador e controles.     |
+| `packages/flow-mcp`       | MCP do Flow e executor da fila via Chrome dedicado e CDP.   |
+| `shared/styles`           | Tema compartilhado pelo painel e pelo app desktop.          |
+| `packages/creative-rules` | Edição distribuída das instruções e definições de formatos. |
+| `skills`                  | Orientações operacionais para o agente.                     |
+| `scripts`                 | Ferramentas de manutenção, desenvolvimento e validação.     |
 
 ```sh
 pnpm typecheck

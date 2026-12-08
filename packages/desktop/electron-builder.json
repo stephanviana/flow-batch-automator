@@ -15,8 +15,9 @@
       "to": "THIRD_PARTY_NOTICES.md"
     },
     {
-      "from": "../../instrucoes",
-      "to": "instrucoes"
+      "from": "../creative-rules",
+      "to": "instrucoes",
+      "filter": ["base.md", "formatos/*.md", "formatos/*.json"]
     },
     {
       "from": "../orchestrator/dist/public/flow-batch-mcp.mjs",

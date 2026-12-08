@@ -5,6 +5,61 @@ import {
   type ImportManifest,
 } from './imports.js';
 import { compileVariation } from './preparation-variation.js';
+import { z } from 'zod';
+import {
+  BUILTIN_FORMAT_IDS,
+  legacyFormatDefinition,
+  takeImageSourcesSchema,
+  type ResolvedFormatDefinition,
+} from './format-definitions.js';
+
+function configuredInput(
+  input: unknown,
+  formats: ResolvedFormatDefinition[],
+): unknown {
+  const plan = z
+    .object({
+      variations: z.array(z.object({ format: z.string() }).passthrough()),
+    })
+    .passthrough()
+    .parse(input);
+  return {
+    ...plan,
+    variations: plan.variations.map((variation) => {
+      const definition = formats.find(
+        (entry) => entry.definition.id === variation.format,
+      )?.definition;
+      if (!definition) {
+        if (
+          !(BUILTIN_FORMAT_IDS as readonly string[]).includes(variation.format)
+        )
+          throw new Error(
+            `Formato sem definição capturada: ${variation.format}.`,
+          );
+        if (
+          variation.imageSources !== undefined &&
+          JSON.stringify(
+            takeImageSourcesSchema.parse(variation.imageSources),
+          ) !== JSON.stringify(legacyFormatDefinition(variation.format)!.images)
+        )
+          throw new Error(
+            `Mapa de imagens diferente do contrato legado: ${variation.format}.`,
+          );
+        return variation;
+      }
+      if (variation.format === 'clone') return variation;
+      if (
+        variation.imageSources !== undefined &&
+        JSON.stringify(takeImageSourcesSchema.parse(variation.imageSources)) !==
+          JSON.stringify(definition.images)
+      )
+        throw new Error(
+          `Mapa de imagens diferente da definição capturada: ${variation.format}.`,
+        );
+      return { ...variation, imageSources: definition.images };
+    }),
+  };
+}
 
 export function readAnimationTemplates(
   markdown: string,
@@ -46,13 +101,24 @@ export function readAnimationTemplates(
 export async function compilePreparation(
   input: unknown,
   markdown: string,
+  formats: ResolvedFormatDefinition[] = [],
 ): Promise<ImportManifest> {
-  const preparation = preparationSchema.parse(input);
-  const templates = readAnimationTemplates(markdown);
+  const preparation = preparationSchema.parse(configuredInput(input, formats));
+  const templates = preparation.variations.some(
+    (variation) =>
+      !formats.some((entry) => entry.definition.id === variation.format),
+  )
+    ? readAnimationTemplates(markdown)
+    : new Map<string, string>();
   const tasks = (
     await Promise.all(
       preparation.variations.map((variation) =>
-        compileVariation(preparation, variation, templates),
+        compileVariation(
+          preparation,
+          variation,
+          templates,
+          formats.find((entry) => entry.definition.id === variation.format),
+        ),
       ),
     )
   ).flat();

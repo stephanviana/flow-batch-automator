@@ -2,7 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { connect } from 'node:net';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, relative } from 'node:path';
 
 const packageRoot = resolve(import.meta.dirname);
 const repoRoot = resolve(packageRoot, '..', '..');
@@ -74,14 +74,32 @@ async function syncUnpackedCode() {
       join(repoRoot, 'packages', 'orchestrator', 'dist'),
       join(appDir, 'node_modules', '@flow-batch', 'orchestrator', 'dist'),
     ],
-    [join(repoRoot, 'instrucoes'), join(unpacked, 'resources', 'instrucoes')],
+    [
+      join(repoRoot, 'packages', 'creative-rules'),
+      join(unpacked, 'resources', 'instrucoes'),
+    ],
     [
       join(repoRoot, 'THIRD_PARTY_NOTICES.md'),
       join(unpacked, 'resources', 'THIRD_PARTY_NOTICES.md'),
     ],
   ]) {
     await rm(destination, { recursive: true, force: true });
-    await cp(source, destination, { recursive: true });
+    await cp(source, destination, {
+      recursive: true,
+      ...(source === join(repoRoot, 'packages', 'creative-rules')
+        ? {
+            filter: (path) => {
+              const file = relative(source, path).replaceAll('\\', '/');
+              return (
+                !file ||
+                file === 'formatos' ||
+                file === 'base.md' ||
+                /^formatos\/[a-z][a-z0-9-]*\.(md|json)$/.test(file)
+              );
+            },
+          }
+        : {}),
+    });
   }
   await mkdir(join(unpacked, 'resources', 'mcp'), { recursive: true });
   await cp(

@@ -5,7 +5,6 @@ import { z } from 'zod';
 import {
   libraryBackupSchema,
   instructionFileSchema,
-  preparationFormatSchema,
   type PreparationFormat,
   libraryFilesSchema,
   libraryRevisionSchema,
@@ -36,6 +35,7 @@ import {
   type InstructionMetadata,
 } from './metadata.js';
 import { previewSplit, splitFiles, type SplitPreview } from './split.js';
+import { localFormats } from './formats.js';
 
 export function filesHash(files: LibraryFiles): string {
   return createHash('sha256')
@@ -147,7 +147,9 @@ export class LibraryStore {
     };
   }
   capture(
-    formats: PreparationFormat[] = preparationFormatSchema.options,
+    formats: PreparationFormat[] = localFormats(this.draft().files).map(
+      (entry) => entry.definition.id,
+    ),
   ): LibraryRevision {
     const draft = this.draft();
     validateLibrary(draft.files, formats);

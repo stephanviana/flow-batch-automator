@@ -1,13 +1,11 @@
-import {
-  preparationFormatSchema,
-  type LibraryFiles,
-} from '@flow-batch/protocol';
+import { BUILTIN_FORMAT_IDS, type LibraryFiles } from '@flow-batch/protocol';
 import {
   documentSections,
   documentText,
   type SectionLayout,
 } from './document.js';
 import { HttpError } from '../security/errors.js';
+import { localFormats } from './formats.js';
 
 export const BASE_DOCUMENT = 'base.md';
 const baseLayout: SectionLayout = {
@@ -22,7 +20,7 @@ const baseLayout: SectionLayout = {
 };
 export const modulePaths = [
   BASE_DOCUMENT,
-  ...preparationFormatSchema.options.map((format) => `formatos/${format}.md`),
+  ...BUILTIN_FORMAT_IDS.map((format) => `formatos/${format}.md`),
 ];
 
 export function isModular(files: LibraryFiles): boolean {
@@ -47,7 +45,9 @@ export function emptyModules(): LibraryFiles {
 }
 export function validateModules(files: LibraryFiles): void {
   const unexpected = Object.keys(files).filter(
-    (path) => !modulePaths.includes(path),
+    (path) =>
+      path !== BASE_DOCUMENT &&
+      !/^formatos\/[a-z][a-z0-9-]*\.(md|json)$/.test(path),
   );
   if (unexpected.length)
     throw new HttpError(
@@ -57,6 +57,7 @@ export function validateModules(files: LibraryFiles): void {
   if (files[BASE_DOCUMENT] === undefined)
     throw new HttpError(409, 'Biblioteca modular incompleta: falta base.md.');
   baseSections(files[BASE_DOCUMENT]);
+  localFormats(files);
 }
 export function modularRouting(files: LibraryFiles): {
   version: 2;
@@ -73,9 +74,24 @@ export function modularRouting(files: LibraryFiles): {
       : [],
     animation: BASE_DOCUMENT,
     formats: Object.fromEntries(
-      preparationFormatSchema.options.map((format) => {
-        const path = `formatos/${format}.md`;
-        return [format, files[path]?.trim() ? [path] : []];
+      localFormats(files).map(({ definition, path, metadataPath }) => {
+        const paths = [
+          path,
+          ...(metadataPath
+            ? [
+                metadataPath,
+                ...Object.values(definition.templates).map(
+                  (template) => template.file,
+                ),
+              ]
+            : []),
+        ];
+        return [
+          definition.id,
+          files[path]?.trim()
+            ? [...new Set(paths)].filter((file) => files[file] !== undefined)
+            : [],
+        ];
       }),
     ),
   };

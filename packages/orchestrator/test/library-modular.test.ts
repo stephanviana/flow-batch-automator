@@ -85,7 +85,7 @@ test('modular captures select only requested formats and preserve original bytes
   );
   assert.throws(
     () => validateLibrary({ ...files, 'formatos/unknown.md': 'Unknown' }),
-    /desconhecidos/,
+    /formatos\/unknown.json/,
   );
   assert.throws(
     () =>

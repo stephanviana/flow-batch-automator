@@ -43,7 +43,7 @@ test('desktop runtime seeds library, serves orders, pairs executor, switches pro
     FLOW_DESKTOP_HOME: rootDir,
     FLOW_BROWSER_DOWNLOADS_DIR: join(home, 'Downloads'),
   });
-  paths.bundledLibraryDir = resolve('..', '..', 'instrucoes');
+  paths.bundledLibraryDir = resolve('..', 'creative-rules');
   paths.standaloneMcpFile = resolve(
     '..',
     'orchestrator',

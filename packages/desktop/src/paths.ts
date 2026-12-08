@@ -38,7 +38,7 @@ export function resolveDesktopPaths(
   );
   const bundledLibraryDir = firstExisting([
     ...(resourcesPath ? [join(resourcesPath, 'instrucoes')] : []),
-    resolve(packageRoot, '..', '..', 'instrucoes'),
+    resolve(packageRoot, '..', 'creative-rules'),
   ]);
   const standaloneMcpFile = firstExisting([
     ...(resourcesPath

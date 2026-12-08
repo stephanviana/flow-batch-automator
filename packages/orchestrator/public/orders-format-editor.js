@@ -1,12 +1,12 @@
 import { element, field } from './orders-elements.js';
 import {
-  formats,
   ORDER_GROUP_LIMIT,
   cloneModes,
   DEFAULT_CLONE_MODE,
 } from './orders-config.js';
 import { icon, iconButton } from './ui-icons.js';
-export { formats } from './orders-config.js';
+import { formats, formatDefinition } from './orders-formats.js';
+export { formats } from './orders-formats.js';
 
 function modePicker(parent) {
   const picker = element(parent, 'fieldset', '', 'creation-mode');
@@ -17,7 +17,7 @@ function modePicker(parent) {
       'standard',
       'Formatos padrão',
       'Usar formatos padrão',
-      'Escolha entre os formatos de fábrica, POV e vendedora.',
+      'Escolha um formato disponível nas suas instruções locais.',
     ],
     [
       'clone',
@@ -60,8 +60,23 @@ function formatGroup(parent, materials) {
   const format = field(controls, 'Formato', 'select');
   format.parentElement.className = 'select-field';
   icon(format.parentElement, 'down');
-  for (const [value, title] of formats)
-    if (value !== 'clone') element(format, 'option', title).value = value;
+  function refreshFormats() {
+    const previous = format.value;
+    format.replaceChildren();
+    for (const [value, title] of formats)
+      if (value !== 'clone') element(format, 'option', title).value = value;
+    if (previous && !formats.some(([id]) => id === previous)) {
+      const unavailable = element(
+        format,
+        'option',
+        `Formato indisponível (${previous})`,
+      );
+      unavailable.value = previous;
+      unavailable.disabled = true;
+    }
+    if (previous) format.value = previous;
+  }
+  refreshFormats();
   const reference = element(controls, 'div', '', 'clone-reference');
   element(reference, 'strong', 'Vídeo de referência');
   const videoName = element(reference, 'p', '', 'hint');
@@ -117,6 +132,7 @@ function formatGroup(parent, materials) {
     remove,
     row,
     refresh,
+    refreshFormats,
   };
 }
 export function formatsEditor(parent, materials) {
@@ -162,6 +178,9 @@ export function formatsEditor(parent, materials) {
   add.addEventListener('click', addGroup);
   addGroup();
   return {
+    refreshFormats() {
+      choices.forEach((choice) => choice.refreshFormats());
+    },
     read(imported) {
       if (!choices.length)
         throw new Error('Escolha pelo menos um formato para o produto.');
@@ -175,9 +194,17 @@ export function formatsEditor(parent, materials) {
           throw new Error('Importe um único vídeo MP4 para clonar o formato.');
         if (!clone && !choice.format.value)
           throw new Error('Selecione o formato padrão para cada criação.');
+        const definition = formatDefinition(
+          clone ? 'clone' : choice.format.value,
+        );
+        if (!definition)
+          throw new Error(
+            'Este formato não está disponível nas instruções locais. Atualize os formatos e revise sua seleção.',
+          );
         return {
           id: choice.id,
           format: clone ? 'clone' : choice.format.value,
+          ...(!clone ? { imageSources: definition.imageSources } : {}),
           count: Number(choice.count.value),
           ...(clone
             ? { videoReferenceId, cloneMode: choice.cloneMode.value }

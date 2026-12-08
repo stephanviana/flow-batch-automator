@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import {
-  preparationFormatSchema,
+  BUILTIN_FORMAT_IDS,
   type OrderDraft,
   dispatchCommandSchema,
 } from '@flow-batch/protocol';
@@ -53,7 +53,7 @@ async function allFormats(f: Fixture): Promise<OrderDraft> {
   const input = draft(photo.id);
   input.products = [input.products[0]!];
   input.products[0]!.materials.push(clip.id);
-  input.products[0]!.groups = preparationFormatSchema.options.map((format) => ({
+  input.products[0]!.groups = BUILTIN_FORMAT_IDS.map((format) => ({
     id: crypto.randomUUID(),
     format,
     count: 1,
@@ -110,7 +110,7 @@ for (const videoModel of [
     const takes = prepared.preparation!.manifests.flatMap(
       (manifest) => manifest.tasks,
     );
-    assert.equal(takes.length, preparationFormatSchema.options.length * 3);
+    assert.equal(takes.length, BUILTIN_FORMAT_IDS.length * 3);
     for (const take of takes) {
       assert.equal(take.videoModel, videoModel ?? 'abra_i2v_8s');
       assert.equal(take.imageModel, 'GEM_PIX_2');

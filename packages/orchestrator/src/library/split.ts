@@ -1,5 +1,5 @@
 import {
-  preparationFormatSchema,
+  BUILTIN_FORMAT_IDS,
   libraryFilesSchema,
   type LibraryFiles,
 } from '@flow-batch/protocol';
@@ -28,7 +28,7 @@ export function splitFiles(files: LibraryFiles): LibraryFiles {
         common: combine(config.common),
         animation: animationText(files),
         ...Object.fromEntries(
-          preparationFormatSchema.options.map((format) => [
+          BUILTIN_FORMAT_IDS.map((format) => [
             format,
             combine(config.formats[format] ?? []),
           ]),
@@ -38,7 +38,7 @@ export function splitFiles(files: LibraryFiles): LibraryFiles {
   return libraryFilesSchema.parse({
     [BASE_DOCUMENT]: baseDocument(sections),
     ...Object.fromEntries(
-      preparationFormatSchema.options.map((format) => [
+      BUILTIN_FORMAT_IDS.map((format) => [
         `formatos/${format}.md`,
         sections[format] ?? '',
       ]),

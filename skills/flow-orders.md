@@ -49,6 +49,11 @@ Respeite cloneMode: preserve-copy exige transcrição conferida e copy idêntica
 adapt-format cria nova copy conforme a estrutura. Não troque o modo nem o
 modelo de vídeo salvo no pedido. As regras editoriais vêm da biblioteca local.
 
+Os formatos e seus mapas de imagens vêm da captura local do checkout, incluindo
+formatos adicionados pelo usuário. Preserve `imageSources`, preencha somente os
+geradores retornados (`hookImage`, `presenterImage` e/ou `ctaImage`) e não invente
+ID de formato. Os templates capturados definem a animação dos três takes.
+
 Edite os campos criativos vazios de `preparacao.json`, respeitando os IDs,
 formatos e a quantidade exata. Crie prompts próprios e falas conforme o modo salvo; não copie o texto
 de exemplo. O servidor compila a animação com os templates capturados na reserva, divide os

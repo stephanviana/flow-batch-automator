@@ -64,6 +64,7 @@ export function productEditor(parent) {
       title.textContent = `Produto ${index}`;
     },
     dispose: materials.dispose,
+    refreshFormats: formats.refreshFormats,
     async read(api) {
       const selection = await materials.read(api);
       return {

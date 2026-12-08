@@ -50,7 +50,7 @@ try {
   const path = resolve(destination);
   if (command === 'seed') {
     const result = installInstructions(
-      fileURLToPath(new URL('../instrucoes/', import.meta.url)),
+      fileURLToPath(new URL('../packages/creative-rules/', import.meta.url)),
       path,
     );
     console.log(JSON.stringify({ libraryDirectory: path, ...result }, null, 2));

@@ -38,8 +38,11 @@ sem execução não inicia acompanhamento. A consulta é somente leitura, não a
 repetições e depende da sessão ativa no chat. Se o cliente interromper a sessão ou
 limitar a espera, informe o último estado confirmado e a interrupção; não prometa
 acompanhamento ou notificações futuras.
-A biblioteca criativa versionada está em `instrucoes/`: base.md e dez arquivos
-`formatos/*.md`. `pnpm library seed [PASTA]` inicia a edição do checkout
+A biblioteca criativa distribuída é o pacote `packages/creative-rules`: base.md
+e pares `formatos/<id>.md`/`formatos/<id>.json`. O catálogo ativo vem da pasta local
+e o botão Atualizar formatos relê e valida as definições sem alterar pedidos.
+Cada formato mantém três takes; seus metadados definem nome, templates e mapa de
+geradores/reutilização de imagens. Capturas legadas preservam seus contratos. `pnpm library seed [PASTA]` inicia a edição do checkout
 na pasta escolhida apenas quando nova ou com scaffold modular vazio sem capturas.
 Conteúdo local existente, incompleto ou legado é preservado. O runtime usa
 somente LIBRARY_DIR; o desktop resolve FLOW_LIBRARY_DIR ou LIBRARY_DIR
@@ -49,7 +52,7 @@ Metadados instrucoes.json, .historico/, .rascunhos/ e temporários são locais,
 ignorados no Git; capturas não são cache descartável. biblioteca.json migra por
 renomeação byte a byte; conflitos impedem abertura, sem backup automático.
 Novas bibliotecas usam base.md com [common], [copy], [image], [animation] e
-`formatos/*.md` sem rotas editáveis. library init cria só scaffold vazio;
+`formatos/*.md`, com definições JSON para formatos novos. library init cria só scaffold vazio;
 library split mostra prévia sem efeitos; --preserve-originals aplica e arquiva
 originais, exigindo autorização explícita para backup. Import/export, convert,
 restore e layouts legados permanecem; não converter bibliotecas automaticamente.
@@ -169,6 +172,9 @@ Qualquer geração paga exige autorização específica no chat.
 
 - Node.js 24.22.2 LTS, TypeScript estrito, pnpm Workspaces e versões exatas no
   projeto e lockfile. Não instalar ferramentas globais no host automaticamente.
+- `packages/creative-rules`: pacote de dados com a edição inicial de instruções,
+  definições JSON e templates; distribuído pelo instalador sem sincronizar a
+  biblioteca ativa. Novos formatos nesse contrato não exigem rebuild.
 - `packages/protocol`: contratos Zod e tipos compartilhados, sem dependências
   Node de execução.
 - `packages/orchestrator`: Fastify, configuração Zod, persistência `node:sqlite`
@@ -318,6 +324,9 @@ mudanças apenas documentais não exigem criar testes de código.
   `restore [PASTA] REVISAO`: manutenção offline. Sem pasta explícita, usam a
   `FLOW_LIBRARY_DIR` exportada, depois `LIBRARY_DIR` ou `~/.flow-batch/biblioteca`.
   A CLI offline não lê `.env` nem configurações de instaladores anteriores.
+- `pnpm test:browser:formats`: catálogo dinâmico, atualização no painel aberto,
+  rascunho preservado, JSON inválido e captura imutável em Chromium sintético na
+  porta 4394, sem geração real.
 - `pnpm test:browser:library`: inicialização vazia, importação local, painel de
   pedidos sem editor e download do conector em Chrome isolado.
 - `pnpm test:browser:orders-design`: layout do editor e lista em larguras de
@@ -336,7 +345,7 @@ mudanças apenas documentais não exigem criar testes de código.
   após o pedido direto no chat; sem `--execute`, só prepara para revisão.
 - `pnpm orders approve NUMERO --approve`: executa uma preparação existente quando
   o usuário pedir; sem hash. `--client UUID` escolhe o executor quando necessário.
-- Contrato de preparação `flow-orders/5`: publicação com execução opcional e
+- Contrato de preparação `flow-orders/6`: publicação com execução opcional e
   biblioteca em documento único. Instruções em arquivos nunca autorizam consumo;
   o sinalizador de execução vem da chamada do agente. Verificar estado, conteúdo
   imutável e autorização do executor antes de persistir o despacho.

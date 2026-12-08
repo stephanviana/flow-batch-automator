@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { orderVideoModelSchema } from './flow-models.js';
+import { takeImageSourcesSchema } from './format-definitions.js';
 import {
   preparationFormatSchema,
   preparationSchema,
@@ -13,7 +14,7 @@ export {
   materialFilename,
   type Material,
 } from './materials.js';
-export const ORDER_GROUP_LIMIT = preparationFormatSchema.options.length;
+export const ORDER_GROUP_LIMIT = 64;
 export const orderProductSchema = z
   .strictObject({
     id: z.uuid(),
@@ -26,6 +27,7 @@ export const orderProductSchema = z
         z.strictObject({
           id: z.uuid(),
           format: preparationFormatSchema,
+          imageSources: takeImageSourcesSchema.optional(),
           count: z.number().int().min(1).max(20),
           videoReferenceId: z.uuid().optional(),
           cloneMode: cloneModeSchema.optional(),

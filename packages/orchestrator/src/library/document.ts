@@ -1,7 +1,4 @@
-import {
-  preparationFormatSchema,
-  type LibraryFiles,
-} from '@flow-batch/protocol';
+import { BUILTIN_FORMAT_IDS, type LibraryFiles } from '@flow-batch/protocol';
 import { HttpError } from '../security/errors.js';
 
 export const LIBRARY_DOCUMENT = 'biblioteca.md';
@@ -11,10 +8,7 @@ const labels: Record<string, string> = {
   copy: 'Copy',
   image: 'Imagem',
   ...Object.fromEntries(
-    preparationFormatSchema.options.map((format) => [
-      format,
-      `Formato ${format}`,
-    ]),
+    BUILTIN_FORMAT_IDS.map((format) => [format, `Formato ${format}`]),
   ),
   animation: 'Templates de animação',
 };
@@ -111,7 +105,7 @@ export function documentFiles(text: string): LibraryFiles {
       .filter((key) => sections[key]?.trim())
       .map((key) => `instrucoes/${key}.md`),
     formats: Object.fromEntries(
-      preparationFormatSchema.options.map((format) => [
+      BUILTIN_FORMAT_IDS.map((format) => [
         format,
         sections[format]?.trim() ? [`instrucoes/${format}.md`] : [],
       ]),

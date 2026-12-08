@@ -35,6 +35,7 @@
     "test:browser:desktop": "node scripts/validate-browser-desktop.mjs",
     "library": "node scripts/library.mjs",
     "test:browser:library": "PLAYWRIGHT_BROWSERS_PATH=.cache/browsers node scripts/validate-browser-library.mjs",
+    "test:browser:formats": "PLAYWRIGHT_BROWSERS_PATH=.cache/browsers node scripts/validate-browser-formats.mjs",
     "mcp:install": "node packages/orchestrator/dist/public/flow-batch-mcp.mjs --install",
     "desktop:dev": "pnpm --filter @flow-batch/desktop dev",
     "desktop:dev:win": "pnpm --filter @flow-batch/desktop dev:win",

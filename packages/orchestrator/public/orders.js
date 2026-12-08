@@ -4,6 +4,7 @@ import { element, productEditor } from './orders-editor.js';
 import { renderOrder } from './orders-cards.js';
 import { icon } from './ui-icons.js';
 import { videoModels, DEFAULT_ORDER_VIDEO_MODEL } from './orders-config.js';
+import { reloadFormats } from './orders-formats.js';
 for (const node of document.querySelectorAll('[data-icon]'))
   icon(node, node.dataset.icon);
 const status = document.querySelector('#status'),
@@ -124,4 +125,16 @@ clearOrdersButton.addEventListener('click', () => {
     }
   });
 });
+async function refreshFormats() {
+  const count = await reloadFormats(api);
+  products.forEach((product) => product.refreshFormats());
+  return count;
+}
+document.querySelector('#refresh-formats').addEventListener('click', () => {
+  void action(async () => {
+    const count = await refreshFormats();
+    status.textContent = `${count} formato(s) disponíveis nas instruções locais.`;
+  });
+});
+void refreshFormats().catch((error) => report(error, 'formats'));
 refreshOrders();

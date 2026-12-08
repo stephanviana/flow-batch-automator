@@ -7,6 +7,7 @@ import {
   materialFilename,
   DEFAULT_CLONE_MODE,
   type CloneMode,
+  type ResolvedFormatDefinition,
 } from '@flow-batch/protocol';
 import type { PreparedOrder, ProductionOrder } from './repository.js';
 import { HttpError } from '../security/errors.js';
@@ -72,6 +73,7 @@ async function compileProduct(
   product: ProductionOrder['products'][number],
   variations: Preparation['variations'],
   templates: string,
+  formats: ResolvedFormatDefinition[],
 ): Promise<ImportManifest[]> {
   const reference = materialFilename(
     order.materials.find((material) => material.id === product.referenceId)!,
@@ -97,6 +99,7 @@ async function compileProduct(
         variations: entries,
       },
       templates,
+      formats,
     );
   }
   for (const variation of variations) {
@@ -122,6 +125,7 @@ export async function prepareOrder(
   order: ProductionOrder,
   input: OrderPublication,
   templates: string,
+  formats: ResolvedFormatDefinition[] = [],
 ): Promise<PreparedOrder> {
   if (
     input.products.length !== order.products.length ||
@@ -165,7 +169,7 @@ export async function prepareOrder(
     );
     verifyClonedTranscripts(sorted);
     manifests.push(
-      ...(await compileProduct(order, product, sorted, templates)),
+      ...(await compileProduct(order, product, sorted, templates, formats)),
     );
   }
   return { products: input.products, manifests };

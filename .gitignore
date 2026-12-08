@@ -12,8 +12,8 @@ data/
 *.sqlite-shm
 
 # Estado local da biblioteca criativa versionada.
-/instrucoes/instrucoes.json
-/instrucoes/biblioteca.json
-/instrucoes/.historico/
-/instrucoes/.rascunhos/
-/instrucoes/**/.flow-*
+/packages/creative-rules/instrucoes.json
+/packages/creative-rules/biblioteca.json
+/packages/creative-rules/.historico/
+/packages/creative-rules/.rascunhos/
+/packages/creative-rules/**/.flow-*

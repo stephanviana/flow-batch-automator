@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "id": "pov",
+  "name": "POV + Vendedora",
+  "images": {
+    "hook": "hook",
+    "body": "body",
+    "cta": "body"
+  },
+  "templates": {
+    "hook": {
+      "file": "base.md",
+      "heading": "POV"
+    },
+    "body": {
+      "file": "base.md",
+      "heading": "Vendedora"
+    },
+    "cta": {
+      "file": "base.md",
+      "heading": "Vendedora"
+    }
+  }
+}

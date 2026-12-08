@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import {
+  formatIdSchema,
+  takeImageSourcesSchema,
+} from './format-definitions.js';
+import {
   imageSelectionSchema,
   flowVideoModelSchema,
   LEGACY_ORDER_VIDEO_MODEL,
@@ -18,31 +22,9 @@ const nonblankText = z
   .min(1)
   .max(4096)
   .refine((value) => value.trim().length > 0);
-export const preparationFormatSchema = z.enum([
-  'factory',
-  'factory-group',
-  'factory-truck',
-  'factory-inclined',
-  'factory-trio',
-  'factory-cascade',
-  'pov',
-  'full-pov',
-  'seller',
-  'clone',
-]);
+export { builtinFormatLabels as preparationFormatLabels } from './format-definitions.js';
+export const preparationFormatSchema = formatIdSchema;
 export type PreparationFormat = z.infer<typeof preparationFormatSchema>;
-export const preparationFormatLabels: Record<PreparationFormat, string> = {
-  factory: 'Fábrica Padrão',
-  'factory-group': 'Fábrica Grupo',
-  'factory-truck': 'Fábrica + Caminhão',
-  'factory-inclined': 'Fábrica Esteira Inclinada',
-  'factory-trio': 'Fábrica Trio + Esteira',
-  'factory-cascade': 'Fábrica Cascata',
-  pov: 'POV + Vendedora',
-  'full-pov': 'Full POV',
-  seller: 'Full Vendedora',
-  clone: 'Clonar formato de vídeo',
-};
 export const cloneModeSchema = z.enum(['adapt-format', 'preserve-copy']);
 export type CloneMode = z.infer<typeof cloneModeSchema>;
 export const DEFAULT_CLONE_MODE: CloneMode = 'adapt-format';
@@ -93,6 +75,8 @@ export const preparationSchema = z
             format: preparationFormatSchema,
             hookImage: creativeImageSchema.optional(),
             presenterImage: creativeImageSchema.optional(),
+            ctaImage: creativeImageSchema.optional(),
+            imageSources: takeImageSourcesSchema.optional(),
             cloneVideo: cloneVideoSchema.optional(),
             copy: takeCopySchema,
           })

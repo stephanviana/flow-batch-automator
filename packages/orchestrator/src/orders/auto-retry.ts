@@ -39,9 +39,11 @@ export function autoRetrySummary(
                 group.count *
                   (group.format === 'clone'
                     ? 3
-                    : usesSingleImage(group.format)
-                      ? 1
-                      : 2),
+                    : group.imageSources
+                      ? new Set(Object.values(group.imageSources)).size
+                      : usesSingleImage(group.format)
+                        ? 1
+                        : 2),
               0,
             ),
           0,
