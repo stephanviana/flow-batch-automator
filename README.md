@@ -304,6 +304,10 @@ em `~/.flow-batch/flow-browser/chrome-profile`. Enquanto essa janela estiver
 aberta, `flow:status` informa `manual-login`, sem consultar a conta, e o controle
 fica bloqueado. Conclua o login e feche essa janela; `flow:connect` reabre o mesmo
 perfil e conecta a automação. O estado e os arquivos do perfil são preservados.
+No Windows, se a consulta do PID salvo retornar `EPERM`, o aplicativo confirma
+sua existência na lista de processos antes de considerar o login ainda aberto.
+Um registro antigo de processo encerrado permite abrir o login novamente, sem
+apagar o perfil ou a sessão salva.
 
 Se aparecer “This browser or app may not be secure”, o Google recusou esse
 contexto de autenticação. A [orientação do Google](https://support.google.com/accounts/answer/7675428?co=GENIE.Platform%3DDesktop&hl=pt-BR)

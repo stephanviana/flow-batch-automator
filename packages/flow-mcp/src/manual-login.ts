@@ -6,20 +6,12 @@ import { z } from 'zod';
 import { chromeExecutable, type BrowserConfig } from './config.js';
 import { FlowBrowserError, type BrowserStatus } from './contracts.js';
 import { withLaunchLock } from './launch-lock.js';
+import { isLoginProcessRunning } from './manual-login-process.js';
 
 const processSchema = z.strictObject({
   pid: z.number().int().positive(),
   profile: z.string(),
 });
-
-function running(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM';
-  }
-}
 
 export function manualLoginStatus(): BrowserStatus {
   return {
@@ -49,15 +41,19 @@ export class ManualLogin {
         'Não foi possível consultar a janela de login manual.',
       );
     }
+    let stored: z.infer<typeof processSchema>;
     try {
-      const stored = processSchema.parse(JSON.parse(content));
-      return stored.profile === this.config.profile && running(stored.pid);
+      stored = processSchema.parse(JSON.parse(content));
     } catch {
       throw new FlowBrowserError(
         'login_state_invalid',
         'O estado local da janela de login é inválido.',
       );
     }
+    return (
+      stored.profile === this.config.profile &&
+      (await isLoginProcessRunning(stored.pid))
+    );
   }
 
   async open(): Promise<void> {
