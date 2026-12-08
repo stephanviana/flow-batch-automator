@@ -152,6 +152,26 @@ async function uploadReference(
   return flowIdSchema.parse(upload.mediaId);
 }
 
+export function resolveImagePromptText(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('{')) return raw;
+  try {
+    const parsed: unknown = JSON.parse(trimmed);
+    if (
+      parsed !== null &&
+      typeof parsed === 'object' &&
+      !Array.isArray(parsed) &&
+      'prompt' in parsed &&
+      typeof parsed.prompt === 'string' &&
+      parsed.prompt.trim().length > 0
+    )
+      return parsed.prompt;
+  } catch {
+    // Plain non-JSON image prompts pass through unchanged.
+  }
+  return raw;
+}
+
 async function generateFrame({
   page,
   command,
@@ -159,7 +179,7 @@ async function generateFrame({
   submitted,
   checkpoint,
 }: FrameContext): Promise<RpcImage> {
-  await exactPrompt(page, command.original.imagePrompt);
+  await exactPrompt(page, resolveImagePromptText(command.original.imagePrompt));
   const image = await observeAction(
     page,
     { rpcId: 'ogiZ0b', projectId: command.flow.projectId },

@@ -653,3 +653,29 @@ test('asset picker matches ASB thumbnails across flow.google.com and lh3.googleu
     JSON.stringify(events),
   );
 });
+
+test('UI generator unwraps positive prompt from serialized JSON image prompts', async (t) => {
+  const f = await fixture(t);
+  const input = command();
+  input.original.imagePrompt = JSON.stringify({
+    prompt: 'Positive Nano Banana prompt only.',
+    negative_prompt: 'extra hook, shoes, concrete floor',
+    aspect_ratio: '9:16',
+  });
+  await preserve(f.home, input);
+  const events: (QueueCheckpoint | QueueProgress)[] = [];
+  await f.executor.run(input, new AbortController().signal, (event) =>
+    events.push(event),
+  );
+  const result = events.at(-1);
+  assert.ok(
+    result?.type === 'queue-progress' && result.state === 'completed',
+    JSON.stringify(events),
+  );
+  assert.deepEqual(
+    await f.page.evaluate(
+      () => (globalThis as typeof globalThis & { prompts: string[] }).prompts,
+    ),
+    ['Positive Nano Banana prompt only.', input.original.videoPrompt],
+  );
+});

@@ -13,6 +13,7 @@ import {
 } from '../src/executor/response.js';
 import { ExecutionError } from '../src/executor/errors.js';
 import { BrowserTakeExecutor } from '../src/executor/take.js';
+import { resolveImagePromptText } from '../src/executor/image.js';
 import { reserveBrowser } from '../src/browser-lease.js';
 import { flowExecuteSchema } from '@flow-batch/protocol';
 import type { ProfileBrowser } from '../src/browser.js';
@@ -253,4 +254,28 @@ test('invalid Flow payload summary excludes tokens and prompts while preserving 
   assert.match(summary, /dims=2/);
   assert.match(summary, /urls=lh3\.googleusercontent\.com\/asb\?q/);
   assert.doesNotMatch(summary, /SECRET_TOKEN|token=secret|secret prompt text/);
+});
+
+test('resolveImagePromptText extracts positive prompt from serialized JSON and preserves plain text', () => {
+  assert.equal(
+    resolveImagePromptText(
+      JSON.stringify({
+        prompt: 'Photograph the exact compact umbrella pair on the counter.',
+        negative_prompt: 'extra hook, shoes, concrete floor',
+        aspect_ratio: '9:16',
+      }),
+    ),
+    'Photograph the exact compact umbrella pair on the counter.',
+  );
+  assert.equal(
+    resolveImagePromptText('Imagem preparada sem alteração.'),
+    'Imagem preparada sem alteração.',
+  );
+  assert.equal(resolveImagePromptText('{not json'), '{not json');
+  assert.equal(
+    resolveImagePromptText(
+      JSON.stringify({ prompt: '   ', aspect_ratio: '9:16' }),
+    ),
+    JSON.stringify({ prompt: '   ', aspect_ratio: '9:16' }),
+  );
 });
