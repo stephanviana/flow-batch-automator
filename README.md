@@ -155,6 +155,11 @@ O comando gera, em `packages/desktop/release/`, o instalador
 `win-unpacked/` com `Flow Batch.exe`. A geração não instala nem inicia o app.
 O instalador preserva os dados locais na desinstalação.
 
+O empacotamento fixa `toolsets.nsis: "1.2.1"` (NSIS 3.12), disponível no
+[electron-builder adotado](https://www.electron.build/v26/docs/api/app-builder-lib.interface.toolsetconfig/).
+O runtime do instalador fica no cache do projeto, sem instalar NSIS globalmente.
+O instalador completo usa payload ZIP, sem pacotes diferenciais.
+
 O instalador é gerado no Windows nativo ou no WSL com interoperabilidade Windows.
 No WSL, o comando usa o runtime Node do próprio aplicativo Windows recém-empacotado
 para concluir o instalador, sem instalar ferramentas globais. As dependências do

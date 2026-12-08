@@ -298,6 +298,9 @@ mudanças apenas documentais não exigem criar testes de código.
   `packages/desktop/release/win-unpacked/` (`Flow Batch.exe`), o arquivo `.zip` e
   o instalador NSIS `Flow-Batch-Setup-0.2.0.exe`, com o usuário atual selecionado
   por padrão, sem apagar dados locais na desinstalação. Gerar o instalador não o executa.
+  O empacotamento fixa `toolsets.nsis: "1.2.1"` (NSIS 3.12) no cache do projeto;
+  não substituir pelo runtime legado nem alterar proteções globais do Windows.
+  O instalador completo usa `useZip: true` e `differentialPackage: false`.
 - `pnpm mcp`: conector MCP stdio; o arquivo independente é servido em
   `/agent/flow-batch-mcp.mjs`, sem editor ou página de biblioteca.
 - `pnpm flow:login`: abre o Chrome dedicado para login manual.

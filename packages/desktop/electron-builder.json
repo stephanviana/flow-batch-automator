@@ -3,6 +3,9 @@
   "appId": "com.flowbatch.automator",
   "productName": "Flow Batch",
   "electronVersion": "45.4.1",
+  "toolsets": {
+    "nsis": "1.2.1"
+  },
   "asar": false,
   "directories": {
     "app": ".cache/win-stage",
@@ -31,6 +34,8 @@
     "signExecutable": false
   },
   "nsis": {
+    "differentialPackage": false,
+    "useZip": true,
     "artifactName": "Flow-Batch-Setup-${version}.${ext}",
     "oneClick": false,
     "perMachine": false,

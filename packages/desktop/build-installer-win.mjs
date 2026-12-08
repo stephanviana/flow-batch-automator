@@ -58,7 +58,28 @@ function buildProgram(builderPackage, appDirectory, projectDirectory) {
     publish: 'never',
   });
   return `const builder = require(${JSON.stringify(builderPackage)});
-builder.build({ ...${options}, targets: builder.Platform.WINDOWS.createTarget('nsis') })
+const path = require('node:path');
+const fs = require('node:fs');
+async function compile() {
+  const project = ${JSON.stringify(projectDirectory)};
+  const config = JSON.parse(fs.readFileSync(path.join(project, 'electron-builder.json'), 'utf8'));
+  const library = path.dirname(require.resolve('app-builder-lib/package.json', { paths: [${JSON.stringify(builderPackage)}] }));
+  const { getMakeNsisPath } = require(path.join(library, 'out', 'toolsets', 'windows.js'));
+  const compiler = await getMakeNsisPath(config.toolsets?.nsis, config.nsis?.customNsisBinary);
+  if (compiler.path.endsWith('.cmd')) {
+    const bundle = path.dirname(compiler.path);
+    const runtime = path.join(project, '.cache', 'native-nsis', String(config.toolsets.nsis));
+    const marker = path.join(runtime, '.ready');
+    if (!fs.existsSync(marker)) {
+      fs.cpSync(path.join(bundle, 'windows'), runtime, { recursive: true });
+      fs.copyFileSync(path.join(bundle, 'elevate.exe'), path.join(runtime, 'elevate.exe'));
+      fs.writeFileSync(marker, config.toolsets.nsis);
+    }
+    process.env.ELECTRON_BUILDER_NSIS_DIR = runtime;
+  }
+  await builder.build({ ...${options}, targets: builder.Platform.WINDOWS.createTarget('nsis') });
+}
+compile()
   .catch((error) => { console.error(error); process.exitCode = 1; });`;
 }
 
