@@ -9,16 +9,16 @@
   },
   "templates": {
     "hook": {
-      "file": "base.md",
-      "heading": "Fábrica Trio"
+      "file": "formatos/factory-trio.md",
+      "heading": "Gancho Fábrica Trio"
     },
     "body": {
-      "file": "base.md",
-      "heading": "Vendedora"
+      "file": "formatos/factory-trio.md",
+      "heading": "Body Fábrica Trio"
     },
     "cta": {
-      "file": "base.md",
-      "heading": "Vendedora"
+      "file": "formatos/factory-trio.md",
+      "heading": "CTA Fábrica Trio"
     }
   }
 }

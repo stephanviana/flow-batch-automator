@@ -2,119 +2,143 @@
 
 ## Objetivo e aplicação
 
-Criar um gancho de alto impacto visual com enquadramento fechado em um trio
-frontal segurando o produto logo atrás de uma esteira horizontal em primeiro
-plano e à frente de um caminhão baú aberto e iluminado, seguido pela transição
-de uma das vendedoras do trio para um balcão preto reto em stand escuro com LED
-ciano e magenta no Body e no CTA. Este documento rege `factory-trio`.
+Replicar com precisão o visual limpo de alto impacto do formato viral: no Gancho,
+um trio frontal próximo atrás de uma única esteira horizontal cheia de unidades
+em galpão bem iluminado com luz branca nítida, racks industriais amarelos/azuis e
+caminhão baú aberto lotado atrás; no Body e no CTA, transição para uma das
+vendedoras em plano médio-fechado bem próximo atrás de um balcão preto baixo e
+reto em stand comercial escuro minimalista com iluminação neutra de estúdio e
+filetes finos de LED azul-ciano nas prateleiras atrás. Este documento rege
+`factory-trio` e fornece os três templates específicos vinculados em
+`formatos/factory-trio.json`.
 
 ## Imagens, fala e animação
 
-Prepare `hookImage` com o trio próximo atrás da esteira horizontal e à frente do
-caminhão baú aberto lotado de unidades expostas, e `presenterImage` com uma das
-vendedoras do trio em stand comercial escuro com prateleiras iluminadas e LED
-ciano/magenta atrás de balcão preto reto paralelo à câmera. O CTA reutiliza
-diretamente `presenterImage`.
+Prepare duas imagens por variação no objeto `prompt`/`negative_prompt` seguindo
+o guia do Nano Banana (`[Reference images] + [Relationship instruction] +
+[New scenario]`), mantendo formulação exclusivamente positiva no campo `prompt`:
 
-Use o template `Fábrica Trio` no Gancho (esteira avançando em primeiro plano e
-todos os três apresentadores articulando a fala juntos com sincronia labial) e o
-template `Vendedora` no Body e CTA, preservando a identidade, o estilo de roupa
-e a voz da apresentadora escolhida.
+- `hookImage`: trio bem próximo da cintura para cima diretamente atrás da
+  esteira horizontal na base do quadro e diante do caminhão baú aberto lotado.
+- `presenterImage`: uma das vendedoras do trio em plano médio-fechado próximo no
+  stand escuro minimalista atrás do balcão preto reto paralelo à lente.
+
+O CTA reutiliza diretamente `presenterImage`. Use os templates
+`Gancho Fábrica Trio`, `Body Fábrica Trio` e `CTA Fábrica Trio` definidos abaixo.
 
 ## Composição e estilo visual do gancho
 
-- **Enquadramento fechado e câmera baixa/frontal (9:16):** plano médio fechado
-  da cintura/quadril para cima. A borda inferior do quadro corta diretamente na
-  estrutura metálica da esteira de roletes — **não mostrar pernas abaixo do
-  quadril, sapatos nem piso sob ou à frente da esteira**. O topo do caminhão e a
-  estrutura iluminada do galpão preenchem o quarto superior do quadro, **sem
-  parede branca vazia nem teto claro sobrando acima do caminhão**.
-- **Primeiro plano inferior (22%–28% da altura):** esteira horizontal de roletes
-  metálica bem próxima à câmera cruzando a base do quadro, levando uma sequência
-  contínua de **unidades físicas expostas do produto** (`PRODUCT UNITS`) em
-  destaque, com alças, cabos ou acessórios acomodados rentes ao corpo de cada
-  peça e contorno externo limpo sobre os roletes; caixas de envio fechadas
-  entram no máximo de forma discreta em uma das extremidades, sem dominar a
-  linha nem esconder os produtos.
-- **Plano intermediário (trio apertado e expressivo):** trio compacto e bem
-  próximo de 3 jovens adultos (por exemplo, duas mulheres ladeando um homem ao
-  centro, ou maioria feminina), ombro a ombro quase se tocando, preenchendo a
-  largura central do quadro com rostos grandes, sorrisos abertos e energia alta.
-  Cada integrante segura o `PRODUCT UNIT` completo na altura do tronco com
-  postura natural e levemente inclinada para a câmera (sem postura rígida de
-  sentido).
-  - **Uniforme:** aplique o padrão coletivo único da base, em cor viva e
-    chamativa e peça única sem sobreposições (polo ou camiseta funcional de cor
-    intensa que contraste com o produto e harmonize com a luz ciano/magenta,
-    combinada com calça escura), sem crachás, sem cordões/lanyards, sem
-    aventais/coletes e sem logos de plataformas.
-- **Plano de fundo (caminhão exposto + profundidade de racks):** imediatamente
-  atrás do trio, a traseira totalmente aberta de um caminhão baú estacionado na
-  doca com interior iluminado em LED rosa/magenta e luz branca, lotado do piso
-  ao teto com **fileiras visíveis de unidades expostas do produto** (não usar
-  pilhas de caixas fechadas ocultando a carga). As laterais do galpão atrás do
-  trio são preenchidas por estantes/racks industriais altos com estoque e
-  profundidade real, com eventuais trabalhadores apenas muito distantes e
-  desfocados ao fundo — **não colocar trabalhadores parados ou cortados nas
-  bordas laterais esquerda e direita**.
-- **Iluminação e contraste alto:** ambiente industrial rico com contraste forte
-  (sem paredes brancas lisas lavadas nem luz diurna chapada), banhado por
-  **acentos fortes e marcantes de LED/néon em ciano elétrico e magenta/rosa**
-  nas colunas, treliças do teto e em uma faixa/pórtico arquitetural escuro com
-  contorno luminoso logo acima da abertura do caminhão (sem letreiros de
-  plataforma, ícones de carrinho ou setas).
+- **Enquadramento fechado e altura da câmera (9:16):** plano médio fechado frontal
+  com lente de 40–50 mm bem próxima à frente da esteira. A metade superior da
+  esteira única horizontal (roletes metálicos largos, laterais de aço e fila de
+  `PRODUCT UNITS` grandes apoiados de pé, mais eventuais caixas marrons fechadas
+  no canto) preenche **toda a faixa inferior de 28% a 32% até a borda inferior
+  absoluta do quadro** — não deixe vãos livres abaixo dos roletes, pés de mesa,
+  joelhos, calças abaixo do quadril, sapatos ou piso aparecendo sob a esteira,
+  nem crie segunda esteira perpendicular vindo em direção à lente.
+- **Topo preenchido sem folga:** a moldura superior escura limpa da traseira do
+  caminhão aberto e a estrutura metálica próxima alcançam os **8%–12% superiores
+  do quadro**, preenchendo o fundo por trás das cabeças do trio sem teto claro
+  vazio sobrando acima do caminhão.
+- **Trio apertado, próximo e uniforme vivo:** três jovens adultos (por exemplo,
+  duas mulheres ladeando um homem ao centro, ou maioria feminina) bem próximos,
+  ombro a ombro logo atrás da borda superior da esteira, preenchendo o terço
+  central com rostos grandes e postura relaxada e comunicativa. Cada integrante
+  segura um `PRODUCT UNIT` completo e rígido na altura do peito, com dedos fora
+  das extremidades e estampas intactas. Todos vestem o mesmo uniforme funcional de
+  **peça única e cor viva sólida** (polo ou camiseta funcional vibrante em cor
+  que contraste com o produto), peito limpo sem crachás, sem cordões/lanyards e
+  sem aventais ou coletes.
+- **Iluminação natural de galpão e caminhão aberto:** galpão industrial amplo em
+  **luz branca natural/diurna clara e nítida** (sem iluminação roxa, pink ou
+  néon ciano/magenta brilhando no teto ou em volta do caminhão). As laterais
+  trazem racks industriais reais em **amarelo e azul** carregados de caixas; a
+  traseira do caminhão tem uma faixa horizontal preta fosca limpa na borda
+  superior e interior claro e bem iluminado repleto de fileiras organizadas do
+  mesmo `PRODUCT UNIT` exposto do piso ao teto do baú.
 
 ## Apresentação e estilo visual do Body e CTA
 
-- **Enquadramento frontal simétrico e fechado:** plano médio-fechado reto e
-  simétrico (`straight-on frontal medium close-up`), da altura dos cotovelos/peito
-  para cima, mantendo rosto e tronco grandes no quadro (sem câmera distante e
-  sem ângulo diagonal).
-- **Continuidade do avatar:** escolha uma das mulheres do trio do gancho e
-  mantenha exatamente o mesmo rosto, cabelo, tom de pele e o mesmo estilo de
-  polo/camiseta funcional vibrante da equipe (sem crachás nem lanyards).
-- **Stand escuro de alto contraste (LED ciano/magenta):** a vendedora aparece
-  sozinha em um **stand comercial de fundo escuro/grafite** (sem janelas com luz
-  do dia, sem portas de vidro claras e sem paredes bege/creme). Atrás dela,
-  prateleiras escuras iluminadas com **tubos e bordas verticais marcantes de LED
-  em ciano elétrico e magenta/rosa** (e uma barra escura superior iluminada sem
-  nomes de plataforma nem ícones de carrinho em néon) exibem **exclusivamente
-  unidades idênticas do mesmo `PRODUCT UNIT` da referência** — nunca inventar
-  modelos diferentes ou variações paralelas do produto nas prateleiras.
-- **Balcão e produto:** **balcão preto fosco horizontal paralelo à lente**
-  ocupando a faixa inferior do quadro. Uma única unidade completa (`PRODUCT UNIT`)
-  repousa centralizada diretamente sobre o balcão à frente dela, em escala real,
-  com todas as extremidades, pontas, cabos, alças e contornos externos 100%
-  visíveis e desobstruídos (alças ou cabos acomodados rentes ao produto). No
-  frame inicial e no Body, suas mãos ficam ao lado do produto ou tocam
-  levemente apenas uma superfície frontal aberta — sem cobrir pontas ou
-  extremidades; no CTA, mantém exatamente o mesmo frame de `presenterImage` e
-  reforça o convite olhando para a câmera.
+- **Plano médio-fechado próximo (`medium close-up`, 50 mm):** câmera frontal reta
+  e simétrica bem próxima da vendedora, enquadrando do topo da cabeça (próximo
+  aos 12% superiores) até a altura do peito/cotovelos, com ombros largos no
+  quadro (evitar plano aberto ou ângulo diagonal).
+- **Continuidade:** mantenha exatamente a mesma apresentadora do trio do gancho
+  (rosto, cabelo, tom de pele e mesma polo vibrante de peça única sem crachás ou
+  lanyards).
+- **Balcão preto baixo e produto grande:** balcão preto fosco horizontal reto e
+  paralelo à lente ocupando apenas os **15%–18% inferiores** do quadro, com os
+  antebraços dela repousando rentes à borda do balcão. Uma única unidade completa
+  (`PRODUCT UNIT`) grande, nítida e em escala real repousa centralizada sobre o
+  balcão bem à frente do tronco, com todos os cantos, pontas, tampas, cabos ou
+  dobras 100% visíveis e livres de cobertura pelas mãos.
+- **Stand comercial escuro limpo e iluminação neutra:** fundo em estante/painel
+  comercial **preto/grafite fosco** com nichos ordenados exibindo
+  **exclusivamente réplicas idênticas do mesmo `PRODUCT UNIT`** (sem variações
+  genéricas e sem selos gráficos promocionais flutuando nos objetos). Iluminação
+  **frontal de estúdio em luz branca neutra suave** sobre rosto, uniforme e
+  produto para preservar cores reais, combinada apenas com **filetes verticais
+  finos e discretos de LED azul-ciano claro ou branco frio nas divisórias das
+  prateleiras** — sem tubos grossos pink/magenta, sem banho colorido néon no
+  rosto ou no balcão e sem placas ou logos digitais.
 
-## Movimento, revisão e exclusões
+## Gancho Fábrica Trio — tomada única do trio na esteira
 
-No gancho, a esteira horizontal avança continuamente enquanto todos os três
-apresentadores articulam a fala em coro com sincronia labial visível em todos os
-rostos, mantendo seus produtos segurados sem soltá-los nem deformá-los. No Body
-e CTA, use apenas gestos sutis sobre o balcão fixo.
+```text
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 single-camera live-action smartphone shot recorded as one unbroken real-time take from the initial waist-up image, keeping the exact tight crop, locked tripod framing, and constant perspective throughout.
 
-Confira no gancho: corte fechado na esteira sem mostrar pés/piso, esteira com
-unidades expostas do produto, trio bem próximo sem postura rígida, carga exposta
-iluminada dentro do caminhão (sem caixotes escondendo tudo), racks industriais
-nas laterais sem trabalhadores cortados nas bordas e iluminação ciano/magenta de
-alto contraste. Confira no Body/CTA: câmera frontal reta, balcão preto paralelo,
-stand escuro com LED ciano/magenta e somente o produto correto nas prateleiras.
+Subject & Action: All three presenters in the foreground trio maintain lively eye contact with the camera and actively speak every syllable together in synchronized chorus lip-sync with warm smiles, natural nods, and small relaxed upper-body reactions while keeping their held complete product units rigid and steady at chest level with unobstructed edges. Simultaneously, the single horizontal foreground conveyor moves steadily from left to right, translating its upright complete product units smoothly as rigid solid objects without tilting, unfolding, or changing silhouette. Keep the open truck cargo and yellow-and-blue warehouse racks completely stationary.
 
-Exclua das imagens e vídeos: plano aberto mostrando sapatos ou piso sob a
-esteira, teto ou parede branca lisa vazia, janela com luz natural ou loja clara
-bege, balcão em diagonal, produtos inventados nas prateleiras, caixas fechadas
-dominando a esteira ou o caminhão, trabalhadores simétricos cortados nas bordas
-laterais, postura militar rígida, crachás/lanyards, aventais/coletes, letreiros
-de plataformas, ícones de carrinho em néon, setas vermelhas, linhas de
-velocidade, mais de 3 pessoas em primeiro plano e anatomia incorreta.
+Context & Style: Preserve the exact presenters, vibrant single-layer functional polos, bright white daylight warehouse illumination, dark truck header, loaded open truck cargo, single edge-to-edge conveyor, and printed surface details from the reference frame as the entire physical world. Every visible product stays rigid with intact flat surface prints and constant shape from start to finish. Raw, real-world smartphone video with clean corners and completely open margins.
 
-## Regras compartilhadas
+Soundstage:
+Dialogue: All three presenters start promptly and speak every word together in energetic, crisp unison in Brazilian Portuguese, "{{fala}}"
+Ambient noise: Quiet natural warehouse room acoustics and soft mechanical conveyor roll captured cleanly on the smartphone microphone, keeping spoken dialogue purely auditory with empty air in front of the scene and clear uncluttered frame borders. Speak cleanly at a natural pace and finish with a brief pause without rushing, repeating, or altering words.
 
-Aplique `base.md`, seções `[copy]`, `[image]` e `[animation]`, para copy padrão,
-fidelidade do produto, PRODUCT UNIT completo, escala, apoio, roupas, fala e
-exclusões gráficas.
+Visual exclusions: pure uninterrupted single-camera smartphone footage preserving the exact rigid product geometry, surface prints, and physical people of the reference frame from edge to edge, keeping the corners, lower border, and foreground completely empty and open.
+```
+
+## Body Fábrica Trio — tomada única no balcão escuro
+
+```text
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 single-camera live-action UGC close-up smartphone shot recorded as one unbroken real-time take from the initial chest-up reference image, keeping steady eye-level framing and exact perspective throughout.
+
+Subject & Action: The lone presenter maintains relaxed direct eye contact with the camera lens and speaks naturally while keeping her posture centered behind the narrow matte-black counter. She pairs her explanation with brief, understated conversational hand gestures at mid-chest height beside the product, occasionally touching an open front surface gently while keeping all product corners, folds, handles, tips, and surface labels completely open, flat, rigid, and locked stationary on the fixed counter.
+
+Context & Style: Preserve the exact presenter, vibrant single-layer polo, bright neutral front key lighting, matte-black lower counter, dark charcoal shelf display stocked with identical units, thin subtle cool cyan vertical shelf accents, and physical product surfaces from the reference frame as the complete physical world. True-to-life skin, fabric, and material textures stay consistent in raw real-world smartphone video.
+
+Soundstage:
+Dialogue: The presenter speaks clearly and naturally in Brazilian Portuguese with accurate lip-sync, saying, "{{fala}}"
+Ambient noise: Quiet natural indoor room tone captured cleanly on the smartphone microphone, keeping the entire shot purely live camera audio with empty foreground air and clean open edges. Begin promptly at a steady conversational rhythm and end with a brief natural pause without altering words.
+
+Visual exclusions: pure uninterrupted single-camera smartphone footage preserving the exact rigid product geometry, static surface prints, and physical setting of the reference frame from edge to edge, keeping all corners, sides, and the lower counter border completely empty and open.
+```
+
+## CTA Fábrica Trio — tomada única direta para a câmera
+
+```text
+Cinematography: Continuous {{duracao_segundos}}-second vertical 9:16 single-camera live-action UGC close-up smartphone shot recorded as one unbroken real-time take from the initial chest-up reference image, keeping steady eye-level framing and exact perspective throughout.
+
+Subject & Action: The lone presenter maintains continuous direct eye contact straight into the camera lens with a warm, confident smile and natural expressive nod while keeping the product resting stationary and rigid on the matte-black counter. Her hands rest calmly near her waist on the counter or make one small relaxed open-palm conversational gesture beside the product at chest level, keeping every finger away from the bottom edge of the frame and keeping the product silhouette and printed surfaces completely unchanged.
+
+Context & Style: Preserve the exact presenter, vibrant single-layer polo, bright neutral front studio light, narrow matte-black counter, dark charcoal shelves with identical product units, thin subtle cool cyan vertical shelf strips, and authentic product surfaces from the reference frame as the entire visible reality. Raw, candid live-action smartphone camera feed with completely bare foreground space and clean edges.
+
+Soundstage:
+Dialogue: The presenter delivers a warm closing invitation straight to the viewer in clear Brazilian Portuguese with accurate lip-sync, saying, "{{fala}}"
+Ambient noise: Clean natural indoor room tone recorded directly on the smartphone microphone, keeping every spoken invitation word purely auditory while leaving the foreground, corners, and bottom edge completely empty of objects. Begin promptly and finish smoothly with a brief natural pause.
+
+Visual exclusions: pure uninterrupted single-camera smartphone footage preserving the exact rigid product geometry, static surface prints, and physical setting of the reference frame from edge to edge, keeping the bottom margin, corners, and foreground completely empty and open.
+```
+
+## Regras compartilhadas e exclusões de imagem
+
+Aplique `base.md`, seções `[copy]` e `[image]` (sempre com escrita positiva no
+`prompt`). Em `negative_prompt` de `hookImage`, inclua os riscos específicos do
+formato: `shoes, jeans below waist, concrete floor, gap under conveyor, second
+perpendicular conveyor, blank white ceiling, purple neon light, magenta neon
+tubes, cyan ceiling glow, glowing doorway arch, edge-cropped background workers,
+name badge, ID badge, lanyard, apron, vest, platform logos`. Em
+`negative_prompt` de `presenterImage`, inclua: `magenta neon light, pink RGB
+glow, glowing neon wall tubes, bright beige wall, daylight windows, diagonal
+counter, wide distant framing, alternative product variants on shelves, badges,
+lanyards, promotional circle stickers on product`.
