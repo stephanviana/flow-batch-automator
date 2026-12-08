@@ -83,8 +83,11 @@ até 8 MB. A foto do produto continua como referência de geração do Flow.
 cloneMode=adapt-format é o padrão legado; preserve-copy exige cloneVideo.mode,
 transcript conferida e copy idêntica por take e entre variações do vídeo no
 produto. O agente analisa o áudio; o servidor valida igualdade sem invocar IA.
-videoModel opcional no pedido aceita Omni 1.1 Flash ou Veo 3.1 Lite, aplicado a
-todos os takes. Novos pedidos do painel selecionam Veo 3.1 Lite por padrão;
+imageModel e videoModel opcionais no pedido preservam os modelos escolhidos.
+O painel consulta o catálogo ativo por RPC de leitura e oferece os modelos
+suportados disponíveis: Nano Banana 3, 2.1 e 2 Lite para imagens; Omni 1.2/1.1
+Flash e Veo 3.1 Lite/Fast/Quality para vídeos conforme a sessão. Novos pedidos
+selecionam Nano Banana 3 e Veo 3.1 Lite por padrão;
 ausência legada resolve Omni na compilação sem regravar registros.
 
 O SQLite guarda registros; os materiais importados ficam em arquivos por hash
@@ -120,9 +123,9 @@ salvar `01-Gancho.mp4`, `02-Body.mp4` e `03-CTA.mp4` juntos em
 `Flow/Videos/<produto>--<formato>--<identificador>/`, sem pasta de lote.
 Takes já registrados mantêm o destino gravado.
 
-Novos takes usam Nano Banana Pro e o modelo de vídeo definido no pedido,
+Novos takes usam Nano Banana 3 ou o modelo de imagem definido no pedido,
 com Veo 3.1 Lite como padrão dos novos pedidos do painel, frame inicial,
-8 s/720p e 9:16. Nano Banana 2.1 e os parâmetros suportados podem ser usados quando pedidos.
+8 s/720p e 9:16. Nano Banana 2.1, 2 Lite e os parâmetros suportados podem ser usados quando pedidos.
 Preservar referência original na geração da imagem e usar a imagem gerada no
 vídeo. Não mudar materiais/modelos de takes registrados. POV + Vendedora usa voz fora de câmera e mãos no gancho; Full POV mantém essa
 composição nos três takes, sem coro ou lip-sync visível.
@@ -206,7 +209,9 @@ Qualquer geração paga exige autorização específica no chat.
   Novos takes usam seed=null e maxVideoCredits=25.
   Dados, seeds e recibos históricos são preservados; transportes retirados exigem
   substituição autorizada por novos registros antes da execução. RPCs diretas
-  aceitam somente status, listagem e consulta de mídia. A preparação aguarda 10 s
+  aceitam somente catálogo de modelos (`HTrJv`), status, listagem e consulta de mídia.
+  O catálogo usa IDs de uso exatos e nunca escolhe um substituto automaticamente.
+  A preparação aguarda 10 s
   entre etapas e a fila aguarda 45 s após cada download confirmado. A conferência
   do prompt tem limite de 10 s, controles de 30 s, upload de 60 s, recibos de 180 s
   e vídeo de 15 minutos. Recusa explícita de atividade sem recibo de operação
@@ -296,7 +301,7 @@ mudanças apenas documentais não exigem criar testes de código.
   diretamente no Windows nativo (`packages/desktop/release/win-unpacked/`).
 - `pnpm desktop:dist:win`: gera o pacote Windows em
   `packages/desktop/release/win-unpacked/` (`Flow Batch.exe`), o arquivo `.zip` e
-  o instalador NSIS `Flow-Batch-Setup-0.2.1.exe`, com o usuário atual selecionado
+  o instalador NSIS `Flow-Batch-Setup-0.2.2.exe`, com o usuário atual selecionado
   por padrão, sem apagar dados locais na desinstalação. Gerar o instalador não o executa.
   O empacotamento fixa `toolsets.nsis: "1.2.1"` (NSIS 3.12) no cache do projeto;
   não substituir pelo runtime legado nem alterar proteções globais do Windows.
@@ -330,6 +335,9 @@ mudanças apenas documentais não exigem criar testes de código.
 - `pnpm test:browser:formats`: catálogo dinâmico, atualização no painel aberto,
   rascunho preservado, JSON inválido e captura imutável em Chromium sintético na
   porta 4394, sem geração real.
+- `pnpm test:browser:models`: catálogo de imagem e vídeo, atualização sem perder
+  o rascunho, modelo retirado, pedidos preservados e layout móvel, com respostas
+  sintéticas em Chromium isolado na porta 4396, sem geração real.
 - `pnpm test:browser:library`: inicialização vazia, importação local, painel de
   pedidos sem editor e download do conector em Chrome isolado.
 - `pnpm test:browser:orders-design`: layout do editor e lista em larguras de
@@ -406,6 +414,12 @@ mudanças apenas documentais não exigem criar testes de código.
   já foi localizado e não retomar grupo encerrado ou identidade revogada.
   Recusa `flow_unsafe_generation` permite seguir os próximos takes independentes
   e exige revisão do conteúdo para repetir o take recusado.
+  `flow_replace_order_image_model` registra uma substituição de modelo após
+  autorização explícita no chat, com fila pausada e nenhum envio ou checkpoint.
+  Aceita takes pendentes ou com falha de modelo indisponível: cria substitutos,
+  remapeia as imagens compartilhadas e versiona os despachos ainda intactos sem
+  projeto iniciado. Preserva preparação, corpo original, materiais, tentativas e
+  autorizações anteriores. A retomada continua sendo explícita.
   `flow_retry_take` autoriza outra tentativa com o conteúdo existente após
   falha confirmada no Flow e autorização explícita no chat para o orçamento
   informado. Preserve a pausa, salvo quando o usuário também pedir retomada.

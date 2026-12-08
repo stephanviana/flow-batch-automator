@@ -100,6 +100,16 @@ satisfazer um schema antigo. A API retorna os campos que falharam em `issues`.
 
 ## Operar a fila pelo chat
 
+`flow_browser_models` consulta os modelos ativos por RPC de leitura, sem abrir
+seletores. O painel Atualizar modelos usa o mesmo catálogo; a disponibilidade
+não autoriza trocar o modelo de takes registrados. Quando o usuário pedir uma
+troca após retirada do modelo, `flow_replace_order_image_model` exige fila
+pausada, o hash atual da preparação e autorização para o modelo e o orçamento do
+pedido. Só admite takes sem checkpoint ou envio, pendentes ou com falha de modelo
+indisponível. Registra substitutos e uma versão dos despachos ainda intactos,
+preservando os materiais, a preparação e o histórico. Depois retome somente
+quando o usuário também tiver autorizado executar e acompanhe por UUID.
+
 Use `flow_queue_status` para consultar o executor e `flow_order_diagnostics`
 para acompanhar takes, dependências e MP4s confirmados de um pedido. Apresente
 etapas registradas. Para pausar ou retomar a fila quando o usuário pedir, use

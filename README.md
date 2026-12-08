@@ -43,8 +43,9 @@ Para manutenção, consulte [biblioteca](#biblioteca-de-instruções),
 | Lote     | Grupo de takes vinculado a um projeto do Flow.                                            |
 
 A configuração padrão usa proporção 9:16, takes de 8 segundos em 720p,
-Nano Banana Pro para imagens e Veo 3.1 Lite selecionado por padrão nos novos
-pedidos do painel. Omni 1.1 Flash continua disponível. Pedidos e takes já
+Nano Banana 3 para imagens e Veo 3.1 Lite selecionado por padrão nos novos
+pedidos do painel. O botão **Atualizar modelos** consulta por RPC os modelos
+ativos na sessão do Flow, incluindo imagens e vídeos. Pedidos e takes já
 registrados preservam seu modelo; registros legados sem modelo explícito
 continuam resolvendo Omni na compilação.
 
@@ -75,7 +76,7 @@ login, perfis e instalação dos conectores MCP:
 1. Tenha o Chrome comum e um cliente de agente compatível, Codex ou Antigravity,
    instalados no Windows. A conta do Google deve ter acesso ao Flow e créditos
    para as gerações solicitadas.
-2. Execute `Flow-Batch-Setup-0.2.1.exe`, escolha a pasta e conclua a instalação.
+2. Execute `Flow-Batch-Setup-0.2.2.exe`, escolha a pasta e conclua a instalação.
    O usuário atual vem selecionado por padrão. Abra **Flow Batch** ao terminar.
    Se usar o ZIP, extraia toda a pasta antes de abrir `Flow Batch.exe`.
    O pacote inclui o runtime; não é preciso compilar o projeto para usá-lo.
@@ -151,7 +152,7 @@ pnpm desktop:dist:win
 ```
 
 O comando gera, em `packages/desktop/release/`, o instalador
-`Flow-Batch-Setup-0.2.1.exe`, o ZIP `Flow Batch-0.2.1-win.zip` e a pasta
+`Flow-Batch-Setup-0.2.2.exe`, o ZIP `Flow Batch-0.2.2-win.zip` e a pasta
 `win-unpacked/` com `Flow Batch.exe`. A geração não instala nem inicia o app.
 O instalador preserva os dados locais na desinstalação.
 
@@ -385,7 +386,7 @@ transporte por `FLOW_BROWSER_DRIVER` foi retirada.
 
 Registros históricos conservam seus dados e recibos. Takes de transportes
 retirados exigem substituição autorizada antes da execução. As consultas RPC
-aceitam somente listagem, status e leitura de mídia; upload, geração e criação
+aceitam somente catálogo de modelos, listagem, status e leitura de mídia; upload, geração e criação
 de projeto passam pela interface. A verificação do Flow acontece no próprio fluxo
 da página. O adaptador distingue o ID da mídia do ID do item da biblioteca e
 consulta o endereço atual do vídeo para o download.
@@ -474,8 +475,12 @@ o MP4 de referência para clonagem pode ter até 64 MB.
 1. **Cadastre o produto em Pedidos.** Informe nome, detalhes e materiais reais.
    Selecione a foto **Principal no Flow**; as demais referências também ficam
    disponíveis para o agente.
-2. **Escolha a produção.** Marque os formatos, a quantidade de variações e o
-   modelo de vídeo. Veo 3.1 Lite vem selecionado nos novos pedidos. Para clonar,
+2. **Escolha a produção.** Marque os formatos, a quantidade de variações e os
+   modelos de imagem e vídeo. Nano Banana 3 e Veo 3.1 Lite vêm selecionados nos
+   novos pedidos. **Atualizar modelos** relê o catálogo sem alterar o rascunho
+   nem os pedidos salvos; uma escolha retirada fica sinalizada para revisão.
+   Se o Chrome estiver fechado ou ocupado, o painel informa que a disponibilidade
+   das opções ainda não foi confirmada. Para clonar,
    anexe o MP4 e escolha **Adaptar formato** ou **Preservar copy**.
 3. **Salve e anote o número.** No chat do agente configurado, indique os números
    e se quer executar ou apenas preparar para revisão, conforme os exemplos abaixo.
