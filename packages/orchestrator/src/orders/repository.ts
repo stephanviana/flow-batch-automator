@@ -31,6 +31,7 @@ export interface ProductionOrder extends OrderDraft {
   lease: { worker: string; expiresAt: number } | null;
   preparation: PreparedOrder | null;
   preparationHash: string | null;
+  modelReplacement?: { id: string; imageModel: string; authorizedAt: number };
   dispatches: {
     id: string;
     state: string;
@@ -168,6 +169,11 @@ export class OrderRepository {
       row.preparation === null
         ? null
         : (JSON.parse(String(row.preparation)) as PreparedOrder);
+    const modelReplacement = this.database
+      .prepare(
+        'SELECT id,image_model,authorized_at FROM order_model_replacements WHERE order_id=? ORDER BY authorized_at DESC LIMIT 1',
+      )
+      .get(draft.id);
     let state = row.state as OrderState;
     if (state === 'preparing' && Number(row.lease_expires_at) <= Date.now())
       state = 'awaiting-preparation';
@@ -211,6 +217,15 @@ export class OrderRepository {
       state,
       createdAt: Number(row.created_at),
       preparation,
+      ...(modelReplacement
+        ? {
+            modelReplacement: {
+              id: String(modelReplacement.id),
+              imageModel: String(modelReplacement.image_model),
+              authorizedAt: Number(modelReplacement.authorized_at),
+            },
+          }
+        : {}),
       preparationHash:
         row.preparation_hash === null ? null : String(row.preparation_hash),
       counts,

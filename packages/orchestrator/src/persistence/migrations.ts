@@ -178,6 +178,19 @@ export const migrations: readonly Migration[] = [
       CHECK(original_task_id<>replacement_task_id)
     ) STRICT;`,
   },
+  {
+    version: 18,
+    sql: `CREATE TABLE order_model_replacements (
+      id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES production_orders(id),
+      client_id TEXT NOT NULL REFERENCES clients(id), preparation_hash TEXT NOT NULL,
+      image_model TEXT NOT NULL, authorized_at INTEGER NOT NULL, result TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE dispatch_model_revisions (
+      dispatch_id TEXT PRIMARY KEY REFERENCES dispatch_commands(id),
+      request_id TEXT NOT NULL REFERENCES order_model_replacements(id),
+      previous_body_hash TEXT NOT NULL, body TEXT NOT NULL, body_hash TEXT NOT NULL
+    ) STRICT;`,
+  },
 ];
 
 export function migrate(

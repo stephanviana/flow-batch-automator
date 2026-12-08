@@ -67,16 +67,26 @@ export class DispatchStore {
   list(clientId: string): DispatchRecord[] {
     return this.database
       .prepare(
-        "SELECT c.body,c.state,c.message FROM dispatch_commands c WHERE c.client_id=? AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=c.id) ORDER BY CASE c.state WHEN 'pending' THEN 0 WHEN 'blocked' THEN 1 ELSE 2 END,c.created_at,c.rowid LIMIT 100",
+        "SELECT COALESCE(r.body,c.body) AS body,COALESCE(r.body_hash,c.body_hash) AS effective_hash,r.previous_body_hash,c.body_hash,c.state,c.message FROM dispatch_commands c LEFT JOIN dispatch_model_revisions r ON r.dispatch_id=c.id WHERE c.client_id=? AND NOT EXISTS (SELECT 1 FROM dispatch_closures x WHERE x.dispatch_id=c.id) ORDER BY CASE c.state WHEN 'pending' THEN 0 WHEN 'blocked' THEN 1 ELSE 2 END,c.created_at,c.rowid LIMIT 100",
       )
       .all(clientId)
-      .map((row) =>
-        dispatchRecordSchema.parse({
+      .map((row) => {
+        if (
+          (row.previous_body_hash &&
+            row.previous_body_hash !== row.body_hash) ||
+          createHash('sha256').update(String(row.body)).digest('hex') !==
+            row.effective_hash
+        )
+          throw new HttpError(
+            409,
+            'O despacho mudou após a autorização de modelo. Consulte o diagnóstico antes de executar.',
+          );
+        return dispatchRecordSchema.parse({
           command: JSON.parse(String(row.body)) as unknown,
           state: row.state,
           message: row.message,
-        }),
-      );
+        });
+      });
   }
 
   update(

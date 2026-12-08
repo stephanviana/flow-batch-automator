@@ -5,6 +5,7 @@ import { registerTakeRevisionTools } from './take-revisions.js';
 import { registerDownloadRecoveryTools } from './download-recovery.js';
 import { registerQueueTools } from './queue.js';
 import { registerOrderMonitor } from './order-monitor.js';
+import { registerModelReplacementTool } from './model-replacement.js';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
@@ -317,5 +318,6 @@ export function createMcpServer(api: AgentApi, workspace: string): McpServer {
   registerDownloadRecoveryTools(server, api);
   registerQueueTools(server, api);
   registerOrderMonitor(server, api);
+  registerModelReplacementTool(server, api);
   return server;
 }

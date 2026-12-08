@@ -34,6 +34,7 @@ import { LibraryStore } from './library/store.js';
 import { LibraryBindings } from './library/bindings.js';
 import { registerLibrary } from './http/library.js';
 import { registerModels, type ModelCatalogProvider } from './http/models.js';
+import { registerModelReplacement } from './http/model-replacement.js';
 
 export function createApp(
   config: AppConfig,
@@ -87,6 +88,7 @@ export function createApp(
   registerManagement(app, clients, hub, publicAssets, sessions);
   registerOrders(app, sessions, orders, materials, clients, bindings);
   registerModels(app, sessions, integrations);
+  registerModelReplacement(app, sessions, orders);
   registerTakeRevisions(app, sessions, orders, library, queueEngine);
   registerDownloadRecovery(
     app,

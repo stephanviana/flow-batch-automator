@@ -17,6 +17,7 @@ export * from './preparations.js';
 export * from './format-definitions.js';
 export * from './preparation-compiler.js';
 export * from './orders.js';
+export * from './order-model-replacement.js';
 export * from './library.js';
 export * from './dispatch.js';
 export * from './dispatch-import.js';
