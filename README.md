@@ -75,7 +75,7 @@ login, perfis e instalação dos conectores MCP:
 1. Tenha o Chrome comum e um cliente de agente compatível, Codex ou Antigravity,
    instalados no Windows. A conta do Google deve ter acesso ao Flow e créditos
    para as gerações solicitadas.
-2. Execute `Flow-Batch-Setup-0.1.0.exe`, escolha a pasta e conclua a instalação.
+2. Execute `Flow-Batch-Setup-0.2.0.exe`, escolha a pasta e conclua a instalação.
    O usuário atual vem selecionado por padrão. Abra **Flow Batch** ao terminar.
    Se usar o ZIP, extraia toda a pasta antes de abrir `Flow Batch.exe`.
    O pacote inclui o runtime; não é preciso compilar o projeto para usá-lo.
@@ -151,7 +151,7 @@ pnpm desktop:dist:win
 ```
 
 O comando gera, em `packages/desktop/release/`, o instalador
-`Flow-Batch-Setup-0.1.0.exe`, o ZIP `Flow Batch-0.1.0-win.zip` e a pasta
+`Flow-Batch-Setup-0.2.0.exe`, o ZIP `Flow Batch-0.2.0-win.zip` e a pasta
 `win-unpacked/` com `Flow Batch.exe`. A geração não instala nem inicia o app.
 O instalador preserva os dados locais na desinstalação.
 

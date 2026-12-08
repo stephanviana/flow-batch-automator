@@ -296,7 +296,7 @@ mudanças apenas documentais não exigem criar testes de código.
   diretamente no Windows nativo (`packages/desktop/release/win-unpacked/`).
 - `pnpm desktop:dist:win`: gera o pacote Windows em
   `packages/desktop/release/win-unpacked/` (`Flow Batch.exe`), o arquivo `.zip` e
-  o instalador NSIS `Flow-Batch-Setup-0.1.0.exe`, com o usuário atual selecionado
+  o instalador NSIS `Flow-Batch-Setup-0.2.0.exe`, com o usuário atual selecionado
   por padrão, sem apagar dados locais na desinstalação. Gerar o instalador não o executa.
 - `pnpm mcp`: conector MCP stdio; o arquivo independente é servido em
   `/agent/flow-batch-mcp.mjs`, sem editor ou página de biblioteca.
